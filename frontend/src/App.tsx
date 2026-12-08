@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type RefObject } from 'react'
-import { Activity, ArrowLeftRight, ArrowUpRight, Calculator, CalendarClock, CandlestickChart, ChartNoAxesCombined, ChartPie, ChevronDown, Clock3, Globe, History, Layers, LayoutDashboard, Menu, Play, Search, Sigma, Sparkles, TrendingUp, TriangleAlert, X, type LucideIcon } from 'lucide-react'
+import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState, type FormEvent, type MouseEvent, type RefObject } from 'react'
+import { Activity, ArrowLeftRight, ArrowUpRight, Calculator, CalendarClock, CandlestickChart, ChartNoAxesCombined, ChartPie, ChevronDown, Clock3, Globe, History, Layers, LayoutDashboard, Menu, Play, Search, Sigma, Sparkles, TrendingUp, X, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -12,6 +12,8 @@ import { benchmarkRerunHint, initialSma, presetStart, today, type SmaDraft } fro
 import SmaControls, { RangePresets, SourceToggle } from './components/SmaControls'
 import type { SmaRun } from './components/SmaReport'
 import BenchmarkField from './components/BenchmarkField'
+import WorkspaceActions from './components/WorkspaceActions'
+import type { ShareReport } from './components/share-summary'
 import { isHosted } from './hosting'
 import { listBrowserRuns, readBrowserRun, saveBrowserRun, type HistorySummary } from './components/browser-history'
 import './App.css'
@@ -74,10 +76,14 @@ const comparisonOverlays = (comparisons: Comparison[] = []): TimeOverlay[] => co
 
 
 type CsvTarget = 'primary' | 'benchmark'
-type ResearchResponse = { result: Analysis; symbols?: string[] }
+type ResearchResponse = { result: Analysis; symbols?: string[]; source?: string }
 type Fundamentals = { name: string; currency?: string; source: string; trailing_eps?: number | null; forward_eps?: number | null; forward_eps_growth_percent?: number | null; market_price?: number | null }
 const initialGraham = { eps: '5', growth: '5', yield: '4.4', marketPrice: '90' }
-const jumps = [['sma-chart', 'Curves'], ['sma-tear-sheet', 'Tear-Sheet'], ['sma-seasonality', 'Seasonality'], ['sma-grid', 'Grid Search'], ['sma-ledger', 'Trade Log']] as const
+const workspacePath = (id: Strategy) => `/?workspace=${id}`
+function readWorkspace(): Strategy {
+  const id = new URLSearchParams(window.location.search).get('workspace')
+  return strategies.find(item => item.id === id)?.id ?? 'dashboard'
+}
 
 async function api<T>(path: string, body?: Record<string, unknown>): Promise<T> {
   const response = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -88,11 +94,12 @@ async function api<T>(path: string, body?: Record<string, unknown>): Promise<T> 
 const errorMessage = (cause: unknown, fallback: string) => cause instanceof Error ? cause.message : fallback
 
 function App() {
-  const [strategy, setStrategy] = useState<Strategy>('dashboard')
+  const [strategy, setStrategy] = useState(readWorkspace)
   const [sma, setSma] = useState(initialSma)
   const [run, setRun] = useState<SmaRun | null>(null)
   const [replayNote, setReplayNote] = useState('')
   const [analysis, setAnalysis] = useState<ResearchResponse | null>(null)
+  const [intradayReport, setIntradayReport] = useState<ShareReport | undefined>()
   const [analysisInputs, setAnalysisInputs] = useState<Record<string, FormDataEntryValue>>({})
   const [analysisCsv, setAnalysisCsv] = useState('')
   const [useAnalysisCsv, setUseAnalysisCsv] = useState(false)
@@ -156,11 +163,13 @@ function App() {
     setLoading(false)
   }
 
-  function selectWorkspace(id: Strategy) {
+  function selectWorkspace(id: Strategy, recordNavigation = true) {
     if (workspacesOpen) workspacesToggle.current?.focus({ preventScroll: true })
     setWorkspacesOpen(false)
     if (id === strategy) return
+    if (recordNavigation) window.history.pushState(null, '', workspacePath(id))
     invalidateWorkspaceRequests()
+    setIntradayReport(undefined)
     setStrategy(id)
     setAnalysis(null)
     setAnalysisCsv('')
@@ -172,6 +181,13 @@ function App() {
     setYahooLookup('')
     window.scrollTo(0, 0)
   }
+
+  const restoreWorkspace = useEffectEvent(() => selectWorkspace(readWorkspace(), false))
+  useEffect(() => {
+    const onPopState = () => restoreWorkspace()
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
   function openHistory() {
     historyDetailRequest.current += 1
@@ -206,6 +222,8 @@ function App() {
       setReplayNote(`Saved run #${item.id} · Requested: ${requested} · Observed closes: ${observed}${p ? '' : ' · Legacy run: missing settings were not recorded. Enter them before rerunning.'}`)
       historyDialog.current?.close()
       invalidateWorkspaceRequests()
+      if (strategy !== 'sma') window.history.pushState(null, '', workspacePath('sma'))
+      setIntradayReport(undefined)
       setStrategy('sma'); setRun(loaded); setAnalysis(null); setError(''); setWorkspacesOpen(false)
       window.scrollTo(0, 0)
     } catch (cause) {
@@ -317,41 +335,61 @@ function App() {
     if ((run || analysis) && window.matchMedia('(max-width: 767px)').matches) resultsRef.current?.focus({ preventScroll: true })
   }, [run, analysis])
 
+  const shareReport: ShareReport | undefined = strategy === 'sma' && run ? {
+    facts: [
+      `Ticker: ${run.ticker}`, `Source: ${run.source}`,
+      run.fast != null && run.slow != null ? `SMA windows: ${run.fast} / ${run.slow} closes` : 'SMA windows: not recorded',
+      run.from && run.to ? `Observed dates: ${run.from} to ${run.to}` : 'Observed dates: not recorded',
+      ...(run.parameters ? [
+        `Requested dates: ${run.parameters.start} to ${run.parameters.end}`,
+        `Capital: ${money2(run.parameters.capital)}`,
+        `Costs per side: ${run.parameters.fee} bps commission + ${run.parameters.slippage} bps slippage`,
+        `Benchmark: ${run.parameters.benchmark_source ? (run.parameters.benchmark_ticker || run.result.benchmark || 'Benchmark CSV') : 'Off'}`,
+      ] : ['Run settings: not recorded']),
+    ],
+    result: run.result,
+  } : strategy === 'intraday_seasonality' ? intradayReport : analysis ? {
+    facts: [
+      ...(analysis.symbols?.length ? [`Symbols: ${analysis.symbols.join(', ')}`] : []),
+      ...(analysis.source ? [`Source: ${analysis.source}`] : []),
+      ...(['start', 'end'] as const).flatMap(key => typeof analysisInputs[key] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(analysisInputs[key]) ? [`Requested ${key}: ${analysisInputs[key]}`] : []),
+    ],
+    result: analysis.result,
+  } : undefined
+
   return <div className="app-shell">
     <header className="topbar">
       <div className="topbar-left">
         <button className="nav-toggle" type="button" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-controls="research-modules" aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed(!sidebarCollapsed)}><Menu size={16} /></button>
         <button className="brand" type="button" aria-label="Northstar home" onClick={() => selectWorkspace('dashboard')}><span className="brand-mark"><TrendingUp size={15} strokeWidth={2.6} /></span><span>Northstar</span></button>
-        <nav className="breadcrumbs" aria-label="Breadcrumb"><span aria-hidden="true">/</span><span>Research</span><span aria-hidden="true">/</span><strong>Strategy workbench</strong><span aria-hidden="true">/</span><span aria-current="page">{selected.name}</span></nav>
+        <span className="current-workspace">{selected.name}</span>
       </div>
       <div className="topbar-actions">
-        {strategy === 'sma' && <nav className="jump-bar" aria-label="SMA report sections"><span>Jump:</span>{jumps.map(([id, label]) => <a href={`#${id}`} key={id}>{label}</a>)}</nav>}
-        <button className="switch-button" type="button" aria-label="Switch workspace" aria-haspopup="dialog" onClick={() => paletteDialog.current?.showModal()}><Search size={13} /><span>Quick switch</span><kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+'}K</kbd></button>
-        <div className="topbar-right"><span className="status-dot" /><span>{isHosted ? 'Hosted simulation' : 'Local simulation'}</span><span>·</span><span>Paper only</span><span>·</span><strong>Research mode</strong></div>
-        <button className="history-button" type="button" aria-haspopup="dialog" onClick={openHistory}><History size={14} />History<span aria-hidden="true">{historyStatus === 'loading' && !saved.length ? '…' : saved.length}</span></button>
+        <button className="topbar-tool switch-button" type="button" aria-label="Switch workspace" aria-haspopup="dialog" title="Switch workspace (Ctrl or Command + K)" onClick={() => paletteDialog.current?.showModal()}><Search size={16} aria-hidden="true" /><span>Switch</span></button>
+        <button className="topbar-tool" type="button" aria-label="History" aria-haspopup="dialog" title="History" onClick={openHistory}><History size={16} aria-hidden="true" /><span>History</span></button>
+        <WorkspaceActions key={strategy} workspace={strategy} title={selected.name} href={new URL(workspacePath(strategy), window.location.origin).href} report={shareReport} />
       </div>
     </header>
     <div className={`workspace ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <aside className="sidebar">
-        <div className="sidebar-heading"><span>Workspaces</span><span>Quant OS</span></div>
+        <div className="sidebar-heading">Workspaces</div>
         <button type="button" ref={workspacesToggle} className="mobile-workspaces" aria-expanded={workspacesOpen} aria-controls="research-modules" onClick={() => setWorkspacesOpen(!workspacesOpen)}><span>Workspaces</span><strong>{selected.name}</strong><ChevronDown size={16} /></button>
         <nav id="research-modules" className="strategy-list" aria-label="Research modules">
           {strategyGroups.map(group => <div className="strategy-group" key={group.title} role="group" aria-label={group.title}>
-            <div className="group-label">{group.title}</div>
+            {group.title !== 'Overview' && <div className="group-label">{group.title}</div>}
             {group.ids.map(id => {
               const item = strategies.find(entry => entry.id === id)!, Icon = strategyIcons[id]
               return <button key={id} type="button" title={item.name} aria-label={item.name} aria-current={strategy === id ? 'page' : undefined} className="strategy-item" onClick={() => selectWorkspace(id)}>
-                <Icon aria-hidden="true" size={15} /><span className="strategy-copy"><strong>{item.name}</strong>{strategy === id && <small>{item.description}</small>}</span><span className="strategy-active-dot" />
+                <Icon aria-hidden="true" size={15} /><span className="strategy-copy">{item.name}</span>
               </button>
             })}
           </div>)}
         </nav>
-        <div className="side-help"><p><TriangleAlert size={14} />Research only. Historical backtests and Monte Carlo paths cannot predict future returns.</p></div>
       </aside>
       <main className="content-stack" id="main-content">
         <Suspense fallback={<p className="history-empty" role="status">Opening workspace…</p>}>
-        {strategy === 'dashboard' ? <ResearchDashboard latest={saved[0]} count={saved.length} historyStatus={historyStatus} onSelect={selectWorkspace} onHistory={openHistory} />
-          : strategy === 'market_watch' ? <MarketWatch /> : strategy === 'intraday_seasonality' ? <IntradayMap /> : strategy === 'sma' ? <>
+        {strategy === 'dashboard' ? <ResearchDashboard latest={saved[0]} historyStatus={historyStatus} onSelect={selectWorkspace} onHistory={openHistory} />
+          : strategy === 'market_watch' ? <MarketWatch /> : strategy === 'intraday_seasonality' ? <IntradayMap onReportChange={setIntradayReport} /> : strategy === 'sma' ? <>
           <SmaControls draft={sma} update={updateSma} onPaste={openCsv} onSubmit={submit} loading={loading} error={error} replayNote={replayNote} />
           <section className="sma-report-wrap" ref={resultsRef} tabIndex={-1} aria-label="SMA crossover results"><SmaReport run={run} onApplyWindows={(fast, slow) => updateSma({ fast: String(fast), slow: String(slow) })} /></section>
         </> : <>
@@ -442,10 +480,10 @@ function App() {
           {analysis ? <section className={panelKind ? 'research-results-shell' : 'analysis-card'} ref={resultsRef} tabIndex={-1} aria-label={`${selected.name} results`}>
             {panelKind ? <ResearchPanels kind={panelKind} data={analysis.result} symbols={analysis.symbols ?? []} inputs={analysisInputs} /> : <AnalysisView data={analysis.result} symbols={analysis.symbols ?? []} inputs={analysisInputs} />}
             {Array.isArray(analysis.result.comparisons) && <ComparisonCards items={analysis.result.comparisons as Comparison[]} />}
-          </section> : <Card className="empty-card"><CardContent><div className="empty-icon"><Activity size={22} /></div><h2>Ready to explore</h2><p>Set your inputs and run {selected.name.toLowerCase()} to see its results.</p></CardContent></Card>}
+          </section> : <p className="research-empty">Set your inputs and run {selected.name.toLowerCase()} to see its results.</p>}
         </>}
         </Suspense>
-        <footer className="footnote">Research only · Paper simulation · No orders placed</footer>
+        <footer className="footnote">Paper research only. No orders placed. Historical and simulated results do not predict returns.</footer>
       </main>
     </div>
     <HistoryDrawer dialogRef={historyDialog} saved={saved} status={historyStatus} detail={detail} onClose={() => {
@@ -625,10 +663,10 @@ function EquityAnalysisView({ data, label, comparisons = [] }: { data: Analysis;
   const tradeTitle = simulated ? 'Recent simulated fills' : 'Recent paper trades'
   return <>
     <div className="insight-row">
-      <div className="insight-big"><span>TOTAL RETURN</span><strong className={analysis.metrics.total_return >= 0 ? 'up' : 'down'}>{formatReturn(analysis.metrics.total_return)}</strong><small>{analysis.metrics.trades} {simulated ? 'simulated fills' : 'trades'}</small></div>
-      <div className="insight-big"><span>MAX DRAWDOWN</span><strong>{formatReturn(analysis.metrics.max_drawdown)}</strong><small>Peak to trough</small></div>
-      <div className="insight-big"><span>ENDING VALUE</span><strong>{formatValue(analysis.metrics.ending_value ?? analysis.equity.at(-1)?.value ?? 0)}</strong><small>{simulated ? 'Marked at the final midpoint' : 'From $10,000 paper cash'}</small></div>
-      {simulated && <div className="insight-big"><span>ENDING INVENTORY</span><strong>{analysis.ending_inventory}</strong><small>Shares · cap ±{analysis.max_inventory}</small></div>}
+      <div className="insight-big"><span>Total return</span><strong className={analysis.metrics.total_return >= 0 ? 'up' : 'down'}>{formatReturn(analysis.metrics.total_return)}</strong><small>{analysis.metrics.trades} {simulated ? 'simulated fills' : 'trades'}</small></div>
+      <div className="insight-big"><span>Max drawdown</span><strong>{formatReturn(analysis.metrics.max_drawdown)}</strong><small>Peak to trough</small></div>
+      <div className="insight-big"><span>Ending value</span><strong>{formatValue(analysis.metrics.ending_value ?? analysis.equity.at(-1)?.value ?? 0)}</strong><small>{simulated ? 'Marked at the final midpoint' : 'From $10,000 paper cash'}</small></div>
+      {simulated && <div className="insight-big"><span>Ending inventory</span><strong>{analysis.ending_inventory}</strong><small>Shares · cap ±{analysis.max_inventory}</small></div>}
     </div>
     <TimeSeriesChart title={simulated ? 'Synthetic mark-to-mid equity' : `${label} / strategy vs buy-and-hold`} primary={analysis.equity} overlays={overlays}
       formatter={formatValue} levels={startingCapitalLine} rangeControls={!simulated} showDelta={!simulated}
@@ -675,13 +713,13 @@ function FrontierView({ data, symbols }: { data: Analysis; symbols: string[] }) 
   const first = symbols[0] || 'Asset A'
   const second = symbols[1] || 'Asset B'
   return <>
-    <div className="frontier-summary"><div><span>MAX SHARPE</span><strong>{first} {percent(best.weight_first)} <em>/</em> {second} {percent(1 - best.weight_first)}</strong><small>Sharpe {best.sharpe.toFixed(2)} · {percent(best.annual_return)} annual return</small></div><div><span>MINIMUM VOLATILITY</span><strong>{percent(safest.annual_volatility)}</strong><small>{first} {percent(safest.weight_first)} / {second} {percent(1 - safest.weight_first)}</small></div></div>
+    <div className="frontier-summary"><div><span>Max Sharpe</span><strong>{first} {percent(best.weight_first)} <em>/</em> {second} {percent(1 - best.weight_first)}</strong><small>Sharpe {best.sharpe.toFixed(2)} · {percent(best.annual_return)} annual return</small></div><div><span>MINIMUM VOLATILITY</span><strong>{percent(safest.annual_volatility)}</strong><small>{first} {percent(safest.weight_first)} / {second} {percent(1 - safest.weight_first)}</small></div></div>
     <section className="frontier-panel" aria-label="Risk and return map">
       <div className="frontier-mode"><div><strong>Risk and return map</strong><span>Hover for each mix · use the slider below to explore</span></div></div>
       <FrontierChart curve={curve} best={best} safest={safest} selected={selected} first={first} second={second} />
       <div className="frontier-legend"><span><i className="legend-efficient" />Efficient branch</span><span><i className="legend-other" />Other allocations</span><span><i className="legend-best" />Max Sharpe</span><span><i className="legend-safest" />Min volatility</span><span><i className="legend-selected" />Selected mix</span></div>
     </section>
-    <div className="allocation-lab"><div className="allocation-heading"><div><span>EXPLORE A MIX</span><strong>{first} {weight}% <em>·</em> {second} {100 - weight}%</strong></div><div className="allocation-actions"><button type="button" onClick={() => setWeight(Math.round(best.weight_first * 100))}>Max Sharpe</button><button type="button" onClick={() => setWeight(Math.round(safest.weight_first * 100))}>Min risk</button></div></div><input aria-label={`${first} portfolio weight`} type="range" min="0" max="100" value={weight} onChange={(event) => setWeight(Number(event.target.value))} /><div className="allocation-track" aria-hidden="true"><span style={{ width: `${weight}%` }} /></div><div className="allocation-metrics"><span><small>EXPECTED ANNUAL RETURN</small><strong>{percent(selected.annual_return)}</strong></span><span><small>ANNUAL VOLATILITY</small><strong>{percent(selected.annual_volatility)}</strong></span><span><small>SHARPE RATIO</small><strong>{selected.sharpe.toFixed(2)}</strong></span></div></div>
+    <div className="allocation-lab"><div className="allocation-heading"><div><span>Explore a mix</span><strong>{first} {weight}% <em>·</em> {second} {100 - weight}%</strong></div><div className="allocation-actions"><button type="button" onClick={() => setWeight(Math.round(best.weight_first * 100))}>Max Sharpe</button><button type="button" onClick={() => setWeight(Math.round(safest.weight_first * 100))}>Min risk</button></div></div><input aria-label={`${first} portfolio weight`} type="range" min="0" max="100" value={weight} onChange={(event) => setWeight(Number(event.target.value))} /><div className="allocation-track" aria-hidden="true"><span style={{ width: `${weight}%` }} /></div><div className="allocation-metrics"><span><small>EXPECTED ANNUAL RETURN</small><strong>{percent(selected.annual_return)}</strong></span><span><small>ANNUAL VOLATILITY</small><strong>{percent(selected.annual_volatility)}</strong></span><span><small>SHARPE RATIO</small><strong>{selected.sharpe.toFixed(2)}</strong></span></div></div>
     <p className="method-note">Example: drag the mix from {first} 100% to {second} 100%; the white marker moves with your allocation. Solid line shows efficient mixes; dashed line shows other historical mixes. {String(data.method)}</p>
   </>
 }
@@ -698,8 +736,8 @@ function OptionView({ data, strike, spot }: { data: Analysis; strike: number; sp
   return <>
     <div className="option-summary">
       <div className="option-primary"><div className="option-prices">
-        <section><span>CALL MODEL PRICE · PER SHARE</span><strong>{money2(callPrice)}</strong><small>100-share contract: {money2(callPrice * 100)} theoretical premium</small></section>
-        <section><span>PUT MODEL PRICE · PER SHARE</span><strong>{money2(putPrice)}</strong><small>100-share contract: {money2(putPrice * 100)} theoretical premium</small></section>
+        <section><span>Call model price per share</span><strong>{money2(callPrice)}</strong><small>100-share contract: {money2(callPrice * 100)} theoretical premium</small></section>
+        <section><span>Put model price per share</span><strong>{money2(putPrice)}</strong><small>100-share contract: {money2(putPrice * 100)} theoretical premium</small></section>
       </div></div>
       <div className="option-comparison">
         <span><small>Call Break-Even at Expiry</small><strong>{money2(strike + callPrice)}</strong></span>

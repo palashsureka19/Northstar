@@ -72,7 +72,9 @@ export default function TimeSeriesChart({ title, primary, overlays = noOverlays,
       grid: { vertLines: { visible: false }, horzLines: { visible: true, color: isSma ? '#1a252e' : 'rgba(255,255,255,0.05)', style: isSma ? 0 : 2 } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.08 } },
       timeScale: {
-        borderVisible: false, rightOffset: 4, fixLeftEdge: true,
+        borderVisible: false, rightOffset: 4,
+        // The library's left-edge correction shifts the locked SMA range on resize.
+        fixLeftEdge: !isSma,
         ...(isSma ? { lockVisibleTimeRangeOnResize: true, minBarSpacing: .01 } : {}),
         timeVisible: eventMode, secondsVisible: eventMode,
         tickMarkFormatter: eventMode ? (time: Time) => `#${time}` : undefined,

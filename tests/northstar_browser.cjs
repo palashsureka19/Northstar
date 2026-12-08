@@ -62,10 +62,11 @@ async function shell_and_controls({ page, requests }) {
   await heading(page, 'SMA crossover').waitFor()
   assert.equal(await page.getByRole('main').getByRole('heading').first().textContent(), 'SMA crossover')
   assert.equal((await page.getByRole('banner').boundingBox()).height, 48)
-  assert.equal((await page.locator('.sidebar').boundingBox()).width, 228)
+  assert.equal((await page.locator('.sidebar').boundingBox()).width, 200)
   for (const group of ['Market & regimes', 'Portfolio & quant', 'Trading strategies', 'Valuation & derivatives']) await page.getByRole('navigation', { name: 'Research modules' }).getByText(group, { exact: true }).waitFor()
-  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByText('SMA crossover').waitFor()
-  for (const link of ['Curves', 'Tear-Sheet', 'Seasonality', 'Grid Search', 'Trade Log']) await page.getByRole('link', { name: link, exact: true }).waitFor()
+  await page.locator('.current-workspace').getByText('SMA crossover', { exact: true }).waitFor()
+  await heading(view(page), 'No SMA results yet').waitFor()
+  assert.equal(await page.locator('.status-dot, .strategy-active-dot').count(), 0)
   await button(page, 'Switch workspace').focus()
   await page.keyboard.press('Control+k')
   const palette = dialog(page, 'Switch workspace')
@@ -92,14 +93,17 @@ async function shell_and_controls({ page, requests }) {
   assert.equal(await field(page, 'Benchmark ticker').inputValue(), 'SPY')
   await advanced(page, false)
   await layout(page, 'sma-empty', true)
-  await page.getByRole('link', { name: 'Trade Log', exact: true }).click()
-  assert.equal(new URL(page.url()).hash, '#sma-ledger')
-  await page.waitForFunction(() => document.querySelector('#sma-ledger').getBoundingClientRect().top < innerHeight)
   await page.setViewportSize({ width: 320, height: 740 })
   await select(page, 'Pairs trading')
   await heading(page, 'Pairs trading').waitFor()
   assert.equal(requests.filter(r => r.method === 'POST').length, 0)
 }
+async function revealReport(page, id) {
+  const detail = page.locator(`#${id}`)
+  if ((await detail.getAttribute('open')) === null) await detail.locator('summary').press('Enter')
+  return detail
+}
+
 const postCount = requests => requests.filter(r => r.path === '/api/run' && r.method === 'POST').length
 const lastPost = requests => requests.findLast(r => r.method === 'POST').body
 const view = page => page.getByRole('main')
@@ -212,7 +216,7 @@ async function draft_and_history({ page, requests, overrides }) {
   await page.getByText(/Requested: not recorded.*Observed closes: 2000-01-01/).waitFor()
   assert.equal(await field(page, 'Start date').inputValue(), '')
   assert.equal(await field(page, 'Capital ($)').inputValue(), '')
-  await page.locator('#sma-ledger').getByText(/legacy/i).first().waitFor()
+  await (await revealReport(page, 'sma-ledger')).getByText(/legacy/i).first().waitFor()
   assert.equal(await page.locator('#sma-ledger').getByRole('columnheader', { name: /net p.l|mae|mfe/i }).count(), 0)
   assert.equal(postCount(requests), 3)
   await button(page, 'Paste CSV').click()
@@ -292,7 +296,7 @@ async function draft_and_history({ page, requests, overrides }) {
   await heading(view(page), 'Pairs trading').waitFor()
   assert.equal(await view(page).getByRole('region', { name: /results$/ }).count(), 0)
   await select(page, 'SMA crossover')
-  await page.locator('#sma-tear-sheet').getByText('AAPL buy-and-hold').waitFor()
+  await (await revealReport(page, 'sma-tear-sheet')).getByText('AAPL buy-and-hold').waitFor()
   assert.equal(await field(view(page), 'Primary ticker').inputValue(), 'MSFT')
   await history(page, 7)
   await button(drawer, /^Load MSFT run/).waitFor()
@@ -317,14 +321,15 @@ async function history_sparse_legacy({ page, requests, errors }) {
   assert.deepEqual(errors, [], 'Missing historical report fields must not crash replay')
   await page.getByText(/Requested: not recorded.*Observed closes: not recorded/).waitFor()
   for (const name of ['Start date', 'End date', 'Fast SMA', 'Slow SMA', 'Capital ($)']) assert.equal(await field(page, name).inputValue(), '', name)
-  assert.equal(await metric(page.locator('#sma-kpis'), 'Total Return').textContent(), '0.0%')
-  assert.equal(await metric(page.locator('#sma-kpis'), 'Max Drawdown').textContent(), '—')
+  assert.equal(await metric(page.locator('#sma-kpis'), 'Total return').textContent(), '0.0%')
+  assert.equal(await metric(page.locator('#sma-kpis'), 'Max drawdown').textContent(), '—')
   const chart = page.locator('#sma-chart'), ledger = page.locator('#sma-ledger')
   for (const mode of ['Equity', 'Price & SMA']) {
     await button(chart, mode).click()
     await chart.getByText('No recorded values for this chart.').waitFor()
     assert(await button(chart, 'Fills').isDisabled())
   }
+  await revealReport(page, 'sma-ledger')
   await ledger.getByText(/Fills were not recorded/i).waitFor()
   assert(await button(ledger, 'Export CSV').isDisabled())
   assert.doesNotMatch(await view(page).innerText(), /\bundefined\b|0 of 0 fills/)
@@ -435,8 +440,8 @@ async function openChartData(chart) {
 async function sma_report({ page, requests }) {
   const kpis = page.locator('#sma-kpis'), chart = page.locator('#sma-chart'), ledger = page.locator('#sma-ledger')
   const toggle = key => chart.locator(`[data-series-toggle="${key}"]`)
-  await chart.getByText('Run an SMA backtest to see the chart.').waitFor()
-  assert.equal(await kpis.locator('.sma-kpi').count(), 6)
+  await heading(view(page), 'No SMA results yet').waitFor()
+  assert.equal(await kpis.count(), 0)
   await smaDates(page, '2024-01-01', '2024-01-31', 1, 2)
   await paste(page, shortPrices)
   await field(page, 'Capital ($)').fill('20000')
@@ -452,9 +457,13 @@ async function sma_report({ page, requests }) {
   for (const [key, value] of Object.entries({ shares, costs: shares * .16, net_pnl: proceeds - 20000, net_return: proceeds / 20000 - 1, holding_days: 1, mae: 7 / 9 - 1, mfe: 0 })) closeTo(trip[key], value, key)
   closeTo(result.metrics.exposure, .25, 'exposure')
   await kpis.getByText(`${usd(proceeds)} ending equity`).waitFor()
-  assert.equal(await metric(kpis, 'Total Return').textContent(), pct(proceeds / 20000 - 1, 1))
-  assert.equal(await metric(kpis, 'Sharpe Ratio').textContent(), result.risk_metrics.sharpe.toFixed(2))
-  assert.equal(await metric(page.locator('#sma-tear-sheet'), 'Time in Market').textContent(), '25.0%')
+  assert.equal(await kpis.locator('.sma-kpi').count(), 6)
+  assert.equal(await page.locator('.sma-details > details[open]').count(), 0, 'Secondary sections start closed')
+  await revealReport(page, 'sma-tear-sheet')
+  await revealReport(page, 'sma-ledger')
+  assert.equal(await metric(kpis, 'Total return').textContent(), pct(proceeds / 20000 - 1, 1))
+  assert.equal(await metric(kpis, 'Sharpe ratio').textContent(), result.risk_metrics.sharpe.toFixed(2))
+  assert.equal(await metric(page.locator('#sma-tear-sheet'), 'Time in market').textContent(), '25.0%')
   const trade = ledger.getByRole('row', { name: /2024-01-03.*2024-01-04/ })
   await trade.getByText(usd(proceeds - 20000), { exact: true }).waitFor()
   assert(await trade.getByText(usd(9), { exact: true }).isVisible())
@@ -514,6 +523,7 @@ async function sma_report({ page, requests }) {
   await field(page, 'Benchmark ticker').fill('AAPL')
   await paste(page, 'date,close\n2024-01-02,20\n2024-02-01,21\n2024-02-29,22\n2024-04-30,23', true)
   await post(page, 'Run analysis', '/api/run')
+  await revealReport(page, 'sma-seasonality')
   const march = page.locator('#sma-seasonality [data-month="2024-03"]'), april = page.locator('#sma-seasonality [data-month="2024-04"]')
   await april.waitFor()
   for (const cell of [march, april]) {
@@ -524,6 +534,9 @@ async function sma_report({ page, requests }) {
   await button(chart, 'Equity').click()
   assert(await toggle('reference').isDisabled())
   assert(await toggle('primary').isDisabled())
+  await page.locator('#sma-tear-sheet > summary').click()
+  await chart.getByRole('link', { name: 'See the shared-period comparison' }).click()
+  assert.equal(new URL(page.url()).hash, '#sma-attribution-heading')
   await page.getByText(/Shared closes: 2024-01-02 to 2024-04-30/).waitFor()
   await page.locator('#sma-tear-sheet').getByText('AAPL (CSV)', { exact: true }).waitFor()
   await button(view(page), 'Remove CSV').click()
@@ -532,9 +545,9 @@ async function sma_report({ page, requests }) {
   await paste(page, flatPrices)
   await field(page, 'Include sensitivity grid').check()
   await post(page, 'Run analysis', '/api/run')
-  const grid = page.locator('#sma-grid'), apply = button(grid, 'Apply 20/50 windows')
+  const grid = await revealReport(page, 'sma-grid'), apply = button(grid, 'Apply 20/50 windows')
   await apply.waitFor()
-  assert.equal(await metric(kpis, 'Sharpe Ratio').textContent(), '—', 'legacy numeric Sharpe must not replace nullable risk Sharpe')
+  assert.equal(await metric(kpis, 'Sharpe ratio').textContent(), '—', 'legacy numeric Sharpe must not replace nullable risk Sharpe')
   assert.match(await apply.getAttribute('aria-description'), /Sharpe unavailable/)
   await button(chart, 'Rolling Sharpe').click()
   await chart.getByText(/needs 126 close-to-close returns and nonzero volatility/).waitFor()
@@ -564,6 +577,9 @@ async function sma_report({ page, requests }) {
   await chart.locator('summary').click()
   await button(chart, 'Equity').click()
   await advanced(page, false)
+  const openSummaries = page.locator('.sma-details > details[open] > summary')
+  for (let remaining = await openSummaries.count(); remaining > 0; remaining--) await openSummaries.first().click()
+  assert.equal(await openSummaries.count(), 0)
   await layout(page, 'sma-report', true)
   await page.setViewportSize({ width: 320, height: 740 })
   const plot = chart.locator('.sma-chart-host')
@@ -573,7 +589,9 @@ async function sma_report({ page, requests }) {
   await page.mouse.move(frame.x + 12, frame.y + 30)
   const readout = chart.locator('.sma-plot-readout strong')
   await readout.waitFor()
-  assert.match(await readout.textContent(), /^2024-01-/, 'phone resize must keep the start of the report in view')
+  const leftDate = await readout.textContent()
+  assert.match(leftDate, /^2024-01-/, `phone resize must keep the start in view; left chart date was ${leftDate}`)
+  for (const id of ['sma-seasonality', 'sma-grid', 'sma-ledger']) await revealReport(page, id)
   for (const name of ['Scrollable monthly returns', /Scrollable (SMA )?sensitivity/, 'Scrollable execution ledger']) {
     const region = view(page).getByRole('region', { name })
     assert(await region.evaluate(el => el.scrollWidth > el.clientWidth), `${name} should scroll inside its panel`)
@@ -800,9 +818,9 @@ async function retained_workspaces({ page, requests }) {
   const submits = [
     ['Pairs trading', 'Run analysis', 'Recent Signal Log'], ['Efficient frontier', 'Run analysis', 'EXPECTED ANNUAL RETURN'],
     ['Options pricing', 'Recalculate', 'Price sensitivity'], ['Graham paper strategy', 'Run analysis', 'Illustrative paper test with hindsight'],
-    ['Momentum Trading', 'Run analysis', 'TOTAL RETURN'], ['Trend Following', 'Run analysis', 'TOTAL RETURN'],
-    ['Mean Reversion', 'Run analysis', 'TOTAL RETURN'], ['Breakout Trading', 'Run analysis', 'TOTAL RETURN'],
-    ['Market Making', 'Run simulation', 'ENDING INVENTORY'],
+    ['Momentum Trading', 'Run analysis', 'Total return'], ['Trend Following', 'Run analysis', 'Total return'],
+    ['Mean Reversion', 'Run analysis', 'Total return'], ['Breakout Trading', 'Run analysis', 'Total return'],
+    ['Market Making', 'Run simulation', 'Ending inventory'],
   ]
   const navigation = page.getByRole('navigation', { name: 'Research modules' })
   await button(navigation, 'Research dashboard').waitFor()
@@ -1044,6 +1062,98 @@ async function india_market_defaults({ page, external }) {
   await layout(page, 'india-default', true)
 }
 
+async function workspace_guides_and_sharing({ page, requests }) {
+  const origin = new URL(page.url()).origin
+  await page.goto(`${origin}/?workspace=sma&draft=not-for-sharing`)
+  await heading(view(page), 'SMA crossover').waitFor()
+  assert.equal(await page.locator('#sma-chart, #sma-tear-sheet, #sma-seasonality, #sma-grid, #sma-ledger').count(), 0, 'Do not render a deck of empty result sections')
+  const guide = page.getByRole('region', { name: 'Method & limits' })
+  const share = page.getByRole('region', { name: 'Share workspace' })
+  const navigation = page.getByRole('navigation', { name: 'Research modules' })
+  const workspaces = await navigation.getByRole('button').evaluateAll(buttons => buttons.map(el => el.getAttribute('aria-label')))
+  assert.equal(workspaces.length, 16)
+  for (const name of workspaces) {
+    await select(page, name)
+    await button(page, 'Method & limits').press('Enter')
+    await guide.getByText(name, { exact: true }).waitFor()
+    assert(await guide.getByRole('listitem').count() >= 2, `${name}: explain material limits`)
+    await page.keyboard.press('Escape')
+    await guide.waitFor({ state: 'hidden' })
+  }
+  assert.equal(requests.filter(call => call.method === 'POST').length, 0, 'Navigation and guides must not run research')
+  await page.goto(`${origin}/?workspace=not-a-tool`)
+  await heading(view(page), 'Research dashboard').waitFor()
+  await select(page, 'India market watch')
+  await select(page, 'SMA crossover')
+  await page.goBack()
+  await heading(view(page), 'India market watch').waitFor()
+  await page.goForward()
+  await heading(view(page), 'SMA crossover').waitFor()
+  await page.reload()
+  await heading(view(page), 'SMA crossover').waitFor()
+
+  // Exercise clipboard success and denial without touching the machine clipboard.
+  await page.evaluate(() => {
+    window.writtenLink = null
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.writtenLink = text } } })
+  })
+  await button(page, 'Share workspace').click()
+  const url = field(share, 'Local workspace link')
+  const expected = `${origin}/?workspace=sma`
+  assert.equal(await url.inputValue(), expected)
+  assert(await url.evaluate(el => el.readOnly))
+  await button(share, 'Copy link').click()
+  await share.getByRole('status').getByText('Link copied.').waitFor()
+  assert.equal(await page.evaluate(() => window.writtenLink), expected)
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw Error('Clipboard denied') } })
+  await button(share, 'Copy link').click()
+  await share.getByRole('status').getByText(/copy it manually/i).waitFor()
+  assert.equal(await url.evaluate(el => el.value.substring(el.selectionStart, el.selectionEnd)), expected)
+  assert.equal(await button(share, 'Download result summary').count(), 0)
+  await page.keyboard.press('Escape')
+
+  await paste(page, shortPrices)
+  await smaDates(page, '2024-01-01', '2024-01-05', 1, 2)
+  await post(page, 'Run analysis', '/api/run')
+  await button(page, 'Share workspace').click()
+  const count = requests.length
+  const [download] = await Promise.all([page.waitForEvent('download'), button(share, 'Download result summary').click()])
+  assert.equal(download.suggestedFilename(), 'northstar-sma-summary.txt')
+  const summary = fs.readFileSync(await download.path(), 'utf8')
+  assert.match(summary, /SMA crossover/)
+  assert.match(summary, /Total return:/i)
+  assert.match(summary, /Method & limits/)
+  assert.match(summary, /2024-01-01/)
+  assert.doesNotMatch(summary, /^date,close\r?$|2024-01-03,9|localhost|127\.0\.0\.1|not-for-sharing/m)
+  assert.equal(requests.length, count, 'Share must not call an API')
+  await layout(page, 'share', true)
+  await page.keyboard.press('Escape')
+  await page.goto(`${origin}/?workspace=intraday_seasonality&draft=not-for-sharing#result`)
+  await heading(view(page), 'Intraday Seasonality').waitFor()
+  await button(page, 'Share workspace').click()
+  assert.equal(await field(share, 'Local workspace link').inputValue(), `${origin}/?workspace=intraday_seasonality`)
+  await page.keyboard.press('Escape')
+  await field(view(page), 'Paste CSV (timestamp,close)').fill(intradayPrices)
+  await view(page).getByText(/16 closes · 12 eligible intervals/).waitFor()
+  await button(page, 'Share workspace').click()
+  const [matrix] = await Promise.all([page.waitForEvent('download'), button(share, 'Download result summary').click()])
+  const matrixSummary = fs.readFileSync(await matrix.path(), 'utf8')
+  assert.match(matrixSummary, /Mon 09:45: 0.00% \(n=3\)/)
+  assert.match(matrixSummary, /Tue 09:30: Unavailable \(n=1\)/)
+  assert.doesNotMatch(matrixSummary, /2024-01-08T09:15/)
+  await page.keyboard.press('Escape')
+  await field(view(page), 'Paste CSV (timestamp,close)').fill('')
+  await button(page, 'Share workspace').click()
+  assert.equal(await button(share, 'Download result summary').count(), 0, 'Clearing the input drops the analysis export')
+
+  await page.addInitScript(() => { delete HTMLElement.prototype.popover })
+  await page.goto(`${origin}/?workspace=sma`)
+  await button(page, 'Method & limits').click()
+  await guide.getByText('SMA crossover', { exact: true }).waitFor()
+  await button(guide, 'Close guide').click()
+  await guide.waitFor({ state: 'hidden' })
+}
+
 async function history_provider_source_switch({ page, requests }) {
   const saved = await seedSavedCsvRun(page, 'AAPL', 'AAPL', 'primary')
   await page.reload({ waitUntil: 'networkidle' })
@@ -1125,12 +1235,12 @@ async function hosted_history({ page, requests, external }) {
   await paste(page, shortPrices)
   await post(page, 'Run analysis', '/api/run')
   await view(page).getByText(/Analysis completed, but browser storage did not save/).waitFor()
-  await page.locator('#sma-ledger').getByText(/1 of 1 closed trades/).waitFor()
+  await (await revealReport(page, 'sma-ledger')).getByText(/1 of 1 closed trades/).waitFor()
 }
 
 async function main() {
   const realCases = { dashboard_empty, history_sparse_legacy, history_saved_csv_reference, history_provider_source_switch, history_benchmark_csv_detach }
-  const cases = hosted || only === 'hosted_history' ? { hosted_history } : { dashboard_home, india_market_defaults, shell_and_controls, draft_and_history, sma_report, research_and_intraday, retained_workspaces, benchmark_controls, ...realCases }
+  const cases = hosted ? { hosted_history } : { dashboard_home, india_market_defaults, workspace_guides_and_sharing, shell_and_controls, draft_and_history, sma_report, research_and_intraday, retained_workspaces, benchmark_controls, ...realCases }
   assert(!only || Object.hasOwn(cases, only), `Unknown case ${only}`)
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true })
   const failures = []
@@ -1169,7 +1279,7 @@ async function main() {
           return send(route)
         })
         await page.goto(origin, { waitUntil: 'networkidle' })
-        if (!['dashboard_home', 'dashboard_empty', 'india_market_defaults', 'hosted_history'].includes(name)) await select(page, 'SMA crossover')
+        if (!['dashboard_home', 'dashboard_empty', 'india_market_defaults', 'workspace_guides_and_sharing', 'hosted_history'].includes(name)) await select(page, 'SMA crossover')
         await test({ page, requests, errors, overrides, external })
         assert.deepEqual(errors, [], 'browser page errors')
         assert.deepEqual(external, [], 'unexpected non-fixture request')

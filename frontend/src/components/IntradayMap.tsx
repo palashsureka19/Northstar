@@ -3,6 +3,7 @@ import { Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import type { ShareReport } from './share-summary'
 import { isHosted } from '../hosting'
 import './intraday-map.css'
 
@@ -56,7 +57,7 @@ function formatReturn(value: number) {
   return (magnitude > 0 && (magnitude < 0.00005 || magnitude >= 10) ? scientificPercent : percent).format(value)
 }
 
-export default function IntradayMap() {
+export default function IntradayMap({ onReportChange }: { onReportChange: (report?: ShareReport) => void }) {
   const id = useId()
   const [state, setState] = useState<State>({ phase: 'idle' })
   const request = useRef<AbortController | null>(null)
@@ -77,6 +78,7 @@ export default function IntradayMap() {
     request.current?.abort()
     const input = form.elements.namedItem('csv')
     const hasCsv = input instanceof HTMLTextAreaElement && Boolean(input.value.trim())
+    onReportChange()
     setState({ phase: hasCsv ? 'waiting' : 'idle' })
     if (hasCsv) previewTimer.current = window.setTimeout(() => { void analyze(form) }, previewDelayMs)
   }
@@ -84,6 +86,7 @@ export default function IntradayMap() {
   async function analyze(form: HTMLFormElement) {
     window.clearTimeout(previewTimer.current)
     request.current?.abort()
+    onReportChange()
     const data = new FormData(form)
     const csv = String(data.get('csv') ?? '')
     const interval = Number(data.get('interval_minutes'))
@@ -110,7 +113,14 @@ export default function IntradayMap() {
       } else if (payload?.kind !== kind || !isResult(payload.result, interval)) {
         setState({ phase: 'error', message: 'The intraday analysis returned an invalid report. Try again.' })
       } else {
-        setState({ phase: 'ready', result: payload.result })
+        const result = payload.result
+        setState({ phase: 'ready', result })
+        onReportChange({
+          facts: ['Source: Intraday CSV import', `Observed dates: ${result.from} to ${result.to}`], result,
+          details: ['', 'Observed cells (weekday, close time, mean return, count)', ...result.cells.map(cell =>
+            `${weekdays[cell.weekday]} ${cell.time}: ${cell.mean_return === null ? 'Unavailable' : formatReturn(cell.mean_return)} (n=${cell.count})`),
+          ],
+        })
       }
     } catch {
       if (!controller.signal.aborted) setState({ phase: 'error', message: 'Could not reach the analysis server. Try again.' })
@@ -124,7 +134,7 @@ export default function IntradayMap() {
           <h1 id={`${id}-heading`}>Intraday Seasonality</h1>
           <p>Compare average intraday returns by weekday and bar-close time.</p>
         </div>
-        <span className="intraday-source">CSV · Auto analysis</span>
+        <span className="intraday-source">Previews after you edit</span>
       </header>
       <form method="post" action="/api/analyze" className="intraday-form" aria-labelledby={`${id}-heading`} onChange={schedulePreview} onSubmit={event => {
         event.preventDefault()

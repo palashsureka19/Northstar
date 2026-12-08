@@ -41,7 +41,7 @@ export default function MarketWatch() {
   }, [refresh])
 
   return <div className="market-stack">
-    <header className="market-card market-intro">
+    <header className="market-intro">
       <div className="market-intro-title">
         <h1>India market watch</h1>
         <div role="status" className="market-session-status">
@@ -60,15 +60,15 @@ export default function MarketWatch() {
     </header>
 
     <ul className="market-indices" aria-label="India index watchlist">
-      {indiaIndices.map(({ name, symbol, detail }) => <li className="market-card market-index" key={symbol}>
-        <div><strong>{name}</strong><span className="market-exchange">{symbol.split(':')[0]}</span></div>
-        <p>{symbol}</p><small>{detail}</small>
+      {indiaIndices.map(({ name, symbol, detail }) => <li className="market-index" key={symbol}>
+        <div><strong>{name}</strong><code>{symbol}</code></div>
+        <span className="market-note">{detail}</span>
         <SourceLink href={`https://www.tradingview.com/symbols/${symbol.replace(':', '-')}/`}>Open {name} chart</SourceLink>
       </li>)}
     </ul>
 
     <div className="market-split">
-      <section className="market-card">
+      <section>
         <h2>Nifty 50 Sector Heatmap</h2>
         <p className="market-note">Explore Nifty 50 constituents by sector. The heatmap opens on TradingView.</p>
         <div className="market-links">
@@ -76,7 +76,7 @@ export default function MarketWatch() {
           <SourceLink href={`${indiaMarkets}/sectorandindustry-sector/`}>Browse India sectors</SourceLink>
         </div>
       </section>
-      <section className="market-card">
+      <section>
         <h2>India market movers</h2>
         <p className="market-note">See the day’s largest moves in Indian stocks.</p>
         <div className="market-links">
@@ -84,18 +84,18 @@ export default function MarketWatch() {
           <SourceLink href={`${indiaMarkets}/market-movers-losers/`}>India losers</SourceLink>
         </div>
       </section>
-      <section className="market-card">
+      <section>
         <h2>India indices and news</h2>
         <div className="market-links">
           <SourceLink href="https://www.tradingview.com/markets/indices/quotes-india/">Open India indices on TradingView</SourceLink>
           <SourceLink href="https://www.tradingview.com/symbols/NSE-NIFTY/news/">Open Nifty news on TradingView</SourceLink>
         </div>
       </section>
-      <section className="market-card">
+      <section>
         <h2>FII / DII Cash Market Activity</h2>
         <p className="market-note"><strong>Unavailable.</strong> This workspace does not receive institutional flow data.</p>
       </section>
     </div>
-    <p className="market-note">The session clock is local. Quotes open on the source site and may be delayed.</p>
+    <p className="market-note">The clock is computed by the server; all charts and quotes open on TradingView and may be delayed.</p>
   </div>
 }

@@ -39,7 +39,7 @@ export default function SmaControls({ draft, update, onPaste, onSubmit, loading,
     : draft.useBenchmark && imported && draft.savedBenchmarkSource === 'primary' ? `Saved reference reuses ${draft.benchmarkTicker} prices from the primary CSV. ` : ''
   return <section className="config-card sma-config" aria-labelledby="sma-title">
     <div className="config-head">
-      <div className="config-title"><h1 id="sma-title">SMA crossover</h1><p>Trend following backtest</p><span className="config-source"><i className="status-dot" />{imported ? 'CSV import · Daily closes' : 'Twelve Data · Adjusted daily closes'}</span></div>
+      <div className="config-title"><h1 id="sma-title">SMA crossover</h1><p>Trend following backtest · {imported ? 'Daily closes from CSV' : 'Twelve Data adjusted daily closes'}</p></div>
       <SourceToggle csv={imported} onProvider={() => update({ source: 'provider', range: '' })} onCsv={() => onPaste('primary')} />
     </div>
     <form className="sma-form" onSubmit={onSubmit}>

@@ -30,20 +30,12 @@
   margin-block-end: 12px;
 }
 
-.intraday-panel-head h1 { margin: 0 0 2px; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; }
-.intraday-panel-head h2 { margin: 0 0 2px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.intraday-panel-head h1 { margin: 0 0 2px; font-size: 1.4rem; font-weight: 650; letter-spacing: -0.02em; }
+.intraday-panel-head h2 { margin: 0 0 2px; font-size: 1rem; font-weight: 650; }
 .intraday-panel p { margin: 0; color: var(--intraday-muted); font-size: 0.75rem; line-height: 1.5; overflow-wrap: anywhere; }
 .intraday-panel code, .intraday-panel time { font-family: var(--intraday-mono); }
 
-.intraday-source {
-  padding: 3px 8px;
-  border: 1px solid var(--intraday-border);
-  border-radius: 4px;
-  background: var(--intraday-well);
-  color: var(--intraday-muted);
-  font-size: 0.6875rem;
-  font-weight: 600;
-}
+.intraday-source { color: var(--intraday-muted); font-size: .75rem; }
 
 .intraday-form, .intraday-field { display: grid; min-inline-size: 0; }
 .intraday-form { gap: 12px; }

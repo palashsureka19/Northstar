@@ -15,19 +15,19 @@
 .research-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 0;
   margin: 0;
+  border-block: 1px solid var(--research-border);
 }
 
 .research-metrics-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.research-results :is(.research-card, .research-metric, .time-series-card) {
+.research-results :is(.research-card, .time-series-card) {
   min-inline-size: 0;
   border: 1px solid var(--research-border);
   border-radius: 12px;
   background: var(--research-surface);
 }
-.research-metric { padding: 12px; }
-.research-metric.research-emphasis { border-color: #28644e; }
+.research-metric { min-inline-size: 0; padding: 11px 12px; }
 .research-metric dt { color: var(--research-muted); font-size: 11px; }
 .research-value {
   margin-block: 2px;
@@ -40,9 +40,7 @@
 .research-card h2 {
   margin: 0 0 8px;
   color: #f8fafc;
-  font: 700 .75rem/1.35 var(--font-sans, system-ui, sans-serif);
-  letter-spacing: .055em;
-  text-transform: uppercase;
+  font: 650 .94rem/1.35 var(--font-sans, system-ui, sans-serif);
 }
 .research-note { margin: 0; color: var(--research-muted); font-size: .6875rem; line-height: 1.5; }
 .research-card .research-note:not(:first-child) { margin-block-start: 8px; }
