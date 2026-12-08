@@ -1,0 +1,168 @@
+.research-results {
+  --research-surface: #0b1116;
+  --research-inset: #060a0d;
+  --research-border: #1a252e;
+  --research-muted: #94a3b8;
+  --research-highlight: #34d399;
+  --research-gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--research-gap);
+  min-inline-size: 0;
+  color: #e2e8f0;
+}
+
+.research-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.research-metrics-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.research-results :is(.research-card, .research-metric, .time-series-card) {
+  min-inline-size: 0;
+  border: 1px solid var(--research-border);
+  border-radius: 12px;
+  background: var(--research-surface);
+}
+.research-metric { padding: 12px; }
+.research-metric.research-emphasis { border-color: #28644e; }
+.research-metric dt { color: var(--research-muted); font-size: 11px; }
+.research-value {
+  margin-block: 2px;
+  font: 700 1.25rem/1.25 var(--font-mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+  color: #f8fafc;
+}
+.research-emphasis .research-value { color: var(--research-highlight); }
+.research-card { padding: 16px; }
+.research-card h2 {
+  margin: 0 0 8px;
+  color: #f8fafc;
+  font: 700 .75rem/1.35 var(--font-sans, system-ui, sans-serif);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.research-note { margin: 0; color: var(--research-muted); font-size: .6875rem; line-height: 1.5; }
+.research-card .research-note:not(:first-child) { margin-block-start: 8px; }
+.research-note strong { color: #e2e8f0; }
+.research-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--research-gap);
+  min-inline-size: 0;
+}
+
+.research-results .time-series-card {
+  padding: 12px 14px 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  border-block-end: 0;
+}
+.research-results .time-series-head small { color: var(--research-muted); }
+.research-results .monte-carlo-plot > [role=img] {
+  /* The reused chart supplies an inline default; its ResizeObserver tracks this panel height. */
+  height: clamp(14rem, 27vw, 21rem) !important;
+}
+.research-results .monte-carlo-plot > :is(:first-child, :last-child) { padding-inline: 0 !important; }
+.research-chart { min-inline-size: 0; }
+.research-chart > .research-chart-data {
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--research-border);
+  border-radius: 0 0 12px 12px;
+  background: var(--research-surface);
+}
+.research-card.research-chart > .research-chart-data { margin-block-start: 10px; padding: 0; border: 0; }
+.research-chart-data > summary {
+  width: fit-content;
+  min-block-size: 26px;
+  padding-block: 5px;
+  color: var(--research-muted);
+  font-size: .75rem;
+  cursor: pointer;
+}
+.research-chart-data .research-table-scroll { max-block-size: 18rem; margin-block-start: 4px; }
+
+.research-table-scroll { max-inline-size: 100%; overflow: auto; }
+.research-table-scroll:focus-visible, .research-chart-data > summary:focus-visible {
+  outline: 2px solid var(--research-highlight);
+  outline-offset: -2px;
+}
+.research-table-scroll table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 500 .75rem/1.35 var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.research-table-scroll :is(th, td) {
+  padding: 8px 10px;
+  border-block-end: 1px solid var(--research-border);
+  text-align: end;
+}
+.research-table-scroll thead { position: sticky; inset-block-start: 0; z-index: 2; }
+.research-table-scroll thead th { background: var(--research-surface); color: var(--research-muted); font-size: .6875rem; }
+.research-table-scroll th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--research-inset);
+  text-align: start;
+  z-index: 1;
+}
+.research-diagonal { background: #122923; }
+.research-table-scroll [data-price-relation='above'] { background: #112820; }
+.research-table-scroll [data-price-relation='below'] { background: #291a22; }
+.research-table-scroll td[data-submitted] { outline: 2px solid var(--research-highlight); outline-offset: -2px; font-weight: 700; }
+
+.research-state-counts, .research-assumptions, .research-value-comparison {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.research-state-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.research-state-counts > div {
+  min-inline-size: 0;
+  padding: 10px;
+  border: 1px solid var(--research-border);
+  border-radius: 8px;
+  background: var(--research-inset);
+}
+.research-state-counts dt, .research-assumptions dt { color: var(--research-muted); font-size: .6875rem; }
+.research-state-counts dd, .research-assumptions dd { margin: 2px 0 0; font: 500 .75rem/1.35 var(--font-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.research-state-counts strong { font-size: 1.25rem; }
+.research-assumptions { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-start: 10px; }
+.research-value-comparison > div > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  font: 500 .75rem/1.4 var(--font-mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+}
+.research-bar { height: 8px; margin-block-start: 4px; border-radius: 4px; background: var(--research-inset); }
+.research-bar span { display: block; block-size: 100%; border-radius: inherit; background: #38bdf8; }
+.research-value-comparison > :first-child .research-bar span { background: var(--research-highlight); }
+.research-formula {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--research-border);
+  border-radius: 8px;
+  background: var(--research-inset);
+  color: var(--research-muted);
+  font: 500 .75rem/1.5 var(--font-mono, ui-monospace, monospace);
+}
+.research-formula strong { color: #e2e8f0; }
+
+@media (max-width: 960px) {
+  .research-metrics:not(.research-metrics-three) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .research-card { padding: 12px; }
+  .research-value { font-size: 1.05rem; }
+  .research-metrics-three .research-metric { padding-inline: 8px; }
+  .research-table-scroll :is(th, td) { padding-inline: 8px; }
+}
