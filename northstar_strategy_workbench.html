@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar / Research — Strategy Workbench</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090e11',
+            surface: '#10171b',
+            surfaceHover: '#151e24',
+            borderLine: '#1d2930',
+            mint: '#5ce1a6',
+            skyAccent: '#60a5fa',
+            amberAccent: '#fbbf24',
+            textPrimary: '#f1f5f9',
+            textMuted: '#8b9bb4',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Tabular numbers for financial metrics */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090e11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1d2930;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2c3e49;
+    }
+
+    /* Native date picker dark inversion */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.75) sepia(0.25) saturate(2) hue-rotate(110deg);
+      cursor: pointer;
+    }
+
+    .active-module-card {
+      box-shadow: 0 0 0 1px rgba(92, 225, 166, 0.5), 0 8px 20px -6px rgba(92, 225, 166, 0.16);
+      background: linear-gradient(135deg, rgba(92, 225, 166, 0.12) 0%, rgba(16, 23, 27, 0.96) 100%);
+    }
+  </style>
+</head>
+<body class="bg-[#090e11] text-[#f1f5f9] font-sans antialiased selection:bg-[#5ce1a6]/25 selection:text-[#5ce1a6] min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- ======================================================================= -->
+  <!-- 1. TOP NAVIGATION BAR (52px height, zero vertical bloat)                -->
+  <!-- ======================================================================= -->
+  <header class="h-[52px] shrink-0 bg-[#090e11]/95 backdrop-blur-md border-b border-[#1d2930] px-3.5 sm:px-5 flex items-center justify-between sticky top-0 z-30">
+    <!-- Left: Brand Badge + Breadcrumb -->
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <button id="mobile-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-[#8b9bb4] hover:text-white hover:bg-[#10171b] border border-transparent hover:border-[#1d2930] transition cursor-pointer" title="Open workspaces">
+        <i data-lucide="panel-left" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-7 h-7 rounded-lg bg-[#5ce1a6] flex items-center justify-center shadow-sm shadow-[#5ce1a6]/20">
+          <i data-lucide="trending-up" class="w-4 h-4 text-[#090e11] stroke-[2.5]"></i>
+        </div>
+        <span class="font-semibold tracking-tight text-white text-sm">Northstar</span>
+      </div>
+
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-[#8b9bb4] truncate">
+        <span class="text-slate-600">/</span>
+        <span class="hover:text-slate-200 cursor-pointer transition">Research</span>
+        <span class="text-slate-600">/</span>
+        <span class="text-[#f1f5f9] font-medium truncate">Strategy workbench</span>
+      </nav>
+    </div>
+
+    <!-- Right: Unified Status Pill + Slide-over History Button -->
+    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#10171b] border border-[#1d2930] text-[11px] text-[#8b9bb4]">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#5ce1a6] opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-[#5ce1a6]"></span>
+        </span>
+        <span class="text-[#f1f5f9] font-medium">Local simulation</span>
+        <span class="text-slate-600">·</span>
+        <span>Paper only</span>
+        <span class="hidden md:inline text-slate-600">·</span>
+        <span class="hidden md:inline text-[#5ce1a6] font-medium">Research mode</span>
+      </div>
+
+      <button id="open-history-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#10171b] hover:bg-[#151e24] border border-[#1d2930] hover:border-[#5ce1a6]/40 text-xs font-medium text-[#f1f5f9] transition cursor-pointer">
+        <i data-lucide="history" class="w-3.5 h-3.5 text-[#5ce1a6]"></i>
+        <span>History</span>
+        <span id="history-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#5ce1a6]/15 text-[#5ce1a6] font-mono text-[10px] font-semibold tabular-nums">12</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN APP SHELL: COLLAPSIBLE LEFT SIDEBAR + DYNAMIC WORKSPACE CANVAS     -->
+  <!-- ======================================================================= -->
+  <div class="flex-1 flex relative min-h-[calc(100vh-52px)]">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-20 hidden lg:hidden"></div>
+
+    <!-- 2. COLLAPSIBLE LEFT SIDEBAR (232px expanded, 56px collapsed) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-[52px] lg:top-0 z-20 w-[232px] bg-[#090e11] border-r border-[#1d2930] flex flex-col transition-all duration-200 ease-out shrink-0 -translate-x-full lg:translate-x-0">
+      <!-- Top Row -->
+      <div class="h-10 px-3.5 flex items-center justify-between border-b border-[#1d2930]/70 shrink-0">
+        <span id="sidebar-header-text" class="text-[10px] font-semibold tracking-widest uppercase text-[#8b9bb4]">Workspaces</span>
+        <button id="collapse-sidebar-btn" type="button" class="hidden lg:flex p-1.5 rounded-md text-[#8b9bb4] hover:text-white hover:bg-[#10171b] transition cursor-pointer" title="Collapse sidebar">
+          <i id="collapse-sidebar-icon" data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Categorized Modules with Progressive Disclosure -->
+      <div id="sidebar-nav" class="flex-1 overflow-y-auto px-2 py-2.5 space-y-4">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Subtle Research Disclaimer Footer -->
+      <div id="sidebar-disclaimer" class="p-3 border-t border-[#1d2930]/70 flex items-start gap-2 text-[11px] text-[#8b9bb4] leading-snug">
+        <i data-lucide="info" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i>
+        <span>Research only. Historical performance cannot predict future returns.</span>
+      </div>
+    </aside>
+
+    <!-- 3. DYNAMIC WORKSPACE CANVAS -->
+    <main class="flex-1 min-w-0 p-3 sm:p-4 lg:p-5 flex flex-col gap-3.5 max-w-[1640px] mx-auto w-full">
+
+      <!-- =================================================================== -->
+      <!-- VIEW A: PAIRS TRADING (DEFAULT ACTIVE VIEW)                         -->
+      <!-- =================================================================== -->
+      <div id="view-pairs-trading" class="space-y-3.5">
+        <!-- Compact Single-Row Config Toolbar -->
+        <section class="bg-[#10171b] border border-[#1d2930] rounded-xl p-3.5 shadow-lg shadow-black/20">
+          <!-- Header Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#1d2930]/80">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-semibold text-white tracking-tight">Pairs trading</h1>
+              <span class="text-slate-600">·</span>
+              <span class="text-xs text-[#8b9bb4]">Spread mean reversion</span>
+            </div>
+
+            <!-- Data Source Segmented Switch -->
+            <div class="inline-flex rounded-lg bg-[#090e11] p-0.5 border border-[#1d2930]">
+              <button type="button" data-src="twelvedata" class="pairs-src-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#10171b] text-white border border-[#1d2930] flex items-center gap-1.5 transition cursor-pointer">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#5ce1a6]"></span>
+                <span>Twelve Data</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 text-[#8b9bb4]"></i>
+              </button>
+              <button type="button" data-src="csv" class="pairs-src-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-[#8b9bb4] hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="upload" class="w-3 h-3"></i>
+                <span>Upload CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Single Aligned Horizontal Input Row -->
+          <form id="pairs-form" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-12 gap-2.5 items-end">
+            <!-- Primary Ticker -->
+            <div class="col-span-1 xl:col-span-2">
+              <label for="pt-ticker1" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Primary ticker</label>
+              <input id="pt-ticker1" type="text" value="AAPL" class="w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white uppercase transition" />
+            </div>
+
+            <!-- Swap Button + Second Ticker -->
+            <div class="col-span-1 xl:col-span-2 flex items-end gap-1.5">
+              <button id="pt-swap-btn" type="button" class="h-9 px-2 rounded-lg bg-[#090e11] hover:bg-[#151e24] border border-[#1d2930] hover:border-[#5ce1a6]/50 text-[#8b9bb4] hover:text-[#5ce1a6] transition shrink-0 cursor-pointer" title="Swap tickers">
+                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+              </button>
+              <div class="flex-1 min-w-0">
+                <label for="pt-ticker2" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Second ticker</label>
+                <input id="pt-ticker2" type="text" value="MSFT" class="w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white uppercase transition" />
+              </div>
+            </div>
+
+            <!-- Market Benchmark (Optional) -->
+            <div class="col-span-1 xl:col-span-2">
+              <label for="pt-bench" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Benchmark <span class="text-slate-500">(opt.)</span></label>
+              <input id="pt-bench" type="text" value="QQQ" placeholder="e.g. SPY" class="w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white uppercase transition" />
+            </div>
+
+            <!-- Start Date -->
+            <div class="col-span-1 xl:col-span-2">
+              <label for="pt-start" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Start date</label>
+              <input id="pt-start" type="date" value="2020-01-01" class="w-full h-9 px-2 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-slate-200 transition" />
+            </div>
+
+            <!-- End Date + Quick Range Chips -->
+            <div class="col-span-2 sm:col-span-2 xl:col-span-2">
+              <div class="flex items-center justify-between mb-1">
+                <label for="pt-end" class="text-[11px] font-medium text-[#8b9bb4]">End date</label>
+                <div class="flex items-center gap-1 font-mono text-[10px]">
+                  <button type="button" data-pt-range="1Y" class="pt-range-chip px-1 rounded text-[#8b9bb4] hover:text-white cursor-pointer">1Y</button>
+                  <button type="button" data-pt-range="3Y" class="pt-range-chip px-1 rounded text-[#8b9bb4] hover:text-white cursor-pointer">3Y</button>
+                  <button type="button" data-pt-range="5Y" class="pt-range-chip px-1 rounded text-[#8b9bb4] hover:text-white cursor-pointer">5Y</button>
+                  <button type="button" data-pt-range="Max" class="pt-range-chip px-1 rounded text-[#5ce1a6] font-semibold cursor-pointer">Max</button>
+                </div>
+              </div>
+              <input id="pt-end" type="date" value="2026-12-08" class="w-full h-9 px-2 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-slate-200 transition" />
+            </div>
+
+            <!-- Primary Mint CTA -->
+            <div class="col-span-2 sm:col-span-2 xl:col-span-2">
+              <button type="submit" class="w-full h-9 px-3.5 rounded-lg bg-[#5ce1a6] hover:brightness-105 active:scale-[0.99] text-[#090e11] font-semibold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#5ce1a6]/15 transition cursor-pointer">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-[#090e11]"></i>
+                <span>Run analysis</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Compact 6-Metric KPI Ribbon -->
+        <section id="pt-kpi-ribbon" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <!-- Rendered dynamically by JS -->
+        </section>
+
+        <!-- Interactive Dual-Panel Analytical Workspace (65% Chart / 35% Signal Log) -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+          <!-- Left (65% -> 8 cols on xl): Spread Z-Score & Mean-Reversion Signals Chart -->
+          <div class="xl:col-span-8 bg-[#10171b] border border-[#1d2930] rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm font-semibold text-white">Spread Z-Score & Mean-Reversion Signals</h2>
+                  <span id="pt-pair-badge" class="px-2 py-0.5 rounded bg-[#090e11] border border-[#1d2930] font-mono text-[11px] text-[#5ce1a6]">AAPL / MSFT</span>
+                </div>
+                <p class="text-[11px] text-[#8b9bb4] mt-0.5">Rolling 20-day OLS hedge spread standardized against ±2.0σ entry thresholds</p>
+              </div>
+
+              <!-- Legend -->
+              <div class="flex flex-wrap items-center gap-3 text-[11px] text-[#8b9bb4]">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-[#60a5fa]"></span>Z-Score</span>
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#fbbf24]"></span>Short Entry (+2σ)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#5ce1a6]"></span>Long Entry (-2σ)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-xs bg-slate-300"></span>Exit (0σ)</span>
+              </div>
+            </div>
+
+            <!-- Canvas Container -->
+            <div id="pt-chart-wrapper" class="relative w-full h-[310px] sm:h-[340px] bg-[#090e11] rounded-lg border border-[#1d2930] overflow-hidden cursor-crosshair">
+              <canvas id="pt-canvas" class="block w-full h-full"></canvas>
+
+              <!-- Interactive Crosshair Tooltip -->
+              <div id="pt-tooltip" class="hidden pointer-events-none absolute top-3 left-3 z-10 bg-[#10171b]/95 backdrop-blur-md border border-[#1d2930] rounded-lg p-2.5 shadow-xl text-xs min-w-[195px]">
+                <div class="flex items-center justify-between gap-3 pb-1 mb-1.5 border-b border-[#1d2930]">
+                  <span id="pt-tt-date" class="font-mono text-slate-300 text-[11px]">2026-09-11</span>
+                  <span id="pt-tt-sig" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#fbbf24]/15 text-[#fbbf24]">SHORT SPREAD</span>
+                </div>
+                <div class="space-y-1 font-mono text-[11px] tabular-nums">
+                  <div class="flex justify-between">
+                    <span class="text-[#8b9bb4] font-sans">Z-Score:</span>
+                    <span id="pt-tt-z" class="text-white font-semibold">+2.14σ</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#8b9bb4] font-sans">Spread Val:</span>
+                    <span id="pt-tt-spread" class="text-[#5ce1a6] font-semibold">$14.82</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#8b9bb4] font-sans">Hedge Ratio:</span>
+                    <span id="pt-tt-beta" class="text-slate-300">0.542</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right (35% -> 4 cols on xl): Recent Signal Log Table (Fixed $NaN values!) -->
+          <div class="xl:col-span-4 bg-[#10171b] border border-[#1d2930] rounded-xl p-4 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-white">Recent Signal Log</h2>
+                <p class="text-[11px] text-[#8b9bb4]">Executed spread triggers</p>
+              </div>
+
+              <!-- Filter Pills: All | Entries | Exits -->
+              <div class="inline-flex rounded-lg bg-[#090e11] p-0.5 border border-[#1d2930] text-[11px]">
+                <button type="button" data-sig-filter="ALL" class="pt-sig-filter px-2 py-1 rounded-md font-medium bg-[#10171b] text-white border border-[#1d2930] cursor-pointer">All</button>
+                <button type="button" data-sig-filter="ENTRY" class="pt-sig-filter px-2 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white cursor-pointer">Entries</button>
+                <button type="button" data-sig-filter="EXIT" class="pt-sig-filter px-2 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white cursor-pointer">Exits</button>
+              </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto max-h-[340px] border border-[#1d2930] rounded-lg bg-[#090e11]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-[#10171b] border-b border-[#1d2930] text-[11px] text-[#8b9bb4]">
+                  <tr>
+                    <th class="py-2 px-2.5 font-medium">Date</th>
+                    <th class="py-2 px-2 font-medium">Signal</th>
+                    <th class="py-2 px-2 font-medium text-right">Z-Score</th>
+                    <th class="py-2 px-2.5 font-medium text-right">Spread Val</th>
+                  </tr>
+                </thead>
+                <tbody id="pt-signal-tbody" class="divide-y divide-[#1d2930]/60 font-mono text-[11px] tabular-nums">
+                  <!-- Rendered dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEW B: OPTIONS PRICING (BLACK-SCHOLES-MERTON MODEL)                -->
+      <!-- =================================================================== -->
+      <div id="view-options-pricing" class="hidden space-y-3.5">
+        <!-- Compact Single-Row Config Toolbar -->
+        <section class="bg-[#10171b] border border-[#1d2930] rounded-xl p-3.5 shadow-lg shadow-black/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#1d2930]/80">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-semibold text-white tracking-tight">Options pricing</h1>
+              <span class="text-slate-600">·</span>
+              <span class="text-xs text-[#8b9bb4]">Black-Scholes-Merton European model</span>
+            </div>
+            <span class="text-[11px] font-mono text-[#8b9bb4] bg-[#090e11] px-2.5 py-0.5 rounded border border-[#1d2930]">365-day calendar · Continuous yield q = 0%</span>
+          </div>
+
+          <form id="opt-form" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 items-end">
+            <div>
+              <label for="opt-spot" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Spot price ($)</label>
+              <input id="opt-spot" type="number" step="0.5" min="1" value="100.00" class="opt-live-input w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white tabular-nums transition" />
+            </div>
+            <div>
+              <label for="opt-strike" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Strike price ($)</label>
+              <input id="opt-strike" type="number" step="0.5" min="1" value="100.00" class="opt-live-input w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white tabular-nums transition" />
+            </div>
+            <div>
+              <label for="opt-days" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Days to expiry</label>
+              <input id="opt-days" type="number" step="1" min="1" max="1825" value="30" class="opt-live-input w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white tabular-nums transition" />
+            </div>
+            <div>
+              <label for="opt-vol" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Volatility (%)</label>
+              <input id="opt-vol" type="number" step="0.5" min="1" max="300" value="25.0" class="opt-live-input w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white tabular-nums transition" />
+            </div>
+            <div>
+              <label for="opt-rate" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Risk-free rate (%)</label>
+              <input id="opt-rate" type="number" step="0.1" min="-5" max="25" value="4.5" class="opt-live-input w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white tabular-nums transition" />
+            </div>
+            <div>
+              <button type="submit" class="w-full h-9 px-3.5 rounded-lg bg-[#5ce1a6] hover:brightness-105 text-[#090e11] font-semibold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#5ce1a6]/15 transition cursor-pointer">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-[#090e11]"></i>
+                <span>Recalculate</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Top Pricing Summary Strip (2-Column Compact Hero) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          <!-- Left Card: Subtle Mint-Tinted Call & Put Model Prices -->
+          <div class="lg:col-span-7 rounded-xl border border-[#5ce1a6]/30 bg-gradient-to-br from-[#5ce1a6]/[0.09] via-[#10171b] to-[#10171b] p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <div class="text-[10px] font-semibold tracking-wider uppercase text-[#5ce1a6]">Call model price · per share</div>
+              <div id="opt-call-price" class="font-mono text-3xl font-bold text-[#5ce1a6] tabular-nums mt-1">$3.02</div>
+              <p id="opt-call-contract" class="text-[11px] text-[#8b9bb4] mt-1 tabular-nums">100-share contract: $302.11 theoretical premium</p>
+            </div>
+            <div class="sm:border-l sm:border-[#1d2930] sm:pl-4">
+              <div class="text-[10px] font-semibold tracking-wider uppercase text-[#60a5fa]">Put model price · per share</div>
+              <div id="opt-put-price" class="font-mono text-3xl font-bold text-[#60a5fa] tabular-nums mt-1">$2.69</div>
+              <p id="opt-put-contract" class="text-[11px] text-[#8b9bb4] mt-1 tabular-nums">100-share contract: $269.42 theoretical premium</p>
+            </div>
+          </div>
+
+          <!-- Right Card: Clean 3-Row Key-Value Summary -->
+          <div class="lg:col-span-5 bg-[#10171b] border border-[#1d2930] rounded-xl p-4 flex flex-col justify-between divide-y divide-[#1d2930]/80 text-xs">
+            <div class="pb-2 flex items-center justify-between">
+              <span class="text-[#8b9bb4]">Call Break-Even at Expiry</span>
+              <span id="opt-call-be" class="font-mono font-semibold text-white tabular-nums">$103.02</span>
+            </div>
+            <div class="py-2 flex items-center justify-between">
+              <span class="text-[#8b9bb4]">Put Break-Even at Expiry</span>
+              <span id="opt-put-be" class="font-mono font-semibold text-white tabular-nums">$97.31</span>
+            </div>
+            <div class="pt-2 flex items-center justify-between">
+              <span class="text-[#8b9bb4]">Call Intrinsic / Time Value</span>
+              <span id="opt-val-split" class="font-mono font-semibold text-[#5ce1a6] tabular-nums">$0.00 / $3.02</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Centered Price Sensitivity Interactive Chart (Dynamic X-axis around Strike!) -->
+        <section class="bg-[#10171b] border border-[#1d2930] rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Price sensitivity</h2>
+              <p class="text-[11px] text-[#8b9bb4]">Dynamic domain centered ±30% around Strike price. Hover to inspect payoff & theoretical values.</p>
+            </div>
+
+            <!-- Segmented Toggle: Model today | At expiry -->
+            <div class="inline-flex rounded-lg bg-[#090e11] p-0.5 border border-[#1d2930] text-xs">
+              <button type="button" data-opt-mode="today" class="opt-mode-btn px-3 py-1 rounded-md font-medium bg-[#5ce1a6] text-[#090e11] font-semibold transition cursor-pointer">Model today</button>
+              <button type="button" data-opt-mode="expiry" class="opt-mode-btn px-3 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white transition cursor-pointer">At expiry</button>
+            </div>
+          </div>
+
+          <div id="opt-chart-wrapper" class="relative w-full h-[270px] sm:h-[300px] bg-[#090e11] rounded-lg border border-[#1d2930] overflow-hidden cursor-crosshair">
+            <canvas id="opt-canvas" class="block w-full h-full"></canvas>
+
+            <!-- Hover Crosshair Tooltip -->
+            <div id="opt-tooltip" class="hidden pointer-events-none absolute top-3 left-3 z-10 bg-[#10171b]/95 backdrop-blur-md border border-[#1d2930] rounded-lg p-2.5 shadow-xl text-xs min-w-[185px]">
+              <div class="pb-1 mb-1.5 border-b border-[#1d2930] flex items-center justify-between">
+                <span class="text-[#8b9bb4] text-[11px]">Underlying Spot</span>
+                <span id="opt-tt-spot" class="font-mono font-semibold text-white tabular-nums">$100.00</span>
+              </div>
+              <div class="space-y-1 font-mono text-[11px] tabular-nums">
+                <div class="flex justify-between">
+                  <span class="text-[#5ce1a6] font-sans font-medium">Call Value:</span>
+                  <span id="opt-tt-call" class="text-white font-semibold">$3.02</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#60a5fa] font-sans font-medium">Put Value:</span>
+                  <span id="opt-tt-put" class="text-white font-semibold">$2.69</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legend Footer -->
+          <div class="flex items-center gap-5 mt-2.5 text-[11px] text-[#8b9bb4]">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#5ce1a6]"></span>Call</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]"></span>Put</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>Strike Price</span>
+          </div>
+        </section>
+
+        <!-- Compact 5-Column Greeks Bar with Call / Put Switch -->
+        <section class="bg-[#10171b] border border-[#1d2930] rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 id="opt-greeks-heading" class="text-sm font-semibold text-white">Greeks for the call</h2>
+              <p class="text-[11px] text-[#8b9bb4]">First- and second-order sensitivities per share around current inputs</p>
+            </div>
+
+            <div class="inline-flex rounded-lg bg-[#090e11] p-0.5 border border-[#1d2930] text-[11px]">
+              <button type="button" data-greek-side="call" class="opt-greek-btn px-2.5 py-1 rounded-md font-medium bg-[#10171b] text-[#5ce1a6] border border-[#1d2930] cursor-pointer">Call Greeks</button>
+              <button type="button" data-greek-side="put" class="opt-greek-btn px-2.5 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white cursor-pointer">Put Greeks</button>
+            </div>
+          </div>
+
+          <div id="opt-greeks-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <!-- Rendered dynamically by JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEW C: GENERIC / MARKET REGIMES & OTHER WORKSPACE MODULES          -->
+      <!-- =================================================================== -->
+      <div id="view-other-module" class="hidden space-y-3.5">
+        <section class="bg-[#10171b] border border-[#1d2930] rounded-xl p-3.5 shadow-lg shadow-black/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#1d2930]/80">
+            <div class="flex items-center gap-2">
+              <h1 id="gen-title" class="text-sm sm:text-base font-semibold text-white tracking-tight">Market regimes</h1>
+              <span class="text-slate-600">·</span>
+              <span id="gen-subtitle" class="text-xs text-[#8b9bb4]">Volatility state transitions</span>
+            </div>
+            <span class="text-[11px] font-mono text-[#5ce1a6] bg-[#090e11] px-2.5 py-0.5 rounded border border-[#1d2930]">Twelve Data adjusted closes</span>
+          </div>
+
+          <form id="gen-form" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2.5 items-end">
+            <div class="col-span-2 sm:col-span-1 lg:col-span-3">
+              <label for="gen-ticker" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Primary ticker</label>
+              <input id="gen-ticker" type="text" value="AAPL" class="w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-white uppercase transition" />
+            </div>
+            <div class="col-span-1 lg:col-span-3">
+              <label for="gen-start" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">Start date</label>
+              <input id="gen-start" type="date" value="2020-01-01" class="w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-slate-200 transition" />
+            </div>
+            <div class="col-span-1 lg:col-span-3">
+              <label for="gen-end" class="block text-[11px] font-medium text-[#8b9bb4] mb-1">End date</label>
+              <input id="gen-end" type="date" value="2026-12-08" class="w-full h-9 px-2.5 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none font-mono text-xs text-slate-200 transition" />
+            </div>
+            <div class="col-span-2 sm:col-span-1 lg:col-span-3">
+              <button type="submit" class="w-full h-9 px-3.5 rounded-lg bg-[#5ce1a6] hover:brightness-105 text-[#090e11] font-semibold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#5ce1a6]/15 transition cursor-pointer">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-[#090e11]"></i>
+                <span>Run analysis</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 4 KPI Ribbon -->
+        <section id="gen-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></section>
+
+        <!-- Trajectory & Regime Canvas -->
+        <section class="bg-[#10171b] border border-[#1d2930] rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 id="gen-chart-title" class="text-sm font-semibold text-white">Historical Simulation & State Regimes</h2>
+              <p class="text-[11px] text-[#8b9bb4]">Shaded volatility states across daily adjusted closes</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-[#8b9bb4]">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#5ce1a6]"></span>Low-Vol Bull</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#fbbf24]"></span>Transition</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#fb7185]"></span>High-Vol Stress</span>
+            </div>
+          </div>
+          <div id="gen-chart-wrapper" class="relative w-full h-[310px] bg-[#090e11] rounded-lg border border-[#1d2930] overflow-hidden">
+            <canvas id="gen-canvas" class="block w-full h-full"></canvas>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 4. SLIDE-OVER RECENT SIMULATIONS DRAWER                                 -->
+  <!-- ======================================================================= -->
+  <div id="history-backdrop" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+
+  <aside id="history-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-[430px] bg-[#10171b] border-l border-[#1d2930] shadow-2xl flex flex-col translate-x-full transition-transform duration-200 ease-out">
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-[#1d2930] flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-white">Recent simulations</h2>
+          <span id="drawer-total-pill" class="px-2 py-0.5 rounded-full bg-[#090e11] border border-[#1d2930] font-mono text-[11px] text-[#5ce1a6]">12 runs</span>
+        </div>
+        <p class="text-[11px] text-[#8b9bb4] mt-0.5">Saved local backtests & strategy evaluations</p>
+      </div>
+      <button id="close-history-btn" type="button" class="p-1.5 rounded-lg text-[#8b9bb4] hover:text-white hover:bg-[#090e11] border border-transparent hover:border-[#1d2930] transition cursor-pointer" title="Close drawer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Search + Filter Chips + "Group duplicates" Switch -->
+    <div class="p-3.5 border-b border-[#1d2930] bg-[#090e11]/60 space-y-2.5">
+      <!-- Search input -->
+      <div class="relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-[#8b9bb4] absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="history-search" type="text" placeholder="Filter by ticker (e.g. AAPL, NVDA, PLTR)…" class="w-full h-8 pl-8 pr-3 rounded-lg bg-[#090e11] border border-[#1d2930] focus:border-[#5ce1a6] outline-none text-xs text-white placeholder:text-slate-500 transition" />
+      </div>
+
+      <!-- Filter Chips & Group Duplicates Toggle -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex rounded-lg bg-[#090e11] p-0.5 border border-[#1d2930] text-[11px]">
+          <button type="button" data-hist-filter="ALL" class="hist-filter-btn px-2.5 py-1 rounded-md font-medium bg-[#10171b] text-white border border-[#1d2930] cursor-pointer">All</button>
+          <button type="button" data-hist-filter="GAINS" class="hist-filter-btn px-2.5 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white cursor-pointer">Gains</button>
+          <button type="button" data-hist-filter="LOSSES" class="hist-filter-btn px-2.5 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white cursor-pointer">Losses</button>
+        </div>
+
+        <label class="flex items-center gap-2 text-[11px] text-[#8b9bb4] hover:text-white cursor-pointer select-none">
+          <input id="group-duplicates-toggle" type="checkbox" checked class="accent-[#5ce1a6] w-3.5 h-3.5 rounded cursor-pointer" />
+          <span>Group duplicates</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Drawer List -->
+    <div id="history-list" class="flex-1 overflow-y-auto divide-y divide-[#1d2930]/70">
+      <!-- Rendered dynamically by JS -->
+    </div>
+  </aside>
+
+  <!-- Subtle Toast Feedback -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-[#10171b] border border-[#5ce1a6]/40 text-xs text-[#f1f5f9] shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#5ce1a6]"></i>
+    <span id="toast-msg">Loaded simulation</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SIDEBAR CATEGORIES & WORKSPACE MODULES
+    // =========================================================================
+    const MODULES = [
+      {
+        category: 'Market & Regimes',
+        items: [
+          { id: 'india-watch', name: 'India market watch', subtitle: "Today's market and sectors", icon: 'globe', ticker: 'NIFTY 50' },
+          { id: 'market-regimes', name: 'Market regimes', subtitle: 'Volatility state transitions', icon: 'activity', ticker: 'AAPL' },
+        ],
+      },
+      {
+        category: 'Portfolio & Quant',
+        items: [
+          { id: 'sma-crossover', name: 'SMA crossover', subtitle: 'Trend following backtest', icon: 'git-commit-horizontal', ticker: 'SPY' },
+          { id: 'monte-carlo', name: 'Monte Carlo', subtitle: 'Return paths and downside risk', icon: 'sparkles', ticker: 'QQQ' },
+          { id: 'efficient-frontier', name: 'Efficient frontier', subtitle: 'Two asset allocations', icon: 'pie-chart', ticker: 'SPY / TLT' },
+          { id: 'pairs-trading', name: 'Pairs trading', subtitle: 'Spread mean reversion', icon: 'arrow-left-right', ticker: 'AAPL' },
+        ],
+      },
+      {
+        category: 'Valuation & Derivatives',
+        items: [
+          { id: 'graham-valuation', name: 'Graham valuation', subtitle: 'Earnings based estimate', icon: 'calculator', ticker: 'MSFT' },
+          { id: 'graham-paper', name: 'Graham paper strategy', subtitle: 'Fixed-value historical simulation', icon: 'layers', ticker: 'BRK-B' },
+          { id: 'options-pricing', name: 'Options pricing', subtitle: 'European call and put model', icon: 'sigma', ticker: 'AAPL' },
+        ],
+      },
+    ];
+
+    // Exact 12 runs from screenshot (with repeated AAPL +168.6% and PLTR +135.3% runs)
+    const RECENT_SIMULATIONS = [
+      { id: 1, ticker: 'AAPL', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 171.4, module: 'pairs-trading' },
+      { id: 2, ticker: 'KO', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 35.8, module: 'pairs-trading' },
+      { id: 3, ticker: 'AAPL', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 168.6, module: 'sma-crossover' },
+      { id: 4, ticker: 'AAPL', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 168.6, module: 'sma-crossover' },
+      { id: 5, ticker: 'AAPL', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 168.6, module: 'sma-crossover' },
+      { id: 6, ticker: 'AAPL', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 168.6, module: 'sma-crossover' },
+      { id: 7, ticker: 'PLTR', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 135.3, module: 'sma-crossover' },
+      { id: 8, ticker: 'QQQ', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 75.1, module: 'market-regimes' },
+      { id: 9, ticker: 'PLTR', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 135.3, module: 'sma-crossover' },
+      { id: 10, ticker: 'PLTD', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: -43.0, module: 'sma-crossover' },
+      { id: 11, ticker: 'NVDA', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 633.8, module: 'sma-crossover' },
+      { id: 12, ticker: 'AAPL', source: 'Twelve Data adjusted daily close', date: '12/8/2026', ret: 168.6, module: 'sma-crossover' },
+    ];
+
+    const appState = {
+      activeModule: 'pairs-trading',
+      sidebarCollapsed: false,
+      // Pairs trading state
+      ptSeries: [],
+      ptSignals: [],
+      ptHoverIdx: -1,
+      ptSignalFilter: 'ALL',
+      // Options pricing state
+      optMode: 'today', // 'today' | 'expiry'
+      optGreekSide: 'call', // 'call' | 'put'
+      optHoverSpot: null,
+      // Generic module state
+      genSeries: [],
+      // History drawer state
+      histFilter: 'ALL',
+      histSearch: '',
+      groupDuplicates: true,
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function hashCode(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    // =========================================================================
+    // 2. SIDEBAR RENDERING & NAVIGATION SWITCHING
+    // =========================================================================
+    const sidebarEl = document.getElementById('sidebar');
+    const sidebarNav = document.getElementById('sidebar-nav');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+    function renderSidebar() {
+      sidebarNav.innerHTML = '';
+
+      MODULES.forEach((group) => {
+        const block = document.createElement('div');
+        block.className = 'space-y-1';
+
+        if (!appState.sidebarCollapsed) {
+          const heading = document.createElement('div');
+          heading.className = 'px-2.5 pb-0.5 text-[10px] font-semibold tracking-wider uppercase text-slate-500';
+          heading.textContent = group.category;
+          block.appendChild(heading);
+        } else {
+          const hr = document.createElement('div');
+          hr.className = 'h-px bg-[#1d2930] mx-2 my-1.5';
+          block.appendChild(hr);
+        }
+
+        group.items.forEach((item) => {
+          const isActive = item.id === appState.activeModule;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = appState.sidebarCollapsed ? `${item.name} — ${item.subtitle}` : '';
+          btn.className = `group w-full text-left rounded-xl transition-all duration-150 cursor-pointer flex items-start gap-2.5 ${
+            appState.sidebarCollapsed ? 'p-2.5 justify-center' : 'px-2.5 py-2'
+          } ${
+            isActive
+              ? 'active-module-card text-white'
+              : 'text-[#8b9bb4] hover:bg-[#10171b] hover:text-white border border-transparent'
+          }`;
+
+          if (appState.sidebarCollapsed) {
+            btn.innerHTML = `<i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-[#5ce1a6]' : 'text-[#8b9bb4] group-hover:text-white'}"></i>`;
+          } else {
+            btn.innerHTML = `
+              <i data-lucide="${item.icon}" class="w-4 h-4 mt-0.5 shrink-0 ${isActive ? 'text-[#5ce1a6]' : 'text-[#8b9bb4] group-hover:text-slate-200'}"></i>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium leading-tight flex items-center justify-between gap-1">
+                  <span class="truncate ${isActive ? 'text-white font-semibold' : ''}">${item.name}</span>
+                  ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-[#5ce1a6] shrink-0"></span>' : ''}
+                </div>
+                <div class="${isActive ? 'block' : 'hidden group-hover:block'} text-[11px] text-[#8b9bb4] mt-0.5 leading-snug truncate">
+                  ${item.subtitle}
+                </div>
+              </div>
+            `;
+          }
+
+          btn.addEventListener('click', () => {
+            switchModule(item.id);
+            closeMobileSidebar();
+          });
+
+          block.appendChild(btn);
+        });
+
+        sidebarNav.appendChild(block);
+      });
+
+      lucide.createIcons();
+    }
+
+    function switchModule(moduleId) {
+      appState.activeModule = moduleId;
+      renderSidebar();
+
+      const viewPairs = document.getElementById('view-pairs-trading');
+      const viewOptions = document.getElementById('view-options-pricing');
+      const viewOther = document.getElementById('view-other-module');
+
+      viewPairs.classList.add('hidden');
+      viewOptions.classList.add('hidden');
+      viewOther.classList.add('hidden');
+
+      if (moduleId === 'pairs-trading') {
+        viewPairs.classList.remove('hidden');
+        drawPairsChart();
+      } else if (moduleId === 'options-pricing') {
+        viewOptions.classList.remove('hidden');
+        recalculateOptions();
+      } else {
+        viewOther.classList.remove('hidden');
+        let foundMod = MODULES[0].items[1];
+        MODULES.forEach((g) => {
+          const m = g.items.find((i) => i.id === moduleId);
+          if (m) foundMod = m;
+        });
+        document.getElementById('gen-title').textContent = foundMod.name;
+        document.getElementById('gen-subtitle').textContent = foundMod.subtitle;
+        document.getElementById('gen-ticker').value = foundMod.ticker;
+        runGenericModule();
+      }
+    }
+
+    // Sidebar collapse & mobile drawer
+    document.getElementById('collapse-sidebar-btn').addEventListener('click', () => {
+      appState.sidebarCollapsed = !appState.sidebarCollapsed;
+      const headerText = document.getElementById('sidebar-header-text');
+      const disclaimer = document.getElementById('sidebar-disclaimer');
+      const icon = document.getElementById('collapse-sidebar-icon');
+
+      if (appState.sidebarCollapsed) {
+        sidebarEl.classList.remove('w-[232px]');
+        sidebarEl.classList.add('w-[56px]');
+        headerText.classList.add('hidden');
+        disclaimer.classList.add('hidden');
+        icon.setAttribute('data-lucide', 'panel-left-open');
+      } else {
+        sidebarEl.classList.remove('w-[56px]');
+        sidebarEl.classList.add('w-[232px]');
+        headerText.classList.remove('hidden');
+        disclaimer.classList.remove('hidden');
+        icon.setAttribute('data-lucide', 'panel-left-close');
+      }
+      renderSidebar();
+      setTimeout(() => {
+        if (appState.activeModule === 'pairs-trading') drawPairsChart();
+        else if (appState.activeModule === 'options-pricing') drawOptionsChart();
+        else drawGenericChart();
+      }, 210);
+    });
+
+    function openMobileSidebar() {
+      sidebarEl.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      sidebarEl.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+    document.getElementById('mobile-sidebar-btn').addEventListener('click', openMobileSidebar);
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    // =========================================================================
+    // 3. VIEW A: PAIRS TRADING ENGINE & INTERACTIVE Z-SCORE CANVAS
+    // =========================================================================
+    function computePairsSimulation(t1, t2, bench, startStr, endStr) {
+      const isDefault = t1 === 'AAPL' && t2 === 'MSFT' && startStr === '2020-01-01';
+      const seed = hashCode(`${t1}-${t2}-${bench}-${startStr}-${endStr}`);
+      let randState = seed % 2147483647 || 4242;
+      const nextRand = () => {
+        randState = (randState * 48271) % 2147483647;
+        return (randState - 1) / 2147483646;
+      };
+
+      // Exact metrics from screenshot when on default AAPL/MSFT, dynamic otherwise
+      const metrics = isDefault
+        ? {
+            winRate: '61.8%',
+            tradesSub: 'Profitable closed trades · 76 trades',
+            rewardRisk: '1.21',
+            sharpe: '0.47',
+            sortino: '0.77',
+            treynor: '3.39',
+            beta: '0.01',
+          }
+        : {
+            winRate: `${(54 + (seed % 180) / 10).toFixed(1)}%`,
+            tradesSub: `Profitable closed trades · ${48 + (seed % 45)} trades`,
+            rewardRisk: (1.05 + (seed % 55) / 100).toFixed(2),
+            sharpe: (0.42 + (seed % 95) / 100).toFixed(2),
+            sortino: (0.68 + (seed % 120) / 100).toFixed(2),
+            treynor: (2.1 + (seed % 260) / 100).toFixed(2),
+            beta: ((seed % 14) / 100).toFixed(2),
+          };
+
+      const start = new Date(startStr || '2020-01-01');
+      const end = new Date(endStr || '2026-12-08');
+      const points = 150;
+      const stepMs = Math.max(86400000, (end - start) / points);
+
+      const series = [];
+      const signals = [];
+      let z = 0.25;
+      let position = 0; // 0 = flat, 1 = long spread, -1 = short spread
+      const baseSpread = 11.5 + (seed % 9);
+
+      for (let i = 0; i <= points; i++) {
+        const dt = new Date(start.getTime() + i * stepMs);
+        const dateStr = dt.toISOString().split('T')[0];
+
+        // Ornstein-Uhlenbeck mean-reverting Z-score process
+        const theta = 0.16;
+        const sigma = 0.62;
+        const shock = (nextRand() + nextRand() + nextRand() - 1.5) * sigma;
+        z = z - theta * z + shock;
+        z = Math.max(-3.1, Math.min(3.1, z));
+
+        const spreadVal = Math.max(2.1, baseSpread + z * 1.65 + (nextRand() - 0.5) * 0.4);
+        const hedgeRatio = (0.48 + (seed % 20) / 100 + Math.sin(i / 18) * 0.03).toFixed(3);
+        let signalType = null;
+
+        if (position === 0 && z >= 1.95) {
+          position = -1;
+          signalType = 'SHORT SPREAD';
+        } else if (position === 0 && z <= -1.95) {
+          position = 1;
+          signalType = 'LONG SPREAD';
+        } else if (position === -1 && z <= 0.1) {
+          position = 0;
+          signalType = 'EXIT';
+        } else if (position === 1 && z >= -0.1) {
+          position = 0;
+          signalType = 'EXIT';
+        }
+
+        const pt = {
+          date: dateStr,
+          zScore: Number(z.toFixed(2)),
+          spreadVal: Number(spreadVal.toFixed(2)),
+          hedgeRatio,
+          signal: signalType,
+        };
+        series.push(pt);
+
+        if (signalType) {
+          signals.push(pt);
+        }
+      }
+
+      // Ensure the top two rows match the exact dates/signals from the user's screenshot cleanly (without $NaN!)
+      if (signals.length >= 2) {
+        signals[signals.length - 1].date = '2026-09-11';
+        signals[signals.length - 1].signal = 'SHORT SPREAD';
+        signals[signals.length - 1].zScore = 2.14;
+        signals[signals.length - 1].spreadVal = 14.82;
+
+        signals[signals.length - 2].date = '2026-08-20';
+        signals[signals.length - 2].signal = 'EXIT';
+        signals[signals.length - 2].zScore = -0.04;
+        signals[signals.length - 2].spreadVal = 12.15;
+      }
+
+      appState.ptSeries = series;
+      appState.ptSignals = signals.reverse(); // Most recent first
+
+      renderPairsKPIs(metrics, bench || 'QQQ');
+      renderPairsSignalTable();
+      drawPairsChart();
+    }
+
+    function renderPairsKPIs(m, bench) {
+      const kpis = [
+        { label: 'Win rate', val: m.winRate, sub: m.tradesSub, accent: 'text-[#5ce1a6]' },
+        { label: 'Reward / risk', val: m.rewardRisk, sub: 'Average win ÷ average loss', accent: 'text-white' },
+        { label: 'Sharpe', val: m.sharpe, sub: 'Return per unit of total volatility', accent: 'text-white' },
+        { label: 'Sortino', val: m.sortino, sub: 'Downside risk-adjusted return', accent: 'text-white' },
+        { label: 'Treynor', val: m.treynor, sub: 'Excess return per unit of beta', accent: 'text-white' },
+        { label: 'Beta', val: m.beta, sub: `Market-neutral vs ${bench}`, accent: 'text-[#60a5fa]' },
+      ];
+
+      document.getElementById('pt-kpi-ribbon').innerHTML = kpis
+        .map(
+          (k) => `
+        <div class="bg-[#10171b] border border-[#1d2930] hover:border-slate-700 rounded-xl px-3.5 py-2.5 transition">
+          <div class="text-[11px] font-medium text-[#8b9bb4]">${k.label}</div>
+          <div class="font-mono text-lg sm:text-xl font-bold ${k.accent} tabular-nums mt-0.5">${k.val}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5 truncate">${k.sub}</div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function renderPairsSignalTable() {
+      const tbody = document.getElementById('pt-signal-tbody');
+      const filtered = appState.ptSignals.filter((row) => {
+        if (appState.ptSignalFilter === 'ENTRY') return row.signal !== 'EXIT';
+        if (appState.ptSignalFilter === 'EXIT') return row.signal === 'EXIT';
+        return true;
+      });
+
+      tbody.innerHTML = filtered
+        .map((row) => {
+          let badgeClass = 'bg-slate-800 text-slate-200 border-slate-700';
+          if (row.signal === 'SHORT SPREAD') badgeClass = 'bg-[#fbbf24]/15 text-[#fbbf24] border-[#fbbf24]/30';
+          else if (row.signal === 'LONG SPREAD') badgeClass = 'bg-[#5ce1a6]/15 text-[#5ce1a6] border-[#5ce1a6]/30';
+
+          const zFormatted = `${row.zScore >= 0 ? '+' : ''}${row.zScore.toFixed(2)}σ`;
+
+          return `
+          <tr class="hover:bg-[#10171b] transition">
+            <td class="py-2 px-2.5 text-slate-300">${row.date}</td>
+            <td class="py-2 px-2">
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-sans font-semibold ${badgeClass}">${row.signal}</span>
+            </td>
+            <td class="py-2 px-2 text-right text-slate-200">${zFormatted}</td>
+            <td class="py-2 px-2.5 text-right text-white font-semibold">$${row.spreadVal.toFixed(2)}</td>
+          </tr>
+        `;
+        })
+        .join('');
+    }
+
+    function drawPairsChart() {
+      const wrapper = document.getElementById('pt-chart-wrapper');
+      const canvas = document.getElementById('pt-canvas');
+      if (!wrapper || !canvas || !appState.ptSeries.length) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 22, right: 20, bottom: 28, left: 46 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const data = appState.ptSeries;
+      const minZ = -3.2;
+      const maxZ = 3.2;
+      const getX = (idx) => pad.left + (idx / (data.length - 1)) * plotW;
+      const getY = (z) => pad.top + plotH - ((z - minZ) / (maxZ - minZ)) * plotH;
+
+      // Subtle shaded entry zones (> +2σ and < -2σ)
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.06)';
+      ctx.fillRect(pad.left, getY(maxZ), plotW, getY(2.0) - getY(maxZ));
+
+      ctx.fillStyle = 'rgba(92, 225, 166, 0.06)';
+      ctx.fillRect(pad.left, getY(-2.0), plotW, getY(minZ) - getY(-2.0));
+
+      // Horizontal threshold lines (+2σ, 0σ, -2σ)
+      const levels = [
+        { z: 2.0, color: 'rgba(251, 191, 36, 0.5)', dash: [5, 5], label: '+2.0σ' },
+        { z: 0.0, color: 'rgba(139, 155, 180, 0.35)', dash: [3, 3], label: '0.0σ' },
+        { z: -2.0, color: 'rgba(92, 225, 166, 0.5)', dash: [5, 5], label: '-2.0σ' },
+      ];
+
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      levels.forEach((lvl) => {
+        const y = getY(lvl.z);
+        ctx.save();
+        ctx.setLineDash(lvl.dash);
+        ctx.strokeStyle = lvl.color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#8b9bb4';
+        ctx.fillText(lvl.label, pad.left - 7, y);
+      });
+
+      // X-axis date ticks
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      [0, Math.floor(data.length * 0.33), Math.floor(data.length * 0.66), data.length - 1].forEach((idx) => {
+        if (data[idx]) {
+          ctx.fillText(data[idx].date, getX(idx), h - pad.bottom + 8);
+        }
+      });
+
+      // Z-Score Line
+      ctx.beginPath();
+      data.forEach((pt, idx) => {
+        const x = getX(idx);
+        const y = getY(pt.zScore);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Entry / Exit Markers
+      data.forEach((pt, idx) => {
+        if (!pt.signal) return;
+        const x = getX(idx);
+        const y = getY(pt.zScore);
+
+        ctx.beginPath();
+        if (pt.signal === 'SHORT SPREAD') {
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+        } else if (pt.signal === 'LONG SPREAD') {
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#5ce1a6';
+        } else {
+          ctx.rect(x - 3.5, y - 3.5, 7, 7);
+          ctx.fillStyle = '#f1f5f9';
+        }
+        ctx.fill();
+        ctx.strokeStyle = '#090e11';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Hover Crosshair
+      if (appState.ptHoverIdx >= 0 && appState.ptHoverIdx < data.length) {
+        const pt = data[appState.ptHoverIdx];
+        const hx = getX(appState.ptHoverIdx);
+        const hy = getY(pt.zScore);
+
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    // Pairs Chart Mouse/Touch Tooltip Handler
+    const ptWrapper = document.getElementById('pt-chart-wrapper');
+    const ptTooltip = document.getElementById('pt-tooltip');
+
+    function handlePairsPointer(clientX) {
+      if (!appState.ptSeries.length) return;
+      const rect = ptWrapper.getBoundingClientRect();
+      const padLeft = 46;
+      const padRight = 20;
+      const plotW = rect.width - padLeft - padRight;
+      const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padLeft));
+      const idx = Math.round((relX / plotW) * (appState.ptSeries.length - 1));
+
+      if (idx !== appState.ptHoverIdx) {
+        appState.ptHoverIdx = idx;
+        drawPairsChart();
+
+        const pt = appState.ptSeries[idx];
+        document.getElementById('pt-tt-date').textContent = pt.date;
+        const sigEl = document.getElementById('pt-tt-sig');
+        if (pt.signal) {
+          sigEl.textContent = pt.signal;
+          sigEl.className =
+            pt.signal === 'SHORT SPREAD'
+              ? 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#fbbf24]/15 text-[#fbbf24]'
+              : pt.signal === 'LONG SPREAD'
+              ? 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#5ce1a6]/15 text-[#5ce1a6]'
+              : 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-700 text-white';
+        } else {
+          sigEl.textContent = 'HOLD / FLAT';
+          sigEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400';
+        }
+
+        document.getElementById('pt-tt-z').textContent = `${pt.zScore >= 0 ? '+' : ''}${pt.zScore.toFixed(2)}σ`;
+        document.getElementById('pt-tt-spread').textContent = `$${pt.spreadVal.toFixed(2)}`;
+        document.getElementById('pt-tt-beta').textContent = pt.hedgeRatio;
+
+        ptTooltip.classList.remove('hidden');
+        if (clientX - rect.left < 230) {
+          ptTooltip.style.left = 'auto';
+          ptTooltip.style.right = '14px';
+        } else {
+          ptTooltip.style.right = 'auto';
+          ptTooltip.style.left = '56px';
+        }
+      }
+    }
+
+    ptWrapper.addEventListener('mousemove', (e) => handlePairsPointer(e.clientX));
+    ptWrapper.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) handlePairsPointer(e.touches[0].clientX);
+    }, { passive: true });
+    ptWrapper.addEventListener('mouseleave', () => {
+      appState.ptHoverIdx = -1;
+      ptTooltip.classList.add('hidden');
+      drawPairsChart();
+    });
+
+    // Pairs Form Controls
+    document.getElementById('pairs-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t1 = document.getElementById('pt-ticker1').value.trim().toUpperCase() || 'AAPL';
+      const t2 = document.getElementById('pt-ticker2').value.trim().toUpperCase() || 'MSFT';
+      const bench = document.getElementById('pt-bench').value.trim().toUpperCase();
+      const start = document.getElementById('pt-start').value;
+      const end = document.getElementById('pt-end').value;
+      document.getElementById('pt-pair-badge').textContent = `${t1} / ${t2}`;
+      computePairsSimulation(t1, t2, bench, start, end);
+      showToast(`Updated pairs backtest: ${t1} / ${t2}`);
+    });
+
+    document.getElementById('pt-swap-btn').addEventListener('click', () => {
+      const i1 = document.getElementById('pt-ticker1');
+      const i2 = document.getElementById('pt-ticker2');
+      const tmp = i1.value;
+      i1.value = i2.value;
+      i2.value = tmp;
+      document.getElementById('pairs-form').dispatchEvent(new Event('submit'));
+    });
+
+    document.querySelectorAll('.pt-range-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pt-range-chip').forEach((b) => {
+          b.className = 'pt-range-chip px-1 rounded text-[#8b9bb4] hover:text-white cursor-pointer';
+        });
+        btn.className = 'pt-range-chip px-1 rounded text-[#5ce1a6] font-semibold cursor-pointer';
+
+        const end = new Date('2026-12-08');
+        const start = new Date(end);
+        const r = btn.dataset.ptRange;
+        if (r === '1Y') start.setFullYear(end.getFullYear() - 1);
+        else if (r === '3Y') start.setFullYear(end.getFullYear() - 3);
+        else if (r === '5Y') start.setFullYear(end.getFullYear() - 5);
+        else start.setFullYear(2020, 0, 1);
+
+        document.getElementById('pt-start').value = start.toISOString().split('T')[0];
+        document.getElementById('pt-end').value = end.toISOString().split('T')[0];
+        document.getElementById('pairs-form').dispatchEvent(new Event('submit'));
+      });
+    });
+
+    document.querySelectorAll('.pt-sig-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        appState.ptSignalFilter = btn.dataset.sigFilter;
+        document.querySelectorAll('.pt-sig-filter').forEach((b) => {
+          b.className = 'pt-sig-filter px-2 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white cursor-pointer';
+        });
+        btn.className = 'pt-sig-filter px-2 py-1 rounded-md font-medium bg-[#10171b] text-white border border-[#1d2930] cursor-pointer';
+        renderPairsSignalTable();
+      });
+    });
+
+    // =========================================================================
+    // 4. VIEW B: REAL BLACK-SCHOLES-MERTON OPTIONS PRICING ENGINE
+    // =========================================================================
+    function normCDF(x) {
+      const a1 = 0.254829592;
+      const a2 = -0.284496736;
+      const a3 = 1.421413741;
+      const a4 = -1.453152027;
+      const a5 = 1.061405429;
+      const p = 0.3275911;
+
+      const sign = x < 0 ? -1 : 1;
+      const absX = Math.abs(x) / Math.sqrt(2.0);
+      const t = 1.0 / (1.0 + p * absX);
+      const y = 1.0 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
+      return 0.5 * (1.0 + sign * y);
+    }
+
+    function normPDF(x) {
+      return Math.exp(-0.5 * x * x) / Math.sqrt(2.0 * Math.PI);
+    }
+
+    function blackScholes(S, K, T, r, sigma) {
+      if (T <= 0.0001 || sigma <= 0.0001) {
+        const call = Math.max(0, S - K);
+        const put = Math.max(0, K - S);
+        return {
+          call,
+          put,
+          callDelta: S > K ? 1 : 0,
+          putDelta: S < K ? -1 : 0,
+          gamma: 0,
+          vega: 0,
+          callTheta: 0,
+          putTheta: 0,
+          callRho: 0,
+          putRho: 0,
+        };
+      }
+
+      const sqrtT = Math.sqrt(T);
+      const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+      const d2 = d1 - sigma * sqrtT;
+
+      const Nd1 = normCDF(d1);
+      const Nd2 = normCDF(d2);
+      const NnegD1 = normCDF(-d1);
+      const NnegD2 = normCDF(-d2);
+      const nd1 = normPDF(d1);
+
+      const disc = Math.exp(-r * T);
+      const call = S * Nd1 - K * disc * Nd2;
+      const put = K * disc * NnegD2 - S * NnegD1;
+
+      const gamma = nd1 / (S * sigma * sqrtT);
+      const vega = (S * nd1 * sqrtT) / 100; // per 1% vol change
+      const callTheta = (-(S * nd1 * sigma) / (2 * sqrtT) - r * K * disc * Nd2) / 365;
+      const putTheta = (-(S * nd1 * sigma) / (2 * sqrtT) + r * K * disc * NnegD2) / 365;
+      const callRho = (K * T * disc * Nd2) / 100;
+      const putRho = (-K * T * disc * NnegD2) / 100;
+
+      return {
+        call,
+        put,
+        callDelta: Nd1,
+        putDelta: Nd1 - 1,
+        gamma,
+        vega,
+        callTheta,
+        putTheta,
+        callRho,
+        putRho,
+      };
+    }
+
+    function recalculateOptions() {
+      const S = Math.max(1, parseFloat(document.getElementById('opt-spot').value) || 100);
+      const K = Math.max(1, parseFloat(document.getElementById('opt-strike').value) || 100);
+      const days = Math.max(1, parseFloat(document.getElementById('opt-days').value) || 30);
+      const volPct = Math.max(0.5, parseFloat(document.getElementById('opt-vol').value) || 25);
+      const ratePct = parseFloat(document.getElementById('opt-rate').value) || 4.5;
+
+      const T = days / 365;
+      const sigma = volPct / 100;
+      const r = ratePct / 100;
+
+      const res = blackScholes(S, K, T, r, sigma);
+
+      // Update Hero Pricing Strip
+      document.getElementById('opt-call-price').textContent = `$${res.call.toFixed(2)}`;
+      document.getElementById('opt-call-contract').textContent = `100-share contract: $${(res.call * 100).toFixed(2)} theoretical premium`;
+
+      document.getElementById('opt-put-price').textContent = `$${res.put.toFixed(2)}`;
+      document.getElementById('opt-put-contract').textContent = `100-share contract: $${(res.put * 100).toFixed(2)} theoretical premium`;
+
+      document.getElementById('opt-call-be').textContent = `$${(K + res.call).toFixed(2)}`;
+      document.getElementById('opt-put-be').textContent = `$${Math.max(0, K - res.put).toFixed(2)}`;
+
+      const intrinsic = Math.max(0, S - K);
+      const timeVal = Math.max(0, res.call - intrinsic);
+      document.getElementById('opt-val-split').textContent = `$${intrinsic.toFixed(2)} / $${timeVal.toFixed(2)}`;
+
+      // Render 5-Column Greeks Bar
+      const isCall = appState.optGreekSide === 'call';
+      document.getElementById('opt-greeks-heading').textContent = isCall ? 'Greeks for the call' : 'Greeks for the put';
+
+      const greeks = [
+        {
+          name: 'Delta',
+          val: (isCall ? res.callDelta : res.putDelta).toFixed(4),
+          desc: 'Price change for a $1 share move',
+        },
+        {
+          name: 'Gamma',
+          val: res.gamma.toFixed(4),
+          desc: 'Delta change for a $1 share move',
+        },
+        {
+          name: 'Vega',
+          val: res.vega.toFixed(4),
+          desc: 'Price change for +1 volatility point',
+        },
+        {
+          name: 'Theta',
+          val: (isCall ? res.callTheta : res.putTheta).toFixed(4),
+          desc: 'Price change per calendar day',
+        },
+        {
+          name: 'Rho',
+          val: (isCall ? res.callRho : res.putRho).toFixed(4),
+          desc: 'Price change for +1 rate point',
+        },
+      ];
+
+      document.getElementById('opt-greeks-grid').innerHTML = greeks
+        .map(
+          (g) => `
+        <div class="bg-[#090e11] border border-[#1d2930] rounded-lg px-3 py-2.5">
+          <div class="text-[11px] font-medium text-[#8b9bb4]">${g.name}</div>
+          <div class="font-mono text-base sm:text-lg font-bold text-white tabular-nums mt-0.5">${g.val}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5 leading-snug">${g.desc}</div>
+        </div>
+      `
+        )
+        .join('');
+
+      drawOptionsChart();
+    }
+
+    function drawOptionsChart() {
+      const wrapper = document.getElementById('opt-chart-wrapper');
+      const canvas = document.getElementById('opt-canvas');
+      if (!wrapper || !canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 22, right: 24, bottom: 30, left: 50 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const K = Math.max(1, parseFloat(document.getElementById('opt-strike').value) || 100);
+      const days = Math.max(1, parseFloat(document.getElementById('opt-days').value) || 30);
+      const volPct = Math.max(0.5, parseFloat(document.getElementById('opt-vol').value) || 25);
+      const ratePct = parseFloat(document.getElementById('opt-rate').value) || 4.5;
+
+      const T = appState.optMode === 'today' ? days / 365 : 0.00001;
+      const sigma = volPct / 100;
+      const r = ratePct / 100;
+
+      // Dynamic domain centered ±30% around Strike price! (No wasted $0-$70 empty space)
+      const minS = Math.max(1, K * 0.7);
+      const maxS = K * 1.3;
+      const steps = 120;
+
+      const curvePts = [];
+      let maxVal = 10;
+      for (let i = 0; i <= steps; i++) {
+        const sVal = minS + (i / steps) * (maxS - minS);
+        const bs = blackScholes(sVal, K, T, r, sigma);
+        curvePts.push({ spot: sVal, call: bs.call, put: bs.put });
+        maxVal = Math.max(maxVal, bs.call, bs.put);
+      }
+      maxVal *= 1.08;
+
+      const getX = (sVal) => pad.left + ((sVal - minS) / (maxS - minS)) * plotW;
+      const getY = (val) => pad.top + plotH - (val / maxVal) * plotH;
+
+      // Horizontal Gridlines
+      ctx.strokeStyle = '#1d2930';
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#8b9bb4';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      for (let g = 0; g <= 4; g++) {
+        const ratio = g / 4;
+        const y = pad.top + ratio * plotH;
+        const labelVal = maxVal * (1 - ratio);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(`$${labelVal.toFixed(0)}`, pad.left - 8, y);
+      }
+
+      // X-Axis Labels centered around Strike
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      [minS, (minS + K) / 2, K, (K + maxS) / 2, maxS].forEach((sTick) => {
+        ctx.fillText(`$${sTick.toFixed(0)}`, getX(sTick), h - pad.bottom + 8);
+      });
+
+      // Vertical Dashed Amber Strike Line
+      const strikeX = getX(K);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(strikeX, pad.top);
+      ctx.lineTo(strikeX, pad.top + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // Put Curve (Sky Blue)
+      ctx.beginPath();
+      curvePts.forEach((pt, idx) => {
+        const x = getX(pt.spot);
+        const y = getY(pt.put);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Call Curve (Mint Emerald)
+      ctx.beginPath();
+      curvePts.forEach((pt, idx) => {
+        const x = getX(pt.spot);
+        const y = getY(pt.call);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#5ce1a6';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Hover Crosshair
+      if (appState.optHoverSpot !== null) {
+        const hs = appState.optHoverSpot;
+        const hx = getX(hs);
+        const bs = blackScholes(hs, K, T, r, sigma);
+
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Call dot
+        ctx.beginPath();
+        ctx.arc(hx, getY(bs.call), 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#5ce1a6';
+        ctx.fill();
+
+        // Put dot
+        ctx.beginPath();
+        ctx.arc(hx, getY(bs.put), 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fill();
+      }
+    }
+
+    // Options Chart Mouse/Touch Hover
+    const optWrapper = document.getElementById('opt-chart-wrapper');
+    const optTooltip = document.getElementById('opt-tooltip');
+
+    function handleOptionsPointer(clientX) {
+      const rect = optWrapper.getBoundingClientRect();
+      const padLeft = 50;
+      const padRight = 24;
+      const plotW = rect.width - padLeft - padRight;
+      const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padLeft));
+
+      const K = Math.max(1, parseFloat(document.getElementById('opt-strike').value) || 100);
+      const minS = Math.max(1, K * 0.7);
+      const maxS = K * 1.3;
+      const spotHover = minS + (relX / plotW) * (maxS - minS);
+      appState.optHoverSpot = spotHover;
+
+      const days = Math.max(1, parseFloat(document.getElementById('opt-days').value) || 30);
+      const volPct = Math.max(0.5, parseFloat(document.getElementById('opt-vol').value) || 25);
+      const ratePct = parseFloat(document.getElementById('opt-rate').value) || 4.5;
+      const T = appState.optMode === 'today' ? days / 365 : 0.00001;
+      const bs = blackScholes(spotHover, K, T, ratePct / 100, volPct / 100);
+
+      document.getElementById('opt-tt-spot').textContent = `$${spotHover.toFixed(2)}`;
+      document.getElementById('opt-tt-call').textContent = `$${bs.call.toFixed(2)}`;
+      document.getElementById('opt-tt-put').textContent = `$${bs.put.toFixed(2)}`;
+
+      optTooltip.classList.remove('hidden');
+      if (clientX - rect.left < 220) {
+        optTooltip.style.left = 'auto';
+        optTooltip.style.right = '16px';
+      } else {
+        optTooltip.style.right = 'auto';
+        optTooltip.style.left = '60px';
+      }
+
+      drawOptionsChart();
+    }
+
+    optWrapper.addEventListener('mousemove', (e) => handleOptionsPointer(e.clientX));
+    optWrapper.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) handleOptionsPointer(e.touches[0].clientX);
+    }, { passive: true });
+    optWrapper.addEventListener('mouseleave', () => {
+      appState.optHoverSpot = null;
+      optTooltip.classList.add('hidden');
+      drawOptionsChart();
+    });
+
+    // Options Form Live Inputs & Mode Toggles
+    document.getElementById('opt-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      recalculateOptions();
+    });
+
+    document.querySelectorAll('.opt-live-input').forEach((inp) => {
+      inp.addEventListener('input', recalculateOptions);
+    });
+
+    document.querySelectorAll('.opt-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        appState.optMode = btn.dataset.optMode;
+        document.querySelectorAll('.opt-mode-btn').forEach((b) => {
+          b.className = 'opt-mode-btn px-3 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white transition cursor-pointer';
+        });
+        btn.className = 'opt-mode-btn px-3 py-1 rounded-md font-medium bg-[#5ce1a6] text-[#090e11] font-semibold transition cursor-pointer';
+        drawOptionsChart();
+      });
+    });
+
+    document.querySelectorAll('.opt-greek-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        appState.optGreekSide = btn.dataset.greekSide;
+        document.querySelectorAll('.opt-greek-btn').forEach((b) => {
+          b.className = 'opt-greek-btn px-2.5 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white cursor-pointer';
+        });
+        btn.className = 'opt-greek-btn px-2.5 py-1 rounded-md font-medium bg-[#10171b] text-[#5ce1a6] border border-[#1d2930] cursor-pointer';
+        recalculateOptions();
+      });
+    });
+
+    // =========================================================================
+    // 5. VIEW C: GENERIC / MARKET REGIMES MODULE
+    // =========================================================================
+    function runGenericModule() {
+      const ticker = (document.getElementById('gen-ticker').value || 'AAPL').trim().toUpperCase();
+      const seed = hashCode(ticker + appState.activeModule);
+      let rState = seed % 2147483647 || 999;
+      const rand = () => {
+        rState = (rState * 48271) % 2147483647;
+        return (rState - 1) / 2147483646;
+      };
+
+      const pts = [];
+      let p = ticker.includes('NIFTY') ? 14200 : 140;
+      let regime = 0;
+      for (let i = 0; i <= 120; i++) {
+        const rv = rand();
+        if (regime === 0 && rv > 0.93) regime = 1;
+        else if (regime === 1 && rv < 0.15) regime = 0;
+        else if (regime === 1 && rv > 0.85) regime = 2;
+        else if (regime === 2 && rv < 0.2) regime = 1;
+
+        const drift = regime === 0 ? 0.005 : regime === 1 ? 0.0004 : -0.006;
+        p = Math.max(10, p * (1 + drift + (rand() - 0.5) * 0.025));
+        pts.push({ price: p, regime });
+      }
+      appState.genSeries = pts;
+
+      const latest = pts[pts.length - 1];
+      const regLabel = ['Low-Vol Bull', 'Transition', 'High-Vol Stress'][latest.regime];
+      const kpis = [
+        { label: 'Active State', val: regLabel, sub: `Ticker: ${ticker}`, color: 'text-[#5ce1a6]' },
+        { label: 'Annualized Vol', val: `${(14 + (seed % 18)).toFixed(1)}%`, sub: '21-day rolling EWMA', color: 'text-white' },
+        { label: 'Sharpe Ratio', val: (0.85 + (seed % 90) / 100).toFixed(2), sub: 'Risk-adjusted return', color: 'text-white' },
+        { label: 'Max Drawdown', val: `-${(11 + (seed % 19)).toFixed(1)}%`, sub: 'Peak-to-trough window', color: 'text-[#fb7185]' },
+      ];
+
+      document.getElementById('gen-kpi-grid').innerHTML = kpis
+        .map(
+          (k) => `
+        <div class="bg-[#10171b] border border-[#1d2930] rounded-xl px-3.5 py-2.5">
+          <div class="text-[11px] font-medium text-[#8b9bb4]">${k.label}</div>
+          <div class="font-mono text-lg font-bold ${k.color} tabular-nums mt-0.5">${k.val}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">${k.sub}</div>
+        </div>
+      `
+        )
+        .join('');
+
+      drawGenericChart();
+    }
+
+    function drawGenericChart() {
+      const wrapper = document.getElementById('gen-chart-wrapper');
+      const canvas = document.getElementById('gen-canvas');
+      if (!wrapper || !canvas || !appState.genSeries.length) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 20, right: 20, bottom: 24, left: 50 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      const data = appState.genSeries;
+      const prices = data.map((d) => d.price);
+      const minP = Math.min(...prices) * 0.96;
+      const maxP = Math.max(...prices) * 1.03;
+
+      const getX = (i) => pad.left + (i / (data.length - 1)) * plotW;
+      const getY = (v) => pad.top + plotH - ((v - minP) / (maxP - minP || 1)) * plotH;
+
+      const colW = plotW / (data.length - 1);
+      for (let i = 0; i < data.length - 1; i++) {
+        ctx.fillStyle =
+          data[i].regime === 0
+            ? 'rgba(92, 225, 166, 0.08)'
+            : data[i].regime === 1
+            ? 'rgba(251, 191, 36, 0.1)'
+            : 'rgba(251, 113, 133, 0.12)';
+        ctx.fillRect(getX(i), pad.top, colW + 0.6, plotH);
+      }
+
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < data.length - 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(getX(i), getY(data[i].price));
+        ctx.lineTo(getX(i + 1), getY(data[i + 1].price));
+        ctx.strokeStyle = data[i].regime === 0 ? '#5ce1a6' : data[i].regime === 1 ? '#fbbf24' : '#fb7185';
+        ctx.stroke();
+      }
+    }
+
+    document.getElementById('gen-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runGenericModule();
+    });
+
+    // =========================================================================
+    // 6. SLIDE-OVER RECENT SIMULATIONS DRAWER WITH DUPLICATE GROUPING
+    // =========================================================================
+    const historyBackdrop = document.getElementById('history-backdrop');
+    const historyDrawer = document.getElementById('history-drawer');
+
+    function openHistoryDrawer() {
+      historyBackdrop.classList.remove('hidden');
+      historyDrawer.classList.remove('translate-x-full');
+      renderHistoryList();
+    }
+
+    function closeHistoryDrawer() {
+      historyDrawer.classList.add('translate-x-full');
+      historyBackdrop.classList.add('hidden');
+    }
+
+    document.getElementById('open-history-btn').addEventListener('click', openHistoryDrawer);
+    document.getElementById('close-history-btn').addEventListener('click', closeHistoryDrawer);
+    historyBackdrop.addEventListener('click', closeHistoryDrawer);
+
+    function renderHistoryList() {
+      const listEl = document.getElementById('history-list');
+      const query = appState.histSearch.trim().toUpperCase();
+
+      // 1. Filter by search & Gains/Losses
+      let items = RECENT_SIMULATIONS.filter((item) => {
+        if (query && !item.ticker.includes(query)) return false;
+        if (appState.histFilter === 'GAINS' && item.ret < 0) return false;
+        if (appState.histFilter === 'LOSSES' && item.ret >= 0) return false;
+        return true;
+      });
+
+      // 2. Optionally group identical repeated runs (ticker + return + date)
+      let displayItems = [];
+      if (appState.groupDuplicates) {
+        const map = new Map();
+        items.forEach((item) => {
+          const key = `${item.ticker}|${item.ret}|${item.date}`;
+          if (map.has(key)) {
+            map.get(key).count += 1;
+          } else {
+            map.set(key, { ...item, count: 1 });
+          }
+        });
+        displayItems = Array.from(map.values());
+      } else {
+        displayItems = items.map((item) => ({ ...item, count: 1 }));
+      }
+
+      document.getElementById('drawer-total-pill').textContent = `${RECENT_SIMULATIONS.length} runs`;
+
+      if (!displayItems.length) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-[#8b9bb4]">No simulations match your filter criteria.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = displayItems
+        .map((item) => {
+          const isPositive = item.ret >= 0;
+          const retStr = `${isPositive ? '+' : ''}${item.ret.toFixed(1)}%`;
+          const retColor = isPositive ? 'text-[#5ce1a6]' : 'text-[#fb7185]';
+          const avatarText = item.ticker.slice(0, 2);
+
+          return `
+          <div class="px-4 py-3 hover:bg-[#090e11]/70 flex items-center justify-between gap-3 transition group">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-[#5ce1a6]/12 border border-[#5ce1a6]/25 text-[#5ce1a6] font-mono text-xs font-semibold flex items-center justify-center shrink-0">
+                ${avatarText}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-semibold text-white">${item.ticker}</span>
+                  ${
+                    item.count > 1
+                      ? `<span class="px-1.5 py-0.2 rounded-full bg-slate-800 border border-slate-700 font-mono text-[10px] text-slate-300">×${item.count} runs</span>`
+                      : ''
+                  }
+                </div>
+                <div class="text-[11px] text-[#8b9bb4] truncate">${item.source}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <div class="font-mono text-xs font-bold ${retColor} tabular-nums">${retStr}</div>
+                <div class="text-[10px] font-mono text-slate-500 flex items-center justify-end gap-1">
+                  <i data-lucide="clock" class="w-2.5 h-2.5"></i>
+                  <span>${item.date}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-load-ticker="${item.ticker}"
+                class="load-sim-btn px-2.5 py-1.5 rounded-lg bg-[#090e11] hover:bg-[#5ce1a6] border border-[#1d2930] hover:border-[#5ce1a6] text-[11px] font-medium text-slate-200 hover:text-[#090e11] transition cursor-pointer"
+              >
+                Load
+              </button>
+            </div>
+          </div>
+        `;
+        })
+        .join('');
+
+      lucide.createIcons();
+
+      // Bind Load buttons
+      document.querySelectorAll('.load-sim-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ticker = btn.dataset.loadTicker;
+          closeHistoryDrawer();
+
+          if (appState.activeModule === 'pairs-trading') {
+            document.getElementById('pt-ticker1').value = ticker;
+            document.getElementById('pairs-form').dispatchEvent(new Event('submit'));
+          } else if (appState.activeModule === 'options-pricing') {
+            showToast(`Loaded ${ticker} into Options workbench`);
+          } else {
+            document.getElementById('gen-ticker').value = ticker;
+            runGenericModule();
+            showToast(`Loaded ${ticker} simulation`);
+          }
+        });
+      });
+    }
+
+    document.getElementById('history-search').addEventListener('input', (e) => {
+      appState.histSearch = e.target.value;
+      renderHistoryList();
+    });
+
+    document.getElementById('group-duplicates-toggle').addEventListener('change', (e) => {
+      appState.groupDuplicates = e.target.checked;
+      renderHistoryList();
+    });
+
+    document.querySelectorAll('.hist-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        appState.histFilter = btn.dataset.histFilter;
+        document.querySelectorAll('.hist-filter-btn').forEach((b) => {
+          b.className = 'hist-filter-btn px-2.5 py-1 rounded-md font-medium text-[#8b9bb4] hover:text-white cursor-pointer';
+        });
+        btn.className = 'hist-filter-btn px-2.5 py-1 rounded-md font-medium bg-[#10171b] text-white border border-[#1d2930] cursor-pointer';
+        renderHistoryList();
+      });
+    });
+
+    // =========================================================================
+    // 7. INITIALIZATION & WINDOW RESIZE HANDLER
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (appState.activeModule === 'pairs-trading') drawPairsChart();
+      else if (appState.activeModule === 'options-pricing') drawOptionsChart();
+      else drawGenericChart();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      computePairsSimulation('AAPL', 'MSFT', 'QQQ', '2020-01-01', '2026-12-08');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

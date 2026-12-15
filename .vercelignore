@@ -1,0 +1,21 @@
+# Prefer scripts/prepare_vercel.py for a source-only upload outside this checkout.
+.env*
+**/.env*
+*.sqlite*
+**/*.sqlite*
+*.db
+**/*.db
+*.csv
+**/*.csv
+.git/
+.vercel/
+.claude/
+.agents/
+.impeccable/
+.playwright-mcp/
+graphify-out/
+**/graphify-out/
+**/__pycache__/
+**/node_modules/
+frontend/dist/
+*.log

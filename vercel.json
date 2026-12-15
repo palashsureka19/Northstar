@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix frontend ci --no-audit --no-fund",
+  "buildCommand": "npm --prefix frontend run build -- --mode vercel",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/workbench.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{frontend/**,tests/**,scripts/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/run", "destination": "/api/workbench?action=run" },
+    { "source": "/api/analyze", "destination": "/api/workbench?action=analyze" },
+    { "source": "/api/market-watch", "destination": "/api/workbench?action=market-watch" },
+    { "source": "/api/yahoo-fundamentals", "destination": "/api/workbench?action=yahoo-fundamentals" }
+  ]
+}

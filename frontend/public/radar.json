@@ -1,0 +1,3168 @@
+{
+  "demo": true,
+  "source": "Deterministic synthetic demo; no market data",
+  "basis": "Price-only index simulation",
+  "updated_at": "2026-12-15T08:02:12.144229+00:00",
+  "as_of": "2026-12-15",
+  "cost_bps": 10,
+  "rebalances": [
+    {
+      "start": "2024-12-31",
+      "signal": "2025-03-31",
+      "fill": "2025-04-01",
+      "holdings": [
+        "Nifty Pharma",
+        "Nifty Auto"
+      ],
+      "entered": [
+        "Nifty Pharma",
+        "Nifty Auto"
+      ],
+      "exited": [],
+      "ranks": [
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.1157274857276196
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.11334201559021384
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.09290236034084032
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": 0.04704704647617097
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.025495009157602277
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.024761282061951162
+        }
+      ],
+      "rotation_cost": 0.0009990009990009992,
+      "rotation_traded": 0.9990009990009991,
+      "basket_cost": 0.0009990009990009992,
+      "basket_traded": 0.9990009990009991
+    },
+    {
+      "start": "2025-01-31",
+      "signal": "2025-04-30",
+      "fill": "2025-05-01",
+      "holdings": [
+        "Nifty Bank",
+        "Nifty Pharma"
+      ],
+      "entered": [
+        "Nifty Bank"
+      ],
+      "exited": [
+        "Nifty Auto"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.0673265325526251
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.05380357402623148
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.05236400177008216
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": 0.013550635328886562
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.007189281437738115
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.03278048372758802
+        }
+      ],
+      "rotation_cost": 0.0009805505451174965,
+      "rotation_traded": 0.9805505451174964,
+      "basket_cost": 1.937807740457473e-05,
+      "basket_traded": 0.01937807740457473
+    },
+    {
+      "start": "2025-02-28",
+      "signal": "2025-05-30",
+      "fill": "2025-06-02",
+      "holdings": [
+        "Nifty FMCG",
+        "Nifty Financial Services"
+      ],
+      "entered": [
+        "Nifty FMCG",
+        "Nifty Financial Services"
+      ],
+      "exited": [
+        "Nifty Bank",
+        "Nifty Pharma"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.08038400848929306
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": 0.06703985186548933
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.05917970642763337
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.0560121325846612
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.040687099201304644
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.049653057585799854
+        }
+      ],
+      "rotation_cost": 0.0020328722731540114,
+      "rotation_traded": 2.032872273154011,
+      "basket_cost": 2.2334216819686117e-05,
+      "basket_traded": 0.022334216819686115
+    },
+    {
+      "start": "2025-03-31",
+      "signal": "2025-06-30",
+      "fill": "2025-07-01",
+      "holdings": [
+        "Nifty Pharma",
+        "Nifty Bank"
+      ],
+      "entered": [
+        "Nifty Pharma",
+        "Nifty Bank"
+      ],
+      "exited": [
+        "Nifty FMCG",
+        "Nifty Financial Services"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.1609167615455238
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.004592117338957591
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.0044067884975445
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.005338688259554414
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.01073465095884829
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.07559093706409814
+        }
+      ],
+      "rotation_cost": 0.001984925466709472,
+      "rotation_traded": 1.984925466709472,
+      "basket_cost": 3.0863108697393974e-05,
+      "basket_traded": 0.030863108697393976
+    },
+    {
+      "start": "2025-04-30",
+      "signal": "2025-07-31",
+      "fill": "2025-08-01",
+      "holdings": [
+        "Nifty Pharma",
+        "Nifty Bank"
+      ],
+      "entered": [],
+      "exited": [],
+      "ranks": [
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.18893961341990306
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.04654966096595525
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.029511530837946887
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.03472056114372368
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.07091672177331965
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.07326353285341902
+        }
+      ],
+      "rotation_cost": 1.4181024441102808e-05,
+      "rotation_traded": 0.014181024441102807,
+      "basket_cost": 2.7467564915685668e-05,
+      "basket_traded": 0.027467564915685666
+    },
+    {
+      "start": "2025-05-30",
+      "signal": "2025-08-29",
+      "fill": "2025-09-01",
+      "holdings": [
+        "Nifty Pharma",
+        "Nifty Bank"
+      ],
+      "entered": [],
+      "exited": [],
+      "ranks": [
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.15365848934784698
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.030239124701011866
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.03062272518263609
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.037705644128693705
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.057179222778358296
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.06397064378057638
+        }
+      ],
+      "rotation_cost": 2.9814421921450675e-05,
+      "rotation_traded": 0.029814421921450673,
+      "basket_cost": 1.4784224797676187e-05,
+      "basket_traded": 0.014784224797676188
+    },
+    {
+      "start": "2025-06-30",
+      "signal": "2025-09-30",
+      "fill": "2025-10-01",
+      "holdings": [
+        "Nifty Pharma",
+        "Nifty Bank"
+      ],
+      "entered": [],
+      "exited": [],
+      "ranks": [
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.0745902143373518
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.0314419999236073
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.01905398899128341
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.030387188504129248
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.04088193969968257
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.0599080532177273
+        }
+      ],
+      "rotation_cost": 2.0979106852514474e-05,
+      "rotation_traded": 0.020979106852514473,
+      "basket_cost": 1.51111034577196e-05,
+      "basket_traded": 0.015111103457719599
+    },
+    {
+      "start": "2025-07-31",
+      "signal": "2025-10-31",
+      "fill": "2025-11-03",
+      "holdings": [
+        "Nifty Pharma",
+        "Nifty Financial Services"
+      ],
+      "entered": [
+        "Nifty Financial Services"
+      ],
+      "exited": [
+        "Nifty Bank"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.0736095373813177
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": 0.05002840880972559
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": 0.042600459832230264
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.03500252196953779
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.03883774824713104
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": -0.04449900381326377
+        }
+      ],
+      "rotation_cost": 0.0010444220021684535,
+      "rotation_traded": 1.0444220021684534,
+      "basket_cost": 3.422322680795431e-05,
+      "basket_traded": 0.03422322680795431
+    },
+    {
+      "start": "2025-08-29",
+      "signal": "2025-11-28",
+      "fill": "2025-12-01",
+      "holdings": [
+        "Nifty Pharma",
+        "Nifty Bank"
+      ],
+      "entered": [
+        "Nifty Bank"
+      ],
+      "exited": [
+        "Nifty Financial Services"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.12851169024004472
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.05666447552818443
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": 0.046004630031803995
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": 0.032336079318785016
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.012231826924134825
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.070762045028822
+        }
+      ],
+      "rotation_cost": 0.001084349745392673,
+      "rotation_traded": 1.084349745392673,
+      "basket_cost": 4.1915578493803866e-05,
+      "basket_traded": 0.04191557849380387
+    },
+    {
+      "start": "2025-09-30",
+      "signal": "2025-12-31",
+      "fill": "2026-01-01",
+      "holdings": [
+        "Nifty Auto",
+        "Nifty Bank"
+      ],
+      "entered": [
+        "Nifty Auto"
+      ],
+      "exited": [
+        "Nifty Pharma"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.18295641074842095
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.1260281202052358
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.09447752836984313
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": 0.06640535602082287
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": 0.02021515914916483
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.09265376270348269
+        }
+      ],
+      "rotation_cost": 0.001109467372924671,
+      "rotation_traded": 1.109467372924671,
+      "basket_cost": 4.559229086944591e-05,
+      "basket_traded": 0.04559229086944591
+    },
+    {
+      "start": "2025-10-31",
+      "signal": "2026-01-30",
+      "fill": "2026-02-02",
+      "holdings": [
+        "Nifty Auto",
+        "Nifty Bank"
+      ],
+      "entered": [],
+      "exited": [],
+      "ranks": [
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.14745980995627406
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.13923524012501898
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.1097570925070599
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": 0.06101631010135411
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.030196279157059913
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.08317169775007704
+        }
+      ],
+      "rotation_cost": 1.4984334959358137e-05,
+      "rotation_traded": 0.014984334959358137,
+      "basket_cost": 2.1324261378609404e-05,
+      "basket_traded": 0.021324261378609405
+    },
+    {
+      "start": "2025-11-28",
+      "signal": "2026-02-27",
+      "fill": "2026-03-02",
+      "holdings": [
+        "Nifty IT",
+        "Nifty Bank"
+      ],
+      "entered": [
+        "Nifty IT"
+      ],
+      "exited": [
+        "Nifty Auto"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty IT",
+          "momentum": 0.10124835454927528
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.0651750510900484
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.04350268951520975
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.02037545596677237
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.019108383061697154
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.049953898339266334
+        }
+      ],
+      "rotation_cost": 0.0010631283495832783,
+      "rotation_traded": 1.0631283495832784,
+      "basket_cost": 2.1537449031028445e-05,
+      "basket_traded": 0.021537449031028444
+    },
+    {
+      "start": "2025-12-31",
+      "signal": "2026-03-31",
+      "fill": "2026-04-01",
+      "holdings": [
+        "Nifty IT",
+        "Nifty FMCG"
+      ],
+      "entered": [
+        "Nifty FMCG"
+      ],
+      "exited": [
+        "Nifty Bank"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty IT",
+          "momentum": 0.07814952416482357
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.01763463039781632
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": -0.006110443558838385
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.04040908971429891
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.08302920141469317
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": -0.084235167513936
+        }
+      ],
+      "rotation_cost": 0.001017434980874729,
+      "rotation_traded": 1.0174349808747292,
+      "basket_cost": 2.246438429986719e-05,
+      "basket_traded": 0.02246438429986719
+    },
+    {
+      "start": "2026-01-30",
+      "signal": "2026-04-30",
+      "fill": "2026-05-01",
+      "holdings": [
+        "Nifty Auto",
+        "Nifty FMCG"
+      ],
+      "entered": [
+        "Nifty Auto"
+      ],
+      "exited": [
+        "Nifty IT"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.01390208020121042
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.013078315504283067
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": 0.0048217771716718705
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.026337676133372012
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": -0.04151246872569059
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": -0.05862605235435636
+        }
+      ],
+      "rotation_cost": 0.0009838905449449735,
+      "rotation_traded": 0.9838905449449735,
+      "basket_cost": 2.74669915783059e-05,
+      "basket_traded": 0.0274669915783059
+    },
+    {
+      "start": "2026-02-27",
+      "signal": "2026-05-29",
+      "fill": "2026-06-01",
+      "holdings": [
+        "Nifty Financial Services",
+        "Nifty Auto"
+      ],
+      "entered": [
+        "Nifty Financial Services"
+      ],
+      "exited": [
+        "Nifty FMCG"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Financial Services",
+          "momentum": 0.041962964875256414
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.03315259041351637
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.04040200768264024
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": -0.05074590240363808
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": -0.0546280630730569
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.0764232324640729
+        }
+      ],
+      "rotation_cost": 0.0009356985627577833,
+      "rotation_traded": 0.9356985627577833,
+      "basket_cost": 3.5768711687150015e-05,
+      "basket_traded": 0.03576871168715001
+    },
+    {
+      "start": "2026-03-31",
+      "signal": "2026-06-30",
+      "fill": "2026-07-01",
+      "holdings": [
+        "Nifty Bank",
+        "Nifty Financial Services"
+      ],
+      "entered": [
+        "Nifty Bank"
+      ],
+      "exited": [
+        "Nifty Auto"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.12100747426348457
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": 0.08300858501485098
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.0038844537868016893
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.0027758564694493337
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.09386408434450444
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.11527384373173444
+        }
+      ],
+      "rotation_cost": 0.0009044191483688145,
+      "rotation_traded": 0.9044191483688144,
+      "basket_cost": 4.51808744416512e-05,
+      "basket_traded": 0.0451808744416512
+    },
+    {
+      "start": "2026-04-30",
+      "signal": "2026-07-31",
+      "fill": "2026-08-03",
+      "holdings": [
+        "Nifty Bank",
+        "Nifty Financial Services"
+      ],
+      "entered": [],
+      "exited": [],
+      "ranks": [
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.13217171119516014
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": 0.011498909597227103
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": -0.0031588690193212754
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.009505114716875762
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.011273390572792086
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.08044896074706664
+        }
+      ],
+      "rotation_cost": 3.73424117566597e-05,
+      "rotation_traded": 0.0373424117566597,
+      "basket_cost": 4.033488666621274e-05,
+      "basket_traded": 0.04033488666621274
+    },
+    {
+      "start": "2026-05-29",
+      "signal": "2026-08-31",
+      "fill": "2026-09-01",
+      "holdings": [
+        "Nifty Bank",
+        "Nifty FMCG"
+      ],
+      "entered": [
+        "Nifty FMCG"
+      ],
+      "exited": [
+        "Nifty Financial Services"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.1052101219022088
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.09881474700999493
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.07789199868784391
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.053636662566911575
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.08477488811262235
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.09723503397582367
+        }
+      ],
+      "rotation_cost": 0.0008903066042840015,
+      "rotation_traded": 0.8903066042840015,
+      "basket_cost": 3.276926694782345e-05,
+      "basket_traded": 0.03276926694782345
+    },
+    {
+      "start": "2026-06-30",
+      "signal": "2026-09-30",
+      "fill": "2026-10-01",
+      "holdings": [
+        "Nifty FMCG",
+        "Nifty Bank"
+      ],
+      "entered": [],
+      "exited": [],
+      "ranks": [
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.1306563982941964
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.07092803440545792
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.04665355909144897
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.02180053581546937
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": -0.03689477791252649
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.11524300110120267
+        }
+      ],
+      "rotation_cost": 2.0823850758794895e-06,
+      "rotation_traded": 0.0020823850758794893,
+      "basket_cost": 3.3195804752889554e-05,
+      "basket_traded": 0.03319580475288955
+    },
+    {
+      "start": "2026-07-31",
+      "signal": "2026-10-30",
+      "fill": "2026-11-02",
+      "holdings": [
+        "Nifty Pharma",
+        "Nifty FMCG"
+      ],
+      "entered": [
+        "Nifty Pharma"
+      ],
+      "exited": [
+        "Nifty Bank"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.13665860620225478
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": 0.05922563934995839
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.012678402963134161
+        },
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.0027371875590922468
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.09533101308813463
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.14537370360507307
+        }
+      ],
+      "rotation_cost": 0.0008924201467465731,
+      "rotation_traded": 0.8924201467465731,
+      "basket_cost": 3.1117765307135644e-05,
+      "basket_traded": 0.031117765307135642
+    },
+    {
+      "start": "2026-08-31",
+      "signal": "2026-11-30",
+      "fill": "2026-12-01",
+      "holdings": [
+        "Nifty Auto",
+        "Nifty Bank"
+      ],
+      "entered": [
+        "Nifty Auto",
+        "Nifty Bank"
+      ],
+      "exited": [
+        "Nifty Pharma",
+        "Nifty FMCG"
+      ],
+      "ranks": [
+        {
+          "name": "Nifty Auto",
+          "momentum": 0.0467988766226024
+        },
+        {
+          "name": "Nifty Bank",
+          "momentum": 0.03424645313556085
+        },
+        {
+          "name": "Nifty Pharma",
+          "momentum": 0.029738171726130025
+        },
+        {
+          "name": "Nifty FMCG",
+          "momentum": -0.010657656949626948
+        },
+        {
+          "name": "Nifty Financial Services",
+          "momentum": -0.018324457085399315
+        },
+        {
+          "name": "Nifty IT",
+          "momentum": -0.06645944446263707
+        }
+      ],
+      "rotation_cost": 0.00169823560525312,
+      "rotation_traded": 1.69823560525312,
+      "basket_cost": 3.9299267204224415e-05,
+      "basket_traded": 0.039299267204224414
+    }
+  ],
+  "curve": [
+    {
+      "date": "2025-04-01",
+      "rotation": 0.9990009990009991,
+      "basket": 0.9990009990009991
+    },
+    {
+      "date": "2025-04-02",
+      "rotation": 0.9923776496777226,
+      "basket": 0.9964444373736434
+    },
+    {
+      "date": "2025-04-03",
+      "rotation": 0.9858068265403568,
+      "basket": 0.995116695010012
+    },
+    {
+      "date": "2025-04-04",
+      "rotation": 0.9831701111643385,
+      "basket": 0.9959380208541297
+    },
+    {
+      "date": "2025-04-07",
+      "rotation": 0.9794742288476888,
+      "basket": 0.990803987162827
+    },
+    {
+      "date": "2025-04-08",
+      "rotation": 0.9858789930367143,
+      "basket": 0.9949294494033369
+    },
+    {
+      "date": "2025-04-09",
+      "rotation": 0.9770073057868218,
+      "basket": 0.9937502444730079
+    },
+    {
+      "date": "2025-04-10",
+      "rotation": 0.9887914946156525,
+      "basket": 0.992684449061163
+    },
+    {
+      "date": "2025-04-11",
+      "rotation": 0.9827552341749568,
+      "basket": 0.9890258214338966
+    },
+    {
+      "date": "2025-04-14",
+      "rotation": 0.9835969381409991,
+      "basket": 0.9855525383185532
+    },
+    {
+      "date": "2025-04-15",
+      "rotation": 0.9886589689999203,
+      "basket": 0.988203180812596
+    },
+    {
+      "date": "2025-04-16",
+      "rotation": 0.9831733538586835,
+      "basket": 0.9888816357835988
+    },
+    {
+      "date": "2025-04-17",
+      "rotation": 0.9820805117831666,
+      "basket": 0.9928308707259135
+    },
+    {
+      "date": "2025-04-18",
+      "rotation": 0.9784337133927072,
+      "basket": 0.9917693738638673
+    },
+    {
+      "date": "2025-04-21",
+      "rotation": 0.981405129860667,
+      "basket": 0.9927192431173787
+    },
+    {
+      "date": "2025-04-22",
+      "rotation": 0.98368507723651,
+      "basket": 0.98954518339173
+    },
+    {
+      "date": "2025-04-23",
+      "rotation": 0.9851811705909941,
+      "basket": 0.9920702154068463
+    },
+    {
+      "date": "2025-04-24",
+      "rotation": 0.9833785654556856,
+      "basket": 0.9962508729458962
+    },
+    {
+      "date": "2025-04-25",
+      "rotation": 0.9856419218621115,
+      "basket": 0.9993712422871577
+    },
+    {
+      "date": "2025-04-28",
+      "rotation": 0.9889565003059382,
+      "basket": 0.9967453759013352
+    },
+    {
+      "date": "2025-04-29",
+      "rotation": 0.9844522730164487,
+      "basket": 0.9943966175808745
+    },
+    {
+      "date": "2025-04-30",
+      "rotation": 0.9856241175720657,
+      "basket": 0.9988470903779525
+    },
+    {
+      "date": "2025-05-01",
+      "rotation": 0.9795699945723789,
+      "basket": 1.0010902936411157
+    },
+    {
+      "date": "2025-05-02",
+      "rotation": 0.973641318185244,
+      "basket": 0.9996284398821242
+    },
+    {
+      "date": "2025-05-05",
+      "rotation": 0.9731880528635192,
+      "basket": 0.9988479239303948
+    },
+    {
+      "date": "2025-05-06",
+      "rotation": 0.972613272382214,
+      "basket": 0.9998536049187319
+    },
+    {
+      "date": "2025-05-07",
+      "rotation": 0.9782685940168994,
+      "basket": 0.9990862505966274
+    },
+    {
+      "date": "2025-05-08",
+      "rotation": 0.9755238560839445,
+      "basket": 0.9973687454048474
+    },
+    {
+      "date": "2025-05-09",
+      "rotation": 0.9875843702564431,
+      "basket": 1.001254632947573
+    },
+    {
+      "date": "2025-05-12",
+      "rotation": 0.9899935593026516,
+      "basket": 1.0055868547478
+    },
+    {
+      "date": "2025-05-13",
+      "rotation": 0.9895060709741013,
+      "basket": 1.0044026018227623
+    },
+    {
+      "date": "2025-05-14",
+      "rotation": 0.9899807906524132,
+      "basket": 1.0014298213593702
+    },
+    {
+      "date": "2025-05-15",
+      "rotation": 0.9929732618545002,
+      "basket": 1.0010996634729907
+    },
+    {
+      "date": "2025-05-16",
+      "rotation": 1.002851704732807,
+      "basket": 1.0108063246015553
+    },
+    {
+      "date": "2025-05-19",
+      "rotation": 1.0023888942290902,
+      "basket": 1.0120536503947641
+    },
+    {
+      "date": "2025-05-20",
+      "rotation": 1.0108063007117942,
+      "basket": 1.0094781131870934
+    },
+    {
+      "date": "2025-05-21",
+      "rotation": 1.0172903763982022,
+      "basket": 1.0100540740641917
+    },
+    {
+      "date": "2025-05-22",
+      "rotation": 1.006691727406996,
+      "basket": 1.0019366312604627
+    },
+    {
+      "date": "2025-05-23",
+      "rotation": 1.0124718113035907,
+      "basket": 1.0057460324782557
+    },
+    {
+      "date": "2025-05-26",
+      "rotation": 1.0131475081186532,
+      "basket": 1.0120859042668409
+    },
+    {
+      "date": "2025-05-27",
+      "rotation": 1.0049427419014816,
+      "basket": 1.0068962912068369
+    },
+    {
+      "date": "2025-05-28",
+      "rotation": 1.0005775614247088,
+      "basket": 1.0033400033747906
+    },
+    {
+      "date": "2025-05-29",
+      "rotation": 1.0086056871540796,
+      "basket": 1.0066213608311267
+    },
+    {
+      "date": "2025-05-30",
+      "rotation": 1.0152746835650148,
+      "basket": 1.0141995526347307
+    },
+    {
+      "date": "2025-06-02",
+      "rotation": 1.0154197004404275,
+      "basket": 1.0112422840155204
+    },
+    {
+      "date": "2025-06-03",
+      "rotation": 1.0064649418558849,
+      "basket": 1.009904148935309
+    },
+    {
+      "date": "2025-06-04",
+      "rotation": 1.0087469023159428,
+      "basket": 1.0097896984544712
+    },
+    {
+      "date": "2025-06-05",
+      "rotation": 1.0115770476926382,
+      "basket": 1.0114203028701412
+    },
+    {
+      "date": "2025-06-06",
+      "rotation": 1.0088422992007706,
+      "basket": 1.0096932888176793
+    },
+    {
+      "date": "2025-06-09",
+      "rotation": 1.0026985234501762,
+      "basket": 1.004002907012147
+    },
+    {
+      "date": "2025-06-10",
+      "rotation": 1.0053118977925326,
+      "basket": 1.0068163447936946
+    },
+    {
+      "date": "2025-06-11",
+      "rotation": 1.0145029741439533,
+      "basket": 1.0063022313869578
+    },
+    {
+      "date": "2025-06-12",
+      "rotation": 1.008209077935663,
+      "basket": 1.0030990800455997
+    },
+    {
+      "date": "2025-06-13",
+      "rotation": 1.0099995191214917,
+      "basket": 1.0054798644367717
+    },
+    {
+      "date": "2025-06-16",
+      "rotation": 1.004881499820193,
+      "basket": 1.0006853900548909
+    },
+    {
+      "date": "2025-06-17",
+      "rotation": 1.0087584030880954,
+      "basket": 1.0021603251082785
+    },
+    {
+      "date": "2025-06-18",
+      "rotation": 1.0082424856510426,
+      "basket": 1.004188209606752
+    },
+    {
+      "date": "2025-06-19",
+      "rotation": 1.005904777868463,
+      "basket": 1.001570332263276
+    },
+    {
+      "date": "2025-06-20",
+      "rotation": 1.0011885204406907,
+      "basket": 0.9980783944951997
+    },
+    {
+      "date": "2025-06-23",
+      "rotation": 1.0064870385272642,
+      "basket": 1.0010155296328787
+    },
+    {
+      "date": "2025-06-24",
+      "rotation": 0.9979064995023084,
+      "basket": 1.0008172440927754
+    },
+    {
+      "date": "2025-06-25",
+      "rotation": 1.0046036211122789,
+      "basket": 1.007653254047925
+    },
+    {
+      "date": "2025-06-26",
+      "rotation": 1.0048128045231308,
+      "basket": 1.0102584802645314
+    },
+    {
+      "date": "2025-06-27",
+      "rotation": 1.0033597555092737,
+      "basket": 1.0104325710014685
+    },
+    {
+      "date": "2025-06-30",
+      "rotation": 1.0013861428303292,
+      "basket": 1.0101954787650196
+    },
+    {
+      "date": "2025-07-01",
+      "rotation": 0.9914702706213803,
+      "basket": 1.0058134468381776
+    },
+    {
+      "date": "2025-07-02",
+      "rotation": 0.98473304063973,
+      "basket": 0.9984178723308033
+    },
+    {
+      "date": "2025-07-03",
+      "rotation": 0.9957494097886783,
+      "basket": 1.0002762884889
+    },
+    {
+      "date": "2025-07-04",
+      "rotation": 1.001824888773436,
+      "basket": 1.004674053805108
+    },
+    {
+      "date": "2025-07-07",
+      "rotation": 0.9996563190759035,
+      "basket": 0.9993961673704674
+    },
+    {
+      "date": "2025-07-08",
+      "rotation": 0.9981752751749411,
+      "basket": 0.9982941908885936
+    },
+    {
+      "date": "2025-07-09",
+      "rotation": 0.9973264711678115,
+      "basket": 0.9994292304819731
+    },
+    {
+      "date": "2025-07-10",
+      "rotation": 1.0000173774233136,
+      "basket": 1.0002530636414981
+    },
+    {
+      "date": "2025-07-11",
+      "rotation": 0.9925816477835213,
+      "basket": 0.999895799740405
+    },
+    {
+      "date": "2025-07-14",
+      "rotation": 0.9932581467068068,
+      "basket": 1.0017007036159167
+    },
+    {
+      "date": "2025-07-15",
+      "rotation": 0.9957802420673696,
+      "basket": 1.0010889231864184
+    },
+    {
+      "date": "2025-07-16",
+      "rotation": 1.0002312472603312,
+      "basket": 1.0021851191789748
+    },
+    {
+      "date": "2025-07-17",
+      "rotation": 1.0097215439890237,
+      "basket": 1.0058643713116024
+    },
+    {
+      "date": "2025-07-18",
+      "rotation": 1.007680043545116,
+      "basket": 1.0041343532130984
+    },
+    {
+      "date": "2025-07-21",
+      "rotation": 1.0047049170091555,
+      "basket": 0.994863554396789
+    },
+    {
+      "date": "2025-07-22",
+      "rotation": 1.005077032575413,
+      "basket": 0.9899743533634051
+    },
+    {
+      "date": "2025-07-23",
+      "rotation": 0.9989538473548918,
+      "basket": 0.9897001725568388
+    },
+    {
+      "date": "2025-07-24",
+      "rotation": 1.0053677887533343,
+      "basket": 0.9934953969427929
+    },
+    {
+      "date": "2025-07-25",
+      "rotation": 1.0055658104944705,
+      "basket": 0.9857255773278146
+    },
+    {
+      "date": "2025-07-28",
+      "rotation": 1.0039635059423573,
+      "basket": 0.9919769029994072
+    },
+    {
+      "date": "2025-07-29",
+      "rotation": 1.0097661711002268,
+      "basket": 0.9967274020637726
+    },
+    {
+      "date": "2025-07-30",
+      "rotation": 1.0246399634906085,
+      "basket": 1.0002333989207366
+    },
+    {
+      "date": "2025-07-31",
+      "rotation": 1.032339742766574,
+      "basket": 1.0014237129166195
+    },
+    {
+      "date": "2025-08-01",
+      "rotation": 1.0306867840771379,
+      "basket": 1.0057465358265447
+    },
+    {
+      "date": "2025-08-04",
+      "rotation": 1.0323985989366102,
+      "basket": 1.0063971537795204
+    },
+    {
+      "date": "2025-08-05",
+      "rotation": 1.0334902043505636,
+      "basket": 1.0035897435100916
+    },
+    {
+      "date": "2025-08-06",
+      "rotation": 1.0350603673893641,
+      "basket": 1.007666050797674
+    },
+    {
+      "date": "2025-08-07",
+      "rotation": 1.0317622117558276,
+      "basket": 1.0032300324607546
+    },
+    {
+      "date": "2025-08-08",
+      "rotation": 1.0354768962269136,
+      "basket": 1.0049363595631917
+    },
+    {
+      "date": "2025-08-11",
+      "rotation": 1.0416761500412979,
+      "basket": 1.0044028366911846
+    },
+    {
+      "date": "2025-08-12",
+      "rotation": 1.0464896870711713,
+      "basket": 1.0002540615121487
+    },
+    {
+      "date": "2025-08-13",
+      "rotation": 1.0528646870757408,
+      "basket": 1.0047366869816603
+    },
+    {
+      "date": "2025-08-14",
+      "rotation": 1.0504959332681492,
+      "basket": 1.006031521638604
+    },
+    {
+      "date": "2025-08-15",
+      "rotation": 1.0522408746442287,
+      "basket": 1.0039708426391156
+    },
+    {
+      "date": "2025-08-18",
+      "rotation": 1.048361470610914,
+      "basket": 0.9998892960287975
+    },
+    {
+      "date": "2025-08-19",
+      "rotation": 1.0502149993966436,
+      "basket": 1.0029285217831654
+    },
+    {
+      "date": "2025-08-20",
+      "rotation": 1.0458917269739296,
+      "basket": 1.0068206178131511
+    },
+    {
+      "date": "2025-08-21",
+      "rotation": 1.0496243017523104,
+      "basket": 1.0066815558827673
+    },
+    {
+      "date": "2025-08-22",
+      "rotation": 1.0468750636109996,
+      "basket": 1.0040069514270573
+    },
+    {
+      "date": "2025-08-25",
+      "rotation": 1.0409362422486361,
+      "basket": 1.0079968506260417
+    },
+    {
+      "date": "2025-08-26",
+      "rotation": 1.0543042131810032,
+      "basket": 1.0118720312164085
+    },
+    {
+      "date": "2025-08-27",
+      "rotation": 1.0414141998814905,
+      "basket": 1.008766602481174
+    },
+    {
+      "date": "2025-08-28",
+      "rotation": 1.0449793444121516,
+      "basket": 1.0100823448827378
+    },
+    {
+      "date": "2025-08-29",
+      "rotation": 1.0422781552027374,
+      "basket": 1.0120626761454803
+    },
+    {
+      "date": "2025-09-01",
+      "rotation": 1.0500706025008213,
+      "basket": 1.009633187038715
+    },
+    {
+      "date": "2025-09-02",
+      "rotation": 1.054410550627738,
+      "basket": 1.013774542387559
+    },
+    {
+      "date": "2025-09-03",
+      "rotation": 1.0559460323465348,
+      "basket": 1.0056974584066536
+    },
+    {
+      "date": "2025-09-04",
+      "rotation": 1.0544045959601882,
+      "basket": 1.0022248509039493
+    },
+    {
+      "date": "2025-09-05",
+      "rotation": 1.0506920944992024,
+      "basket": 0.9990827646599709
+    },
+    {
+      "date": "2025-09-08",
+      "rotation": 1.0414938984043074,
+      "basket": 0.9966958841753613
+    },
+    {
+      "date": "2025-09-09",
+      "rotation": 1.042298353004548,
+      "basket": 0.9967461383954617
+    },
+    {
+      "date": "2025-09-10",
+      "rotation": 1.0418736659105587,
+      "basket": 0.9946721802759195
+    },
+    {
+      "date": "2025-09-11",
+      "rotation": 1.0529372817408778,
+      "basket": 1.0010926953169705
+    },
+    {
+      "date": "2025-09-12",
+      "rotation": 1.0634276171702468,
+      "basket": 1.008364293460532
+    },
+    {
+      "date": "2025-09-15",
+      "rotation": 1.0658352566021918,
+      "basket": 1.0071750147749532
+    },
+    {
+      "date": "2025-09-16",
+      "rotation": 1.0613626054627545,
+      "basket": 1.0049384681864637
+    },
+    {
+      "date": "2025-09-17",
+      "rotation": 1.0611635310363947,
+      "basket": 1.0054716361638167
+    },
+    {
+      "date": "2025-09-18",
+      "rotation": 1.0672754174168975,
+      "basket": 1.0066548484457647
+    },
+    {
+      "date": "2025-09-19",
+      "rotation": 1.0562757396343687,
+      "basket": 0.9997004001348617
+    },
+    {
+      "date": "2025-09-22",
+      "rotation": 1.0491992602797804,
+      "basket": 0.9963799811668155
+    },
+    {
+      "date": "2025-09-23",
+      "rotation": 1.0460848851038276,
+      "basket": 0.9953165516485047
+    },
+    {
+      "date": "2025-09-24",
+      "rotation": 1.0500319830549638,
+      "basket": 0.9984505179409014
+    },
+    {
+      "date": "2025-09-25",
+      "rotation": 1.0552647356030658,
+      "basket": 1.0007799561310637
+    },
+    {
+      "date": "2025-09-26",
+      "rotation": 1.0560960245670579,
+      "basket": 1.0078247962232125
+    },
+    {
+      "date": "2025-09-29",
+      "rotation": 1.0480055307808995,
+      "basket": 1.0020501307298648
+    },
+    {
+      "date": "2025-09-30",
+      "rotation": 1.0529743558834188,
+      "basket": 1.0021577446437033
+    },
+    {
+      "date": "2025-10-01",
+      "rotation": 1.0563428442219054,
+      "basket": 1.0005407664285577
+    },
+    {
+      "date": "2025-10-02",
+      "rotation": 1.0582901806600358,
+      "basket": 0.9947452970563718
+    },
+    {
+      "date": "2025-10-03",
+      "rotation": 1.0552625372955895,
+      "basket": 0.9939259984374371
+    },
+    {
+      "date": "2025-10-06",
+      "rotation": 1.05811266610285,
+      "basket": 0.9989287975010425
+    },
+    {
+      "date": "2025-10-07",
+      "rotation": 1.055096543890395,
+      "basket": 0.9971862962575564
+    },
+    {
+      "date": "2025-10-08",
+      "rotation": 1.058282744489387,
+      "basket": 1.0056885684959216
+    },
+    {
+      "date": "2025-10-09",
+      "rotation": 1.062875536130201,
+      "basket": 1.0110851943554593
+    },
+    {
+      "date": "2025-10-10",
+      "rotation": 1.057246278647066,
+      "basket": 1.0113269344190539
+    },
+    {
+      "date": "2025-10-13",
+      "rotation": 1.0467248709471766,
+      "basket": 1.010420799764411
+    },
+    {
+      "date": "2025-10-14",
+      "rotation": 1.0496435454910844,
+      "basket": 1.0117731152184284
+    },
+    {
+      "date": "2025-10-15",
+      "rotation": 1.0481930037358838,
+      "basket": 1.0178801300830864
+    },
+    {
+      "date": "2025-10-16",
+      "rotation": 1.0483610773358598,
+      "basket": 1.0167767124187173
+    },
+    {
+      "date": "2025-10-17",
+      "rotation": 1.0473088717190415,
+      "basket": 1.0216471243435503
+    },
+    {
+      "date": "2025-10-20",
+      "rotation": 1.0395096830922566,
+      "basket": 1.0185032030192671
+    },
+    {
+      "date": "2025-10-21",
+      "rotation": 1.0457354126484049,
+      "basket": 1.0177064615016864
+    },
+    {
+      "date": "2025-10-22",
+      "rotation": 1.0521804463288373,
+      "basket": 1.0195783673183962
+    },
+    {
+      "date": "2025-10-23",
+      "rotation": 1.0526696463028022,
+      "basket": 1.0189851651216228
+    },
+    {
+      "date": "2025-10-24",
+      "rotation": 1.0583065555678637,
+      "basket": 1.0177955449928768
+    },
+    {
+      "date": "2025-10-27",
+      "rotation": 1.0543217030890184,
+      "basket": 1.0172247847969427
+    },
+    {
+      "date": "2025-10-28",
+      "rotation": 1.0566165862415229,
+      "basket": 1.02093812349504
+    },
+    {
+      "date": "2025-10-29",
+      "rotation": 1.0478583973119866,
+      "basket": 1.015998180128679
+    },
+    {
+      "date": "2025-10-30",
+      "rotation": 1.0544517253921664,
+      "basket": 1.0162727755221237
+    },
+    {
+      "date": "2025-10-31",
+      "rotation": 1.0460762003936124,
+      "basket": 1.0089649950772293
+    },
+    {
+      "date": "2025-11-03",
+      "rotation": 1.043377580166285,
+      "basket": 1.0105482204522909
+    },
+    {
+      "date": "2025-11-04",
+      "rotation": 1.0461660870137273,
+      "basket": 1.011045221433625
+    },
+    {
+      "date": "2025-11-05",
+      "rotation": 1.0421063146774405,
+      "basket": 1.0153383435408434
+    },
+    {
+      "date": "2025-11-06",
+      "rotation": 1.0442651630322857,
+      "basket": 1.0125657315505041
+    },
+    {
+      "date": "2025-11-07",
+      "rotation": 1.0472701720249695,
+      "basket": 1.014057228566735
+    },
+    {
+      "date": "2025-11-10",
+      "rotation": 1.0572519774942517,
+      "basket": 1.01838843381374
+    },
+    {
+      "date": "2025-11-11",
+      "rotation": 1.0622211090646203,
+      "basket": 1.0238561976882898
+    },
+    {
+      "date": "2025-11-12",
+      "rotation": 1.0640293806747858,
+      "basket": 1.0281693915296788
+    },
+    {
+      "date": "2025-11-13",
+      "rotation": 1.0619385999585198,
+      "basket": 1.0278594464383612
+    },
+    {
+      "date": "2025-11-14",
+      "rotation": 1.0640319243478507,
+      "basket": 1.0311521893587816
+    },
+    {
+      "date": "2025-11-17",
+      "rotation": 1.0735869983183348,
+      "basket": 1.0333847410346029
+    },
+    {
+      "date": "2025-11-18",
+      "rotation": 1.0748555601648864,
+      "basket": 1.0327308993421356
+    },
+    {
+      "date": "2025-11-19",
+      "rotation": 1.084136149277072,
+      "basket": 1.0443558665732156
+    },
+    {
+      "date": "2025-11-20",
+      "rotation": 1.0945088251777202,
+      "basket": 1.049831526043053
+    },
+    {
+      "date": "2025-11-21",
+      "rotation": 1.0858430878147098,
+      "basket": 1.045008869233676
+    },
+    {
+      "date": "2025-11-24",
+      "rotation": 1.0874522341118187,
+      "basket": 1.0401085837601654
+    },
+    {
+      "date": "2025-11-25",
+      "rotation": 1.0866970129193212,
+      "basket": 1.0411049314742784
+    },
+    {
+      "date": "2025-11-26",
+      "rotation": 1.0784714598657543,
+      "basket": 1.0376354292785932
+    },
+    {
+      "date": "2025-11-27",
+      "rotation": 1.0840910519033513,
+      "basket": 1.045428148912105
+    },
+    {
+      "date": "2025-11-28",
+      "rotation": 1.0911188307128734,
+      "basket": 1.046875426673168
+    },
+    {
+      "date": "2025-12-01",
+      "rotation": 1.0832653956472802,
+      "basket": 1.0466998686456825
+    },
+    {
+      "date": "2025-12-02",
+      "rotation": 1.0877684605634097,
+      "basket": 1.0472378624172032
+    },
+    {
+      "date": "2025-12-03",
+      "rotation": 1.0923265261569257,
+      "basket": 1.0490709265723484
+    },
+    {
+      "date": "2025-12-04",
+      "rotation": 1.09944512372961,
+      "basket": 1.0451999014068878
+    },
+    {
+      "date": "2025-12-05",
+      "rotation": 1.1061131645156725,
+      "basket": 1.0446738003342082
+    },
+    {
+      "date": "2025-12-08",
+      "rotation": 1.1010278195504974,
+      "basket": 1.0461767880689534
+    },
+    {
+      "date": "2025-12-09",
+      "rotation": 1.1036988080134729,
+      "basket": 1.0448767232360427
+    },
+    {
+      "date": "2025-12-10",
+      "rotation": 1.1046847972605942,
+      "basket": 1.044569154965851
+    },
+    {
+      "date": "2025-12-11",
+      "rotation": 1.1154409261565341,
+      "basket": 1.0494106961621668
+    },
+    {
+      "date": "2025-12-12",
+      "rotation": 1.1239961361630022,
+      "basket": 1.0525852708353383
+    },
+    {
+      "date": "2025-12-15",
+      "rotation": 1.131152581248562,
+      "basket": 1.0564364674345033
+    },
+    {
+      "date": "2025-12-16",
+      "rotation": 1.1378257113458365,
+      "basket": 1.0595333548807728
+    },
+    {
+      "date": "2025-12-17",
+      "rotation": 1.133380184498788,
+      "basket": 1.0589062789211505
+    },
+    {
+      "date": "2025-12-18",
+      "rotation": 1.1455084307923302,
+      "basket": 1.0655813487305652
+    },
+    {
+      "date": "2025-12-19",
+      "rotation": 1.1402841099839924,
+      "basket": 1.066072373540902
+    },
+    {
+      "date": "2025-12-22",
+      "rotation": 1.1450918688769702,
+      "basket": 1.0674416197465653
+    },
+    {
+      "date": "2025-12-23",
+      "rotation": 1.131532828074587,
+      "basket": 1.0690913874295147
+    },
+    {
+      "date": "2025-12-24",
+      "rotation": 1.1158926522765404,
+      "basket": 1.064970183672997
+    },
+    {
+      "date": "2025-12-25",
+      "rotation": 1.1205017818261775,
+      "basket": 1.0640803245748294
+    },
+    {
+      "date": "2025-12-26",
+      "rotation": 1.1137851172273237,
+      "basket": 1.0634650686708116
+    },
+    {
+      "date": "2025-12-29",
+      "rotation": 1.117775650115707,
+      "basket": 1.0667117926024319
+    },
+    {
+      "date": "2025-12-30",
+      "rotation": 1.1145409543926066,
+      "basket": 1.0667683673049453
+    },
+    {
+      "date": "2025-12-31",
+      "rotation": 1.1167472901343611,
+      "basket": 1.0680929439494307
+    },
+    {
+      "date": "2026-01-01",
+      "rotation": 1.1083579055517463,
+      "basket": 1.0613593515128947
+    },
+    {
+      "date": "2026-01-02",
+      "rotation": 1.108701560038299,
+      "basket": 1.0599391962887068
+    },
+    {
+      "date": "2026-01-05",
+      "rotation": 1.0976409971860916,
+      "basket": 1.0566335287559365
+    },
+    {
+      "date": "2026-01-06",
+      "rotation": 1.0943863488522445,
+      "basket": 1.0546363453317986
+    },
+    {
+      "date": "2026-01-07",
+      "rotation": 1.091387362908522,
+      "basket": 1.0586068782687015
+    },
+    {
+      "date": "2026-01-08",
+      "rotation": 1.0875669175600542,
+      "basket": 1.059572979166577
+    },
+    {
+      "date": "2026-01-09",
+      "rotation": 1.0752624840661047,
+      "basket": 1.058151881026962
+    },
+    {
+      "date": "2026-01-12",
+      "rotation": 1.0799516904009279,
+      "basket": 1.0596300722429108
+    },
+    {
+      "date": "2026-01-13",
+      "rotation": 1.0982988523166528,
+      "basket": 1.0676571291450405
+    },
+    {
+      "date": "2026-01-14",
+      "rotation": 1.1015938676890071,
+      "basket": 1.06820302799393
+    },
+    {
+      "date": "2026-01-15",
+      "rotation": 1.0922318925733778,
+      "basket": 1.0674620848811451
+    },
+    {
+      "date": "2026-01-16",
+      "rotation": 1.0838835231378465,
+      "basket": 1.0617450525077228
+    },
+    {
+      "date": "2026-01-19",
+      "rotation": 1.070403087886971,
+      "basket": 1.059497574296973
+    },
+    {
+      "date": "2026-01-20",
+      "rotation": 1.0735846892895813,
+      "basket": 1.0610381142053364
+    },
+    {
+      "date": "2026-01-21",
+      "rotation": 1.0734926364198165,
+      "basket": 1.0657759152024353
+    },
+    {
+      "date": "2026-01-22",
+      "rotation": 1.072837300707406,
+      "basket": 1.0664775182788258
+    },
+    {
+      "date": "2026-01-23",
+      "rotation": 1.0785143824033123,
+      "basket": 1.0617035078046606
+    },
+    {
+      "date": "2026-01-26",
+      "rotation": 1.079486807842926,
+      "basket": 1.0652402583421658
+    },
+    {
+      "date": "2026-01-27",
+      "rotation": 1.0757848650229975,
+      "basket": 1.061330666516705
+    },
+    {
+      "date": "2026-01-28",
+      "rotation": 1.0828339060785592,
+      "basket": 1.0636381643522237
+    },
+    {
+      "date": "2026-01-29",
+      "rotation": 1.078847188452813,
+      "basket": 1.0643890795019386
+    },
+    {
+      "date": "2026-01-30",
+      "rotation": 1.0872520431006198,
+      "basket": 1.066178399004822
+    },
+    {
+      "date": "2026-02-02",
+      "rotation": 1.0872063152324871,
+      "basket": 1.06575041422737
+    },
+    {
+      "date": "2026-02-03",
+      "rotation": 1.0882760536730318,
+      "basket": 1.0710243121418974
+    },
+    {
+      "date": "2026-02-04",
+      "rotation": 1.095732451113259,
+      "basket": 1.0745158557963252
+    },
+    {
+      "date": "2026-02-05",
+      "rotation": 1.0852187399312987,
+      "basket": 1.0687498240783457
+    },
+    {
+      "date": "2026-02-06",
+      "rotation": 1.089953416910369,
+      "basket": 1.0732234513031818
+    },
+    {
+      "date": "2026-02-09",
+      "rotation": 1.0995862797298968,
+      "basket": 1.0795722565322823
+    },
+    {
+      "date": "2026-02-10",
+      "rotation": 1.1007316715462516,
+      "basket": 1.0809088216224316
+    },
+    {
+      "date": "2026-02-11",
+      "rotation": 1.0941808231017807,
+      "basket": 1.0768274849964654
+    },
+    {
+      "date": "2026-02-12",
+      "rotation": 1.0844191338132518,
+      "basket": 1.0723450324232493
+    },
+    {
+      "date": "2026-02-13",
+      "rotation": 1.0777584051358313,
+      "basket": 1.07090919242774
+    },
+    {
+      "date": "2026-02-16",
+      "rotation": 1.0807990212043608,
+      "basket": 1.0701430946403458
+    },
+    {
+      "date": "2026-02-17",
+      "rotation": 1.0830828302041724,
+      "basket": 1.0736326905598643
+    },
+    {
+      "date": "2026-02-18",
+      "rotation": 1.0788176380977275,
+      "basket": 1.072778808931402
+    },
+    {
+      "date": "2026-02-19",
+      "rotation": 1.075132512594133,
+      "basket": 1.0754676744399636
+    },
+    {
+      "date": "2026-02-20",
+      "rotation": 1.0717574106063572,
+      "basket": 1.0746715285592527
+    },
+    {
+      "date": "2026-02-23",
+      "rotation": 1.0751447249581094,
+      "basket": 1.074544323564605
+    },
+    {
+      "date": "2026-02-24",
+      "rotation": 1.076230845317271,
+      "basket": 1.0791243403306559
+    },
+    {
+      "date": "2026-02-25",
+      "rotation": 1.0775180784075222,
+      "basket": 1.0787594136607022
+    },
+    {
+      "date": "2026-02-26",
+      "rotation": 1.0787428094313594,
+      "basket": 1.076035339066173
+    },
+    {
+      "date": "2026-02-27",
+      "rotation": 1.0813215882733211,
+      "basket": 1.0758079187313476
+    },
+    {
+      "date": "2026-03-02",
+      "rotation": 1.0620652212336952,
+      "basket": 1.0722719198071897
+    },
+    {
+      "date": "2026-03-03",
+      "rotation": 1.0570596231105533,
+      "basket": 1.0672050081361557
+    },
+    {
+      "date": "2026-03-04",
+      "rotation": 1.0577465416310545,
+      "basket": 1.0655627305542756
+    },
+    {
+      "date": "2026-03-05",
+      "rotation": 1.053281840201317,
+      "basket": 1.0665495815064665
+    },
+    {
+      "date": "2026-03-06",
+      "rotation": 1.0621467898624273,
+      "basket": 1.070136182864799
+    },
+    {
+      "date": "2026-03-09",
+      "rotation": 1.0704431803008365,
+      "basket": 1.0671005861482574
+    },
+    {
+      "date": "2026-03-10",
+      "rotation": 1.0595262924838256,
+      "basket": 1.0651921270174913
+    },
+    {
+      "date": "2026-03-11",
+      "rotation": 1.0578814794711566,
+      "basket": 1.063310435165801
+    },
+    {
+      "date": "2026-03-12",
+      "rotation": 1.0593255737414347,
+      "basket": 1.0625258046734656
+    },
+    {
+      "date": "2026-03-13",
+      "rotation": 1.0586006750733068,
+      "basket": 1.0624092204362645
+    },
+    {
+      "date": "2026-03-16",
+      "rotation": 1.0512946716924902,
+      "basket": 1.0653668483784549
+    },
+    {
+      "date": "2026-03-17",
+      "rotation": 1.0522562984179873,
+      "basket": 1.0619626204270736
+    },
+    {
+      "date": "2026-03-18",
+      "rotation": 1.046652516737741,
+      "basket": 1.06292960135294
+    },
+    {
+      "date": "2026-03-19",
+      "rotation": 1.0345226453020677,
+      "basket": 1.0553828544036967
+    },
+    {
+      "date": "2026-03-20",
+      "rotation": 1.0350006119270279,
+      "basket": 1.05395433625046
+    },
+    {
+      "date": "2026-03-23",
+      "rotation": 1.038672984828024,
+      "basket": 1.0579208063472136
+    },
+    {
+      "date": "2026-03-24",
+      "rotation": 1.0389677919478406,
+      "basket": 1.054921838107417
+    },
+    {
+      "date": "2026-03-25",
+      "rotation": 1.034458898825159,
+      "basket": 1.0496005948345768
+    },
+    {
+      "date": "2026-03-26",
+      "rotation": 1.0288105608434779,
+      "basket": 1.0480529442899615
+    },
+    {
+      "date": "2026-03-27",
+      "rotation": 1.029528532969854,
+      "basket": 1.04921683911403
+    },
+    {
+      "date": "2026-03-30",
+      "rotation": 1.026972812936027,
+      "basket": 1.0472734489323696
+    },
+    {
+      "date": "2026-03-31",
+      "rotation": 1.0139836103490603,
+      "basket": 1.0465099558837783
+    },
+    {
+      "date": "2026-04-01",
+      "rotation": 1.0164175458938545,
+      "basket": 1.0551498900034222
+    },
+    {
+      "date": "2026-04-02",
+      "rotation": 1.011747827219215,
+      "basket": 1.0540453813916129
+    },
+    {
+      "date": "2026-04-03",
+      "rotation": 0.9975531589888338,
+      "basket": 1.049517983785019
+    },
+    {
+      "date": "2026-04-06",
+      "rotation": 0.9949987024640706,
+      "basket": 1.0480103829887002
+    },
+    {
+      "date": "2026-04-07",
+      "rotation": 0.9862519578164469,
+      "basket": 1.0474978705770792
+    },
+    {
+      "date": "2026-04-08",
+      "rotation": 0.9859028183226963,
+      "basket": 1.049527457608877
+    },
+    {
+      "date": "2026-04-09",
+      "rotation": 0.9905504059220753,
+      "basket": 1.046679666315591
+    },
+    {
+      "date": "2026-04-10",
+      "rotation": 0.9829804278057823,
+      "basket": 1.0489950166094335
+    },
+    {
+      "date": "2026-04-13",
+      "rotation": 0.9885780350588618,
+      "basket": 1.0490475637108303
+    },
+    {
+      "date": "2026-04-14",
+      "rotation": 0.9869545685596535,
+      "basket": 1.053110784292315
+    },
+    {
+      "date": "2026-04-15",
+      "rotation": 0.98577684709217,
+      "basket": 1.0450743670223588
+    },
+    {
+      "date": "2026-04-16",
+      "rotation": 0.9890538274857572,
+      "basket": 1.0447585401259611
+    },
+    {
+      "date": "2026-04-17",
+      "rotation": 0.9869180244890877,
+      "basket": 1.0457977404267906
+    },
+    {
+      "date": "2026-04-20",
+      "rotation": 0.9968755482816152,
+      "basket": 1.0507858554096507
+    },
+    {
+      "date": "2026-04-21",
+      "rotation": 0.9979480534255006,
+      "basket": 1.0547992485051665
+    },
+    {
+      "date": "2026-04-22",
+      "rotation": 0.9903192085405459,
+      "basket": 1.050366866721857
+    },
+    {
+      "date": "2026-04-23",
+      "rotation": 0.9893292367930945,
+      "basket": 1.04626440343004
+    },
+    {
+      "date": "2026-04-24",
+      "rotation": 0.9857155707792451,
+      "basket": 1.0471511772293256
+    },
+    {
+      "date": "2026-04-27",
+      "rotation": 0.9880773591976324,
+      "basket": 1.052643760837714
+    },
+    {
+      "date": "2026-04-28",
+      "rotation": 0.9793780518640298,
+      "basket": 1.0486095908204074
+    },
+    {
+      "date": "2026-04-29",
+      "rotation": 0.9811594099210059,
+      "basket": 1.0495234600033245
+    },
+    {
+      "date": "2026-04-30",
+      "rotation": 0.9790593472846222,
+      "basket": 1.0501305358985458
+    },
+    {
+      "date": "2026-05-01",
+      "rotation": 0.9829066544000286,
+      "basket": 1.0491533407642355
+    },
+    {
+      "date": "2026-05-04",
+      "rotation": 0.9738637435620863,
+      "basket": 1.0466294871340176
+    },
+    {
+      "date": "2026-05-05",
+      "rotation": 0.9644641289869363,
+      "basket": 1.041616097785011
+    },
+    {
+      "date": "2026-05-06",
+      "rotation": 0.957200795797968,
+      "basket": 1.0402233774008596
+    },
+    {
+      "date": "2026-05-07",
+      "rotation": 0.9464314960079613,
+      "basket": 1.0353772293706716
+    },
+    {
+      "date": "2026-05-08",
+      "rotation": 0.9464078121502385,
+      "basket": 1.0383810246884009
+    },
+    {
+      "date": "2026-05-11",
+      "rotation": 0.9497690109213894,
+      "basket": 1.0402136973187066
+    },
+    {
+      "date": "2026-05-12",
+      "rotation": 0.9511576599819922,
+      "basket": 1.034579248327263
+    },
+    {
+      "date": "2026-05-13",
+      "rotation": 0.9442123595278231,
+      "basket": 1.0291159371809833
+    },
+    {
+      "date": "2026-05-14",
+      "rotation": 0.9417591545226816,
+      "basket": 1.0293687738712585
+    },
+    {
+      "date": "2026-05-15",
+      "rotation": 0.9438667566583163,
+      "basket": 1.0311918233955213
+    },
+    {
+      "date": "2026-05-18",
+      "rotation": 0.9442503461025475,
+      "basket": 1.0324648691394702
+    },
+    {
+      "date": "2026-05-19",
+      "rotation": 0.9423012245972975,
+      "basket": 1.0328361787148514
+    },
+    {
+      "date": "2026-05-20",
+      "rotation": 0.940195596521602,
+      "basket": 1.0346286782923715
+    },
+    {
+      "date": "2026-05-21",
+      "rotation": 0.9349446679644999,
+      "basket": 1.041358053665998
+    },
+    {
+      "date": "2026-05-22",
+      "rotation": 0.9367220067871331,
+      "basket": 1.0439996773636964
+    },
+    {
+      "date": "2026-05-25",
+      "rotation": 0.9396555326713312,
+      "basket": 1.0464439173283546
+    },
+    {
+      "date": "2026-05-26",
+      "rotation": 0.9355162118800944,
+      "basket": 1.0436249469755872
+    },
+    {
+      "date": "2026-05-27",
+      "rotation": 0.9350284735744874,
+      "basket": 1.0446828947049291
+    },
+    {
+      "date": "2026-05-28",
+      "rotation": 0.9378682291591285,
+      "basket": 1.0487511693629266
+    },
+    {
+      "date": "2026-05-29",
+      "rotation": 0.9384037620688652,
+      "basket": 1.050144813284226
+    },
+    {
+      "date": "2026-06-01",
+      "rotation": 0.9347628641950255,
+      "basket": 1.0451862704696413
+    },
+    {
+      "date": "2026-06-02",
+      "rotation": 0.9386403028289521,
+      "basket": 1.0455151535600713
+    },
+    {
+      "date": "2026-06-03",
+      "rotation": 0.9349806296720402,
+      "basket": 1.0438836367718722
+    },
+    {
+      "date": "2026-06-04",
+      "rotation": 0.9380540683810386,
+      "basket": 1.0468763348909462
+    },
+    {
+      "date": "2026-06-05",
+      "rotation": 0.9279692256199259,
+      "basket": 1.0473233909358115
+    },
+    {
+      "date": "2026-06-08",
+      "rotation": 0.9189348640877839,
+      "basket": 1.0477186130046032
+    },
+    {
+      "date": "2026-06-09",
+      "rotation": 0.9225140715309319,
+      "basket": 1.0510413930494111
+    },
+    {
+      "date": "2026-06-10",
+      "rotation": 0.9149984243733946,
+      "basket": 1.0460980771733603
+    },
+    {
+      "date": "2026-06-11",
+      "rotation": 0.9184688823238745,
+      "basket": 1.0427913456441407
+    },
+    {
+      "date": "2026-06-12",
+      "rotation": 0.9139755678471722,
+      "basket": 1.04359668202081
+    },
+    {
+      "date": "2026-06-15",
+      "rotation": 0.9133625668319374,
+      "basket": 1.0446013069039204
+    },
+    {
+      "date": "2026-06-16",
+      "rotation": 0.9099626430133693,
+      "basket": 1.0450638462456756
+    },
+    {
+      "date": "2026-06-17",
+      "rotation": 0.9095080643871729,
+      "basket": 1.045555140831833
+    },
+    {
+      "date": "2026-06-18",
+      "rotation": 0.9102633371684561,
+      "basket": 1.044677969248797
+    },
+    {
+      "date": "2026-06-19",
+      "rotation": 0.9023708848060137,
+      "basket": 1.041189491730825
+    },
+    {
+      "date": "2026-06-22",
+      "rotation": 0.9051509741637845,
+      "basket": 1.0452052718302305
+    },
+    {
+      "date": "2026-06-23",
+      "rotation": 0.9175609522556233,
+      "basket": 1.0524757645833516
+    },
+    {
+      "date": "2026-06-24",
+      "rotation": 0.9200226336551122,
+      "basket": 1.0510422767516814
+    },
+    {
+      "date": "2026-06-25",
+      "rotation": 0.9198764123268127,
+      "basket": 1.048195932521288
+    },
+    {
+      "date": "2026-06-26",
+      "rotation": 0.9139508002982148,
+      "basket": 1.0481121898324908
+    },
+    {
+      "date": "2026-06-29",
+      "rotation": 0.9162614111382794,
+      "basket": 1.044086795882102
+    },
+    {
+      "date": "2026-06-30",
+      "rotation": 0.9109064643725823,
+      "basket": 1.0458144289654732
+    },
+    {
+      "date": "2026-07-01",
+      "rotation": 0.9035147292204456,
+      "basket": 1.0482863637071425
+    },
+    {
+      "date": "2026-07-02",
+      "rotation": 0.9067303568460329,
+      "basket": 1.0522820683370235
+    },
+    {
+      "date": "2026-07-03",
+      "rotation": 0.912047458895507,
+      "basket": 1.0530904671707668
+    },
+    {
+      "date": "2026-07-06",
+      "rotation": 0.9161477059732994,
+      "basket": 1.0587478077496706
+    },
+    {
+      "date": "2026-07-07",
+      "rotation": 0.9116878956321675,
+      "basket": 1.0610273301792943
+    },
+    {
+      "date": "2026-07-08",
+      "rotation": 0.9175214211620971,
+      "basket": 1.061950760785895
+    },
+    {
+      "date": "2026-07-09",
+      "rotation": 0.9219467261248194,
+      "basket": 1.066755074567635
+    },
+    {
+      "date": "2026-07-10",
+      "rotation": 0.9227374925437459,
+      "basket": 1.0629152938246547
+    },
+    {
+      "date": "2026-07-13",
+      "rotation": 0.9244702000529665,
+      "basket": 1.0674761206429837
+    },
+    {
+      "date": "2026-07-14",
+      "rotation": 0.9343905769621261,
+      "basket": 1.073926110922613
+    },
+    {
+      "date": "2026-07-15",
+      "rotation": 0.9400955458201428,
+      "basket": 1.0757700299337198
+    },
+    {
+      "date": "2026-07-16",
+      "rotation": 0.9353706235019567,
+      "basket": 1.0675556498620804
+    },
+    {
+      "date": "2026-07-17",
+      "rotation": 0.9296724883093999,
+      "basket": 1.0665035264828358
+    },
+    {
+      "date": "2026-07-20",
+      "rotation": 0.9288870705386925,
+      "basket": 1.0651901360066365
+    },
+    {
+      "date": "2026-07-21",
+      "rotation": 0.9298506454152506,
+      "basket": 1.0700989389049842
+    },
+    {
+      "date": "2026-07-22",
+      "rotation": 0.9275972524294853,
+      "basket": 1.066708880614217
+    },
+    {
+      "date": "2026-07-23",
+      "rotation": 0.9252823234278518,
+      "basket": 1.0648633320009009
+    },
+    {
+      "date": "2026-07-24",
+      "rotation": 0.9171686245254123,
+      "basket": 1.0614347933831527
+    },
+    {
+      "date": "2026-07-27",
+      "rotation": 0.9069178855119803,
+      "basket": 1.052153928013517
+    },
+    {
+      "date": "2026-07-28",
+      "rotation": 0.90007901505615,
+      "basket": 1.052313330483457
+    },
+    {
+      "date": "2026-07-29",
+      "rotation": 0.8952225144808501,
+      "basket": 1.0502819810658974
+    },
+    {
+      "date": "2026-07-30",
+      "rotation": 0.8948186789268018,
+      "basket": 1.0560310026811233
+    },
+    {
+      "date": "2026-07-31",
+      "rotation": 0.9016935553531449,
+      "basket": 1.0580938562592481
+    },
+    {
+      "date": "2026-08-03",
+      "rotation": 0.9024000951853847,
+      "basket": 1.0569734750789304
+    },
+    {
+      "date": "2026-08-04",
+      "rotation": 0.8984965979798984,
+      "basket": 1.0538853883901589
+    },
+    {
+      "date": "2026-08-05",
+      "rotation": 0.8979041689025262,
+      "basket": 1.0555805844035309
+    },
+    {
+      "date": "2026-08-06",
+      "rotation": 0.898342123761706,
+      "basket": 1.053751914756289
+    },
+    {
+      "date": "2026-08-07",
+      "rotation": 0.8955739703507108,
+      "basket": 1.055347395073856
+    },
+    {
+      "date": "2026-08-10",
+      "rotation": 0.9020878296148598,
+      "basket": 1.0592388589914559
+    },
+    {
+      "date": "2026-08-11",
+      "rotation": 0.90213272339228,
+      "basket": 1.0632076497425489
+    },
+    {
+      "date": "2026-08-12",
+      "rotation": 0.8981005629715877,
+      "basket": 1.0620799159159946
+    },
+    {
+      "date": "2026-08-13",
+      "rotation": 0.8994871104462214,
+      "basket": 1.0635089795941082
+    },
+    {
+      "date": "2026-08-14",
+      "rotation": 0.9051990324739696,
+      "basket": 1.0619084306545623
+    },
+    {
+      "date": "2026-08-17",
+      "rotation": 0.9038857985272386,
+      "basket": 1.0631291966537197
+    },
+    {
+      "date": "2026-08-18",
+      "rotation": 0.9021625009198599,
+      "basket": 1.0634918211246447
+    },
+    {
+      "date": "2026-08-19",
+      "rotation": 0.9019420187601075,
+      "basket": 1.063944241148379
+    },
+    {
+      "date": "2026-08-20",
+      "rotation": 0.899064529658676,
+      "basket": 1.0604759323846302
+    },
+    {
+      "date": "2026-08-21",
+      "rotation": 0.8875385012659308,
+      "basket": 1.055343916367732
+    },
+    {
+      "date": "2026-08-24",
+      "rotation": 0.8901791750848712,
+      "basket": 1.0637211228886327
+    },
+    {
+      "date": "2026-08-25",
+      "rotation": 0.8899306806089904,
+      "basket": 1.0637233665256145
+    },
+    {
+      "date": "2026-08-26",
+      "rotation": 0.887105971819034,
+      "basket": 1.061264762785996
+    },
+    {
+      "date": "2026-08-27",
+      "rotation": 0.8803795212829626,
+      "basket": 1.0631253555586546
+    },
+    {
+      "date": "2026-08-28",
+      "rotation": 0.8757127263053417,
+      "basket": 1.0566528058609683
+    },
+    {
+      "date": "2026-08-31",
+      "rotation": 0.8763667601044982,
+      "basket": 1.0573475116987396
+    },
+    {
+      "date": "2026-09-01",
+      "rotation": 0.8894162976797175,
+      "basket": 1.0604089363246705
+    },
+    {
+      "date": "2026-09-02",
+      "rotation": 0.8937898081781313,
+      "basket": 1.0601798407884673
+    },
+    {
+      "date": "2026-09-03",
+      "rotation": 0.893033841776731,
+      "basket": 1.0616616970605364
+    },
+    {
+      "date": "2026-09-04",
+      "rotation": 0.898126948079093,
+      "basket": 1.0582265387305994
+    },
+    {
+      "date": "2026-09-07",
+      "rotation": 0.898458271145492,
+      "basket": 1.0545937093912126
+    },
+    {
+      "date": "2026-09-08",
+      "rotation": 0.8986367782365441,
+      "basket": 1.0495882584729173
+    },
+    {
+      "date": "2026-09-09",
+      "rotation": 0.8945812451779291,
+      "basket": 1.049897078940574
+    },
+    {
+      "date": "2026-09-10",
+      "rotation": 0.8895471242089912,
+      "basket": 1.0441667913271828
+    },
+    {
+      "date": "2026-09-11",
+      "rotation": 0.8870242954497616,
+      "basket": 1.0434375757997847
+    },
+    {
+      "date": "2026-09-14",
+      "rotation": 0.8832756135406206,
+      "basket": 1.041540793811823
+    },
+    {
+      "date": "2026-09-15",
+      "rotation": 0.8906517585030649,
+      "basket": 1.041643104781334
+    },
+    {
+      "date": "2026-09-16",
+      "rotation": 0.8913120711800531,
+      "basket": 1.0454025141225123
+    },
+    {
+      "date": "2026-09-17",
+      "rotation": 0.8895420692692841,
+      "basket": 1.042670202426426
+    },
+    {
+      "date": "2026-09-18",
+      "rotation": 0.8891351821697292,
+      "basket": 1.041692713917865
+    },
+    {
+      "date": "2026-09-21",
+      "rotation": 0.8868867351344152,
+      "basket": 1.041157371528394
+    },
+    {
+      "date": "2026-09-22",
+      "rotation": 0.8911761547491437,
+      "basket": 1.0396211769724566
+    },
+    {
+      "date": "2026-09-23",
+      "rotation": 0.8915934946672002,
+      "basket": 1.0423307823610115
+    },
+    {
+      "date": "2026-09-24",
+      "rotation": 0.9002145234560293,
+      "basket": 1.0488629024442726
+    },
+    {
+      "date": "2026-09-25",
+      "rotation": 0.9043081509751949,
+      "basket": 1.0541636005893822
+    },
+    {
+      "date": "2026-09-28",
+      "rotation": 0.9022958941902919,
+      "basket": 1.055172546354696
+    },
+    {
+      "date": "2026-09-29",
+      "rotation": 0.9062765404858159,
+      "basket": 1.059149853924172
+    },
+    {
+      "date": "2026-09-30",
+      "rotation": 0.904152835082628,
+      "basket": 1.0570727833999367
+    },
+    {
+      "date": "2026-10-01",
+      "rotation": 0.8987846220738098,
+      "basket": 1.0515357961414686
+    },
+    {
+      "date": "2026-10-02",
+      "rotation": 0.8928998542462503,
+      "basket": 1.0516827651343186
+    },
+    {
+      "date": "2026-10-05",
+      "rotation": 0.8899617955702239,
+      "basket": 1.0474523074950912
+    },
+    {
+      "date": "2026-10-06",
+      "rotation": 0.8912902239429814,
+      "basket": 1.052461311811691
+    },
+    {
+      "date": "2026-10-07",
+      "rotation": 0.8868675031504427,
+      "basket": 1.0481236918273291
+    },
+    {
+      "date": "2026-10-08",
+      "rotation": 0.8808786119377321,
+      "basket": 1.0417005598276858
+    },
+    {
+      "date": "2026-10-09",
+      "rotation": 0.8752981555920122,
+      "basket": 1.038296253765239
+    },
+    {
+      "date": "2026-10-12",
+      "rotation": 0.8731224947554672,
+      "basket": 1.035204527264479
+    },
+    {
+      "date": "2026-10-13",
+      "rotation": 0.8815176639932356,
+      "basket": 1.037731173618301
+    },
+    {
+      "date": "2026-10-14",
+      "rotation": 0.8866754659273115,
+      "basket": 1.032174531134684
+    },
+    {
+      "date": "2026-10-15",
+      "rotation": 0.8870319594119486,
+      "basket": 1.0327043170756507
+    },
+    {
+      "date": "2026-10-16",
+      "rotation": 0.8757605087949969,
+      "basket": 1.0286347262927253
+    },
+    {
+      "date": "2026-10-19",
+      "rotation": 0.877261730270688,
+      "basket": 1.0321893581132942
+    },
+    {
+      "date": "2026-10-20",
+      "rotation": 0.8749427890213938,
+      "basket": 1.0280418078322955
+    },
+    {
+      "date": "2026-10-21",
+      "rotation": 0.8779021167634886,
+      "basket": 1.0316058935013444
+    },
+    {
+      "date": "2026-10-22",
+      "rotation": 0.8844579581669418,
+      "basket": 1.0394986043603935
+    },
+    {
+      "date": "2026-10-23",
+      "rotation": 0.8805203369897248,
+      "basket": 1.0395260108007425
+    },
+    {
+      "date": "2026-10-26",
+      "rotation": 0.8863072205879698,
+      "basket": 1.0462708240157002
+    },
+    {
+      "date": "2026-10-27",
+      "rotation": 0.8863279735226308,
+      "basket": 1.0503898997249426
+    },
+    {
+      "date": "2026-10-28",
+      "rotation": 0.8769032801343837,
+      "basket": 1.0462392256497492
+    },
+    {
+      "date": "2026-10-29",
+      "rotation": 0.8826035617220744,
+      "basket": 1.0429478901825138
+    },
+    {
+      "date": "2026-10-30",
+      "rotation": 0.8927876953924504,
+      "basket": 1.050162799061203
+    },
+    {
+      "date": "2026-11-02",
+      "rotation": 0.8915277265998265,
+      "basket": 1.048079486588494
+    },
+    {
+      "date": "2026-11-03",
+      "rotation": 0.884387263617957,
+      "basket": 1.042206118990968
+    },
+    {
+      "date": "2026-11-04",
+      "rotation": 0.8916363152576666,
+      "basket": 1.0453926568881058
+    },
+    {
+      "date": "2026-11-05",
+      "rotation": 0.8843312574651994,
+      "basket": 1.0435657429855119
+    },
+    {
+      "date": "2026-11-06",
+      "rotation": 0.8804928916840412,
+      "basket": 1.0451519305646761
+    },
+    {
+      "date": "2026-11-09",
+      "rotation": 0.8748236333886742,
+      "basket": 1.0383783197912217
+    },
+    {
+      "date": "2026-11-10",
+      "rotation": 0.8698129754130401,
+      "basket": 1.0424523418150458
+    },
+    {
+      "date": "2026-11-11",
+      "rotation": 0.8778969879781933,
+      "basket": 1.0471159969663342
+    },
+    {
+      "date": "2026-11-12",
+      "rotation": 0.8669886197194747,
+      "basket": 1.0437495383265414
+    },
+    {
+      "date": "2026-11-13",
+      "rotation": 0.8627327328094225,
+      "basket": 1.0414880306226546
+    },
+    {
+      "date": "2026-11-16",
+      "rotation": 0.8513738577175118,
+      "basket": 1.0392562658872038
+    },
+    {
+      "date": "2026-11-17",
+      "rotation": 0.8493881652998593,
+      "basket": 1.0434931259758427
+    },
+    {
+      "date": "2026-11-18",
+      "rotation": 0.8510024122989229,
+      "basket": 1.0424960726952337
+    },
+    {
+      "date": "2026-11-19",
+      "rotation": 0.8470187347421004,
+      "basket": 1.043331131347699
+    },
+    {
+      "date": "2026-11-20",
+      "rotation": 0.8468606892230326,
+      "basket": 1.0418554142893168
+    },
+    {
+      "date": "2026-11-23",
+      "rotation": 0.854450907520321,
+      "basket": 1.043132988611719
+    },
+    {
+      "date": "2026-11-24",
+      "rotation": 0.8555964438613948,
+      "basket": 1.0447222025455842
+    },
+    {
+      "date": "2026-11-25",
+      "rotation": 0.8534779803126584,
+      "basket": 1.051374168185104
+    },
+    {
+      "date": "2026-11-26",
+      "rotation": 0.8563224175254355,
+      "basket": 1.0561109428384676
+    },
+    {
+      "date": "2026-11-27",
+      "rotation": 0.8565737787130603,
+      "basket": 1.0556307228475905
+    },
+    {
+      "date": "2026-11-30",
+      "rotation": 0.8565994627541174,
+      "basket": 1.0611903377947822
+    },
+    {
+      "date": "2026-12-01",
+      "rotation": 0.8482686848239326,
+      "basket": 1.0559156364997206
+    },
+    {
+      "date": "2026-12-02",
+      "rotation": 0.8383141361066161,
+      "basket": 1.0506314140995172
+    },
+    {
+      "date": "2026-12-03",
+      "rotation": 0.846274399584014,
+      "basket": 1.06101919294458
+    },
+    {
+      "date": "2026-12-04",
+      "rotation": 0.8470408638901377,
+      "basket": 1.0623216055320206
+    },
+    {
+      "date": "2026-12-07",
+      "rotation": 0.8538011548768016,
+      "basket": 1.068108507991563
+    },
+    {
+      "date": "2026-12-08",
+      "rotation": 0.8596147989249588,
+      "basket": 1.0665600753850548
+    },
+    {
+      "date": "2026-12-09",
+      "rotation": 0.8684547043646182,
+      "basket": 1.0704959374193335
+    },
+    {
+      "date": "2026-12-10",
+      "rotation": 0.8679804589653211,
+      "basket": 1.0688880780401087
+    },
+    {
+      "date": "2026-12-11",
+      "rotation": 0.8646527612892794,
+      "basket": 1.0660055934867443
+    },
+    {
+      "date": "2026-12-14",
+      "rotation": 0.8661062761392786,
+      "basket": 1.0675029031096517
+    },
+    {
+      "date": "2026-12-15",
+      "rotation": 0.8624946455930885,
+      "basket": 1.06790517046424
+    }
+  ]
+}
