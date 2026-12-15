@@ -88,8 +88,16 @@ export default function TimeSeriesChart({ title, primary, overlays = noOverlays,
       },
     })
     chart.current = instance
+    let lastWidth = 0
     const observer = new ResizeObserver(([entry]) => {
-      if (entry && chart.current) chart.current.applyOptions({ width: Math.max(1, Math.floor(entry.contentRect.width)), height: Math.max(1, Math.floor(entry.contentRect.height)) })
+      if (!entry || !chart.current) return
+      const width = Math.max(1, Math.floor(entry.contentRect.width))
+      const resized = width !== lastWidth
+      lastWidth = width
+      chart.current.applyOptions({ width, height: Math.max(1, Math.floor(entry.contentRect.height)) })
+      // A shrunken container otherwise keeps its old visible range, and the price scale can stay flat.
+      const visible = chart.current.timeScale().getVisibleLogicalRange()
+      if (resized && (!visible || (visible.from <= 0 && visible.to >= primaryData.current.length - 1))) chart.current.timeScale().fitContent()
     })
     observer.observe(element)
     instance.subscribeCrosshairMove((event) => {
