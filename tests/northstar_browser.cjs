@@ -1121,7 +1121,7 @@ async function dashboard_home({ page, requests, external }) {
   await layout(page, 'research-dashboard', true)
   await replay.press('Home')
   assert.equal(await replay.inputValue(), '0')
-  const rows = view(page).locator('tbody tr')
+  const rows = page.getByRole('region', { name: 'Momentum ranking' }).locator('tbody tr')
   assert.match(await rows.first().innerText(), new RegExp(snapshot.rebalances[0].holdings[0]))
   await replay.press('End')
   assert.match(await rows.first().innerText(), new RegExp(snapshot.rebalances.at(-1).holdings[0]))
@@ -1137,6 +1137,46 @@ async function dashboard_home({ page, requests, external }) {
   await button(view(page), 'Open India Market Watch').click()
   await heading(view(page), 'India market watch').waitFor()
   assert.equal(requests.filter(call => call.method === 'POST').length, 0)
+}
+
+async function five_case({ page, requests }) {
+  const region = page.getByRole('region', { name: 'Five strategies versus buy and hold' })
+  const origin = new URL(page.url()).origin
+  const analyses = () => requests.filter(call => call.path === '/api/analyze').map(call => call.body)
+  await page.goto(`${origin}/?workspace=dashboard`)
+  await region.getByText('PRELOADED SNAPSHOT').waitFor()
+  assert.equal(await region.locator('tbody tr').count(), 6)
+  assert.deepEqual(analyses(), [], 'opening the case must not call the API')
+  const benchmark = await region.locator('tbody tr').first().innerText()
+  const sma = await region.locator('tbody tr').nth(1).innerText()
+  assert.match(benchmark, /BENCHMARK/)
+  await region.locator('.time-series-legend').getByText(/Synthetic index buy & hold/).waitFor()
+
+  await page.goto(`${origin}/?workspace=dashboard&case=five-v1&slippage=999`)
+  await region.getByText('PRELOADED SNAPSHOT').waitFor()
+  assert.deepEqual(analyses(), [], 'a malformed link must fall back without calling the API')
+
+  await field(region, 'Slippage (bps per side)').fill('30')
+  const recalculated = page.waitForResponse(response => response.url().endsWith('/api/analyze'))
+  await button(region, 'Run experiment').click()
+  await recalculated
+  await region.getByText('RECALCULATED OUTPUT').waitFor()
+  assert.deepEqual(analyses().at(-1), { kind: 'five_v1', slippage: 30 })
+  assert.equal(await region.locator('tbody tr').first().innerText(), benchmark, 'the benchmark must stay fixed')
+  assert.notEqual(await region.locator('tbody tr').nth(1).innerText(), sma, 'the experiment must change strategy output')
+  assert.equal(await page.evaluate(() => location.search), '?workspace=dashboard&case=five-v1&slippage=30')
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.writtenLink = text } } })
+  })
+  await button(region, 'Copy this configuration').click()
+  const link = await page.evaluate(() => window.writtenLink)
+  assert.equal(link, `${origin}/?workspace=dashboard&case=five-v1&slippage=30`)
+  assert.doesNotMatch(link, /csv|ticker|key|token|run=/i)
+  await page.goto(link)
+  await region.getByText('RECALCULATED OUTPUT').waitFor()
+  assert.equal(await field(region, 'Slippage (bps per side)').inputValue(), '30')
+  await layout(page, 'five-case', true)
 }
 
 async function dashboard_empty({ page, requests }) {
@@ -1340,7 +1380,7 @@ async function hosted_history({ page, requests, external }) {
 }
 
 async function main() {
-  const realCases = { strategy_lab, options_surface, vol_target, dashboard_empty, history_sparse_legacy, history_saved_csv_reference, history_provider_source_switch, history_benchmark_csv_detach }
+  const realCases = { five_case, strategy_lab, options_surface, vol_target, dashboard_empty, history_sparse_legacy, history_saved_csv_reference, history_provider_source_switch, history_benchmark_csv_detach }
   const cases = hosted ? { hosted_history } : { dashboard_home, india_market_defaults, workspace_guides_and_sharing, shell_and_controls, draft_and_history, sma_report, research_and_intraday, retained_workspaces, benchmark_controls, ...realCases }
   assert(!only || Object.hasOwn(cases, only), `Unknown case ${only}`)
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true })
@@ -1380,7 +1420,7 @@ async function main() {
           return send(route)
         })
         await page.goto(origin, { waitUntil: 'networkidle' })
-        if (!['dashboard_home', 'dashboard_empty', 'india_market_defaults', 'workspace_guides_and_sharing', 'hosted_history', 'options_surface'].includes(name)) await select(page, 'SMA crossover')
+        if (!['dashboard_home', 'dashboard_empty', 'five_case', 'india_market_defaults', 'workspace_guides_and_sharing', 'hosted_history', 'options_surface'].includes(name)) await select(page, 'SMA crossover')
         await test({ page, requests, errors, overrides, external })
         assert.deepEqual(errors, [], 'browser page errors')
         assert.deepEqual(external, [], 'unexpected non-fixture request')

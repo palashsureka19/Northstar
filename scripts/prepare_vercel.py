@@ -11,7 +11,7 @@ FILES = (
     'frontend/index.html', 'frontend/package.json', 'frontend/package-lock.json',
     'frontend/tsconfig.json', 'frontend/tsconfig.app.json', 'frontend/tsconfig.node.json',
     'frontend/vite.config.ts', 'frontend/public/favicon.svg', 'frontend/public/icons.svg',
-    'frontend/public/radar.json',
+    'frontend/public/radar.json', 'frontend/public/five-v1.json',
     'frontend/src/assets/hero.png', 'frontend/src/assets/react.svg', 'frontend/src/assets/vite.svg',
 )
 

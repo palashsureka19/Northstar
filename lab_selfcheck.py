@@ -7,6 +7,41 @@ from unittest.mock import patch
 import trading_sim as app
 
 
+class CaseChecks(unittest.TestCase):
+    def case(self, slip):
+        with patch.object(app, 'fetch_twelve_data', side_effect=AssertionError), patch.object(app, 'save_run', side_effect=AssertionError):
+            return app.analyze({'kind': 'five_v1', 'slippage': slip})['result']
+
+    def test_only_strategy_costs_change(self):
+        base, stress = self.case(5), self.case(25)
+        self.assertEqual(base['dates'], stress['dates'])
+        self.assertEqual(len(base['dates']), 180)
+        self.assertEqual(base['rows'][0], stress['rows'][0])
+        self.assertEqual(base['rows'][0]['values'][0], round(10000 / 1.001, 2))
+        self.assertEqual(len(base['rows']), 6)
+        for row, changed in zip(base['rows'], stress['rows']):
+            self.assertEqual(len(row['values']), len(base['dates']))
+            self.assertEqual(row['fills'], changed['fills'])
+            self.assertAlmostEqual(row['total_return'], row['values'][-1] / 10000 - 1)
+            peak, worst = 10000, 0
+            for value in row['values']:
+                peak = max(peak, value)
+                worst = min(worst, value / peak - 1)
+            self.assertAlmostEqual(row['max_drawdown'], worst)
+            if row != base['rows'][0]:
+                self.assertLess(changed['total_return'], row['total_return'])
+
+    def test_preloaded_snapshot_is_reproducible(self):
+        import json
+        snapshot = app.ROOT / 'frontend/public/five-v1.json'
+        self.assertEqual(json.loads(snapshot.read_text(encoding='utf-8')), self.case(5))
+
+    def test_reject_invalid_costs(self):
+        for bad in [True, None, -1, 101, 1.5, 'oops']:
+            with self.assertRaises(ValueError):
+                self.case(bad)
+
+
 class StrategyChecks(unittest.TestCase):
     def setUp(self):
         self.prices = [(dt.date(2024, 1, 1) + dt.timedelta(days=i), 100 + i * .05 + 3 * math.sin(i / 5))

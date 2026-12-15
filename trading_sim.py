@@ -370,6 +370,55 @@ def run_sma(data: dict) -> dict:
     }
 
 
+FIVE_V1_SESSIONS = 180
+
+
+def _five_v1_prices() -> list[tuple[dt.date, float]]:
+    start = dt.date(2024, 1, 1)
+    return [(start + dt.timedelta(days=i), 100 + 12 * math.sin(i / 5.5) + 6 * math.sin(i / 2.1) + i * .08)
+            for i in range(FIVE_V1_SESSIONS)]
+
+
+def five_v1(data: dict) -> dict:
+    """Synthetic five-strategy case. Slippage is the only interactive input."""
+    slip = _analysis_number(data, 'slippage', 'Slippage', 5, 0, 100, whole=True)
+    fee = 5
+    prices = _five_v1_prices()
+    dates = [day.isoformat() for day, _ in prices]
+
+    def summary(label: str, equity: list[dict], fills: int) -> dict:
+        values = [point['value'] for point in equity]
+        peak, drawdown = 10000.0, 0.0
+        for value in values:
+            peak = max(peak, value)
+            drawdown = min(drawdown, value / peak - 1)
+        return {'label': label, 'values': values, 'total_return': values[-1] / 10000 - 1,
+                'max_drawdown': drawdown, 'fills': fills}
+
+    # The comparison baseline keeps its own fixed 5 bps per side so only the
+    # strategies move when the slippage experiment changes.
+    baseline_rate = (fee + 5) / 10000
+    first = prices[0][1]
+    benchmark = [{'date': day, 'value': round(10000 / (1 + baseline_rate) * price / first, 2)}
+                 for day, price in prices]
+    rows = [summary('Synthetic index buy & hold', benchmark, 1)]
+    sma = backtest(prices, 5, 20, fee, slip, capital=10000)
+    rows.append(summary('SMA crossover 5/20', sma['equity'], sma['metrics']['trades']))
+    for label, kind, lookback, threshold in (
+            ('Momentum 5', 'momentum_trading', 5, 0),
+            ('Trend following 10', 'trend_following', 10, 0),
+            ('Mean reversion 10', 'mean_reversion', 10, 3),
+            ('Breakout 10', 'breakout_trading', 10, 0)):
+        result, _ = strategies.daily_close_strategy(prices, kind, lookback, threshold, fee, slip)
+        rows.append(summary(label, result['equity'], len(result['trades'])))
+    return {'synthetic': True, 'dates': dates, 'slippage': slip, 'fee_bps': fee, 'rows': rows,
+            'source': 'Synthetic closing prices from a fixed formula; not market data.',
+            'assumptions': ('All series start at $10,000 in cash on the first date, fill at the next '
+                            'available close, and pay commission and slippage per side. Open positions '
+                            'are marked at the final close. The benchmark keeps 5 bps commission and '
+                            '5 bps slippage regardless of the strategy experiment.')}
+
+
 def strategy_lab(data: dict) -> dict:
     """Score a frozen primary price series. No provider access or persistence."""
     text = data.get('csv')
@@ -420,6 +469,8 @@ def analyze(data: dict) -> dict:
     kind = data.get("kind")
     if not isinstance(kind, str):
         raise ValueError("Choose a supported analysis")
+    if kind == 'five_v1':
+        return {'kind': kind, 'source': 'Synthetic daily closes', 'result': five_v1(data)}
     if kind == 'strategy_lab':
         return {'kind': kind, 'source': 'Recorded daily closes', 'result': strategy_lab(data)}
     if kind == "intraday_seasonality":

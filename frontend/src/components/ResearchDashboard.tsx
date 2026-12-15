@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarClock, CandlestickChart, Globe, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Radar from './Radar'
+import ResearchCase from './ResearchCase'
 import './research-dashboard.css'
 
 type RecentRun = { ticker: string; source: string; metrics: { total_return?: number; max_drawdown?: number } }
@@ -40,6 +41,7 @@ export default function ResearchDashboard({ latest, historyStatus, onSelect, onH
         <button type="button" className="dashboard-history" onClick={onHistory}>Browse saved runs <ArrowRight size={14} aria-hidden="true" /></button>
       </section>
     </section>
+    <ResearchCase />
     <Radar />
     <section aria-labelledby="dashboard-tools" className="dashboard-featured">
       <h2 id="dashboard-tools">Featured workspaces</h2>
