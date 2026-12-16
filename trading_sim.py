@@ -20,6 +20,7 @@ from fractions import Fraction
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import daily_prices
 import intraday_map
 import strategies
 import market_watch
@@ -30,8 +31,6 @@ from risk_metrics import summarize_risk
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "trading_sim.sqlite3"
 LOCK = threading.Lock()
-BENCHMARK_CACHE: dict[tuple[str, dt.date, dt.date], tuple[float, list[dict]]] = {}
-BENCHMARK_CACHE_LOCK = threading.Lock()
 DAILY_LOOKBACKS = {"momentum_trading": 20, "trend_following": 50, "mean_reversion": 20, "breakout_trading": 20}
 
 
@@ -77,35 +76,25 @@ def twelve_data_api_key() -> str:
 
 
 def fetch_twelve_data(symbol: str, start: dt.date, end: dt.date, api_key: str) -> list[tuple[dt.date, float]]:
-    if not api_key.strip():
-        raise ValueError("Set TWELVEDATA_API_KEY on the server, or use CSV import.")
-    query = urllib.parse.urlencode({"symbol": symbol, "interval": "1day", "start_date": start.isoformat(), "end_date": end.isoformat(), "outputsize": 5000, "adjust": "all", "apikey": api_key})
-    request = urllib.request.Request("https://api.twelvedata.com/time_series?" + query, headers={"User-Agent": "TradingSim/0.1"})
-    try:
-        with urllib.request.urlopen(request, timeout=15) as response:
-            payload = json.loads(response.read().decode("utf-8-sig"))
-    except urllib.error.URLError:
-        raise ValueError("Twelve Data request failed; check network, API key, and plan quota.") from None
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        raise ValueError("Twelve Data returned a non-JSON response; check provider access or retry.") from None
-    if not isinstance(payload, dict):
-        raise ValueError("Twelve Data returned an invalid response.")
-    if payload.get("status") == "error":
-        raise ValueError(str(payload.get("message", "Twelve Data request failed")))
-    values = payload.get("values")
-    if not isinstance(values, list) or not values:
-        raise ValueError("Twelve Data returned no daily prices for this symbol and date range.")
-    data = io.StringIO()
-    writer = csv.writer(data)
-    writer.writerow(("date", "close"))
-    try:
-        writer.writerows((row["datetime"], row["close"]) for row in values)
-    except (KeyError, TypeError):
-        raise ValueError("Twelve Data response is missing dates or close prices.") from None
-    prices = [(day, close) for day, close in prices_from_csv(data.getvalue()) if start <= day <= end]
-    if len(prices) < 3:
-        raise ValueError("Twelve Data returned fewer than three daily prices for this date range.")
-    return prices
+    """Compatibility adapter; production batch validation also checks provider metadata."""
+    rows = daily_prices.read_twelve_data(symbol, start, end, api_key)
+    clipped = daily_prices.DailySeries(((day, close) for day, close in rows if start <= day <= end), rows.metadata)
+    if len(clipped) < 3 or len({day for day, _ in clipped}) != len(clipped) or any(not math.isfinite(close) or close <= 0 for _, close in clipped):
+        raise ValueError("Twelve Data returned invalid or fewer than three daily prices")
+    return clipped
+
+
+def daily_history(symbols, start, end, data, minimum_rows=3):
+    return daily_prices.load(symbols, start, end, market=data.get("market"), currency=data.get("currency"),
+                             api_key=twelve_data_api_key, minimum_rows=minimum_rows, twelve_fetch=fetch_twelve_data)
+
+
+def imported_metadata(data, prices):
+    metadata = {"provider": "csv", "price_basis": "as_imported", "as_of": prices[-1][0].isoformat(), "fallback": False, "stale": False}
+    if "market" in data:
+        market = daily_prices.market_code(data["market"])
+        metadata.update(market=market, currency=daily_prices.validate_currency(data.get("currency"), market), currency_basis="user_declared")
+    return metadata
 
 
 def backtest(prices: list[tuple[dt.date, float]], fast: int, slow: int, fee_bps: float, slip_bps: float,
@@ -200,7 +189,13 @@ def save_run(ticker: str, source: str, result: dict) -> None:
 
 def recent_runs() -> list[dict]:
     with LOCK, closing(sqlite3.connect(DB)) as db:
-        return [{"id": row[0], "created": row[1], "ticker": row[2], "source": row[3], "metrics": json.loads(row[4])["result"]["metrics"]} for row in db.execute("SELECT id,created,ticker,source,result FROM runs ORDER BY id DESC LIMIT 12")]
+        rows = []
+        for row in db.execute("SELECT id,created,ticker,source,result FROM runs ORDER BY id DESC LIMIT 12"):
+            snapshot = json.loads(row[4])
+            item = {"id": row[0], "created": row[1], "ticker": row[2], "source": row[3], "metrics": snapshot["result"]["metrics"]}
+            item.update({key: snapshot[key] for key in ("market", "currency", "provider", "fallback", "as_of", "stale", "fetched_at", "stale_since", "price_basis") if key in snapshot})
+            rows.append(item)
+        return rows
 
 def saved_run(run_id: int) -> dict | None:
     with LOCK, closing(sqlite3.connect(DB)) as db:
@@ -245,7 +240,7 @@ def benchmark_request(data: dict, start: dt.date, end: dt.date, default: str) ->
 
 
 def benchmark_points(symbol: str, imported: list[tuple[dt.date, float]] | None, start: dt.date, end: dt.date,
-                     available: dict[str, list[tuple[dt.date, float]]] | None = None) -> tuple[list[dict] | None, str | None, str | None]:
+                     available: dict[str, list[tuple[dt.date, float]]] | None = None, *, metadata_out: dict | None = None, request_data: dict | None = None) -> tuple[list[dict] | None, str | None, str | None]:
     def points(prices):
         return [{"date": day.isoformat(), "value": price} for day, price in prices if start <= day <= end]
 
@@ -255,20 +250,10 @@ def benchmark_points(symbol: str, imported: list[tuple[dt.date, float]] | None, 
         return None, None, None
     if available is not None and symbol in available:
         return points(available[symbol]), symbol, "primary"
-    cache_key = (symbol, start, end)
-    with BENCHMARK_CACHE_LOCK:
-        cached = BENCHMARK_CACHE.get(cache_key)
-        if cached and time.time() - cached[0] < 3600:
-            return cached[1], symbol, "twelve_data"
-        reference = points(fetch_twelve_data(symbol, start, end, twelve_data_api_key()))
-        if len(reference) < 4:
-            raise ValueError("Benchmark needs at least four daily prices in this date range")
-        now = time.time()
-        for old_key, (created, _) in list(BENCHMARK_CACHE.items()):
-            if now - created >= 3600:
-                del BENCHMARK_CACHE[old_key]
-        BENCHMARK_CACHE[cache_key] = (now, reference)
-        return reference, symbol, "twelve_data"
+    batch = daily_history([symbol], start, end, request_data or {}, 4)
+    if metadata_out is not None:
+        metadata_out.update(batch.metadata)
+    return points(batch.series[symbol]), symbol, batch.metadata["provider"]
 
 
 def buy_hold(prices: list[tuple[dt.date, float]], label: str, *, capital: float = 10000) -> dict:
@@ -320,6 +305,8 @@ def run_sma(data: dict) -> dict:
         raise ValueError("Expected a JSON object")
     if data.get("kind", "sma") != "sma":
         raise ValueError("Only SMA crossover runs are saved via /api/run")
+    market = daily_prices.market_code(data.get("market"))
+    daily_prices.validate_currency(data.get("currency"), market)
     ticker = ticker_symbol(data.get("ticker"), "Ticker")
     start, end = date_range(data)
     max_window = (end - start).days
@@ -334,17 +321,25 @@ def run_sma(data: dict) -> dict:
     if type(include_grid) is not bool:
         raise ValueError("include_grid must be a JSON boolean")
     imported = csv_series(data, "csv", start, end)
-    ref_ticker, ref_csv = benchmark_request(data, start, end, "" if imported is not None else "SPY")
+    ref_ticker, ref_csv = benchmark_request(data, start, end, "" if imported is not None else ("NIFTY50" if market == "IN" else "SPY"))
     if ref_csv is None and ref_ticker not in ("", ticker) and max_window + 1 < 4:
         raise ValueError("Benchmark needs at least four daily prices in this date range")
     if imported is not None:
         prices, source = imported, "CSV import"
+        metadata, available = imported_metadata(data, prices), {ticker: prices}
     else:
-        prices = fetch_twelve_data(ticker, start, end, twelve_data_api_key())
-        source = "Twelve Data adjusted daily close"
+        names = list(dict.fromkeys([ticker] + ([ref_ticker] if ref_ticker and ref_csv is None else [])))
+        batch = daily_history(names, start, end, data, max(slow + 1, 4 if ref_ticker and ref_ticker != ticker and ref_csv is None else 3))
+        metadata, available = batch.metadata, batch.series
+        prices, source = available[ticker], metadata["source"]
     if slow >= len(prices):
         raise ValueError("Choose windows where slow is smaller than available price rows")
-    benchmark, reference, ref_source = benchmark_points(ref_ticker, ref_csv, start, end, {ticker: prices})
+    reference_metadata = {}
+    benchmark, reference, ref_source = benchmark_points(ref_ticker, ref_csv, start, end, available, metadata_out=reference_metadata, request_data=data)
+    if imported is None and ref_ticker and ref_ticker != ticker and ref_csv is None:
+        ref_source = metadata["provider"]
+    if reference_metadata:
+        metadata["benchmark_data"] = reference_metadata
     result = backtest(prices, fast, slow, fee, slip, benchmark, capital=capital)
     result["benchmark"] = reference
     result["comparisons"] = comparisons(
@@ -364,7 +359,7 @@ def run_sma(data: dict) -> dict:
             result["sensitivity"] = {"fast": fast_windows, "slow": slow_windows, "cells": cells}
     return {
         "ticker": ticker, "fast": fast, "slow": slow, "from": prices[0][0].isoformat(), "to": prices[-1][0].isoformat(),
-        "source": source, "result": result,
+        **metadata, "source": source, "result": result,
         "parameters": {"start": start.isoformat(), "end": end.isoformat(), "capital": capital, "fee": fee,
                        "slippage": slip, "benchmark_ticker": ref_ticker or None, "benchmark_source": ref_source},
     }
@@ -519,6 +514,8 @@ def analyze(data: dict) -> dict:
         slippage = _analysis_number(data, "slippage", "Slippage", 5, 0, 1000)
     elif kind not in {"monte_carlo", "markov_regimes", "efficient_frontier", "pairs_trading", "graham_strategy"}:
         raise ValueError("Choose a supported analysis")
+    market = daily_prices.market_code(data.get("market"))
+    daily_prices.validate_currency(data.get("currency"), market)
     start, end = date_range(data)
     symbols = data.get("tickers") if kind in {"efficient_frontier", "pairs_trading"} else [data.get("ticker")]
     if not isinstance(symbols, list) or not symbols or len(symbols) > 5:
@@ -533,14 +530,18 @@ def analyze(data: dict) -> dict:
         raise ValueError("CSV import supports one ticker per analysis")
     if imported is not None and len(imported) < 3:
         raise ValueError("CSV needs at least three daily closes in this date range")
-    ref_request = benchmark_request(data, start, end, "" if imported is not None or default_lookback is not None else "SPY")
+    ref_request = benchmark_request(data, start, end, "" if imported is not None or default_lookback is not None else ("NIFTY50" if market == "IN" else "SPY"))
     if imported is not None:
         prices, source = [imported], "CSV import"
+        metadata, available_prices = imported_metadata(data, imported), dict(zip(symbols, prices))
     else:
-        prices = [fetch_twelve_data(symbol, start, end, twelve_data_api_key()) for symbol in symbols]
-        source = "Twelve Data adjusted daily close"
+        ref_symbol, ref_csv = ref_request
+        names = list(dict.fromkeys(symbols + ([ref_symbol] if ref_symbol and ref_csv is None else [])))
+        batch = daily_history(names, start, end, data, max((lookback + 2) if default_lookback is not None else 3, 4 if ref_symbol else 3))
+        metadata, available_prices = batch.metadata, batch.series
+        prices, source = [available_prices[symbol] for symbol in symbols], metadata["source"]
     series = prices[0]
-    available_prices = dict(zip(symbols, prices))
+    reference_metadata = {}
     if default_lookback is not None:
         raw_target = data.get("vol_target_percent")
         vol_target = None
@@ -557,7 +558,7 @@ def analyze(data: dict) -> dict:
                 "target_percent": vol_target, "lookback": vol_lookback,
                 "comparison": {"label": "Unscaled exposure", "metrics": plain["metrics"], "equity": plain["equity"]},
             }
-        benchmark, benchmark_symbol, _ = benchmark_points(*ref_request, start, end, available_prices)
+        benchmark, benchmark_symbol, _ = benchmark_points(*ref_request, start, end, available_prices, metadata_out=reference_metadata, request_data=data)
         result["comparisons"] = [buy_hold(series, f"{symbols[0]} buy-and-hold")]
         if benchmark is not None and benchmark_symbol != symbols[0]:
             by_date = {point["date"]: point["value"] for point in benchmark}
@@ -575,12 +576,12 @@ def analyze(data: dict) -> dict:
             result = strategies.monte_carlo(series, paths, horizon)
         else:
             result = strategies.markov_regimes(series)
-        benchmark, benchmark_symbol, _ = benchmark_points(*ref_request, start, end, available_prices)
+        benchmark, benchmark_symbol, _ = benchmark_points(*ref_request, start, end, available_prices, metadata_out=reference_metadata, request_data=data)
         result["comparisons"] = comparisons(series, benchmark, benchmark_symbol, symbols[0])
         result["benchmark"] = benchmark_symbol
     elif kind == "graham_strategy":
         valuation = strategies.graham_valuation(*(float(data[name]) for name in ("eps", "growth_percent", "aaa_yield_percent")), series[-1][1])
-        benchmark, benchmark_symbol, _ = benchmark_points(*ref_request, start, end, available_prices)
+        benchmark, benchmark_symbol, _ = benchmark_points(*ref_request, start, end, available_prices, metadata_out=reference_metadata, request_data=data)
         simulation = strategies.graham_strategy(
             series, valuation["estimated_value"], float(data.get("threshold_percent", 10)),
             float(data.get("fee", 5)), float(data.get("slippage", 5)), benchmark,
@@ -588,7 +589,7 @@ def analyze(data: dict) -> dict:
         result = {"valuation": valuation, "strategy": simulation, "benchmark": benchmark_symbol,
                   "comparisons": comparisons(series, benchmark, benchmark_symbol, symbols[0])}
     else:
-        benchmark, benchmark_symbol, _ = benchmark_points(*ref_request, start, end, available_prices)
+        benchmark, benchmark_symbol, _ = benchmark_points(*ref_request, start, end, available_prices, metadata_out=reference_metadata, request_data=data)
         if kind == "pairs_trading":
             result = strategies.pairs_trading(*prices, benchmark=benchmark)
         else:
@@ -597,7 +598,9 @@ def analyze(data: dict) -> dict:
         result["comparisons"] = [buy_hold(prices[0], f"{symbols[0]} buy-and-hold"),
                                  buy_hold(prices[1], f"{symbols[1]} buy-and-hold"),
                                  *comparisons(series, benchmark, benchmark_symbol, symbols[0])[1:]]
-    return {"kind": kind, "symbols": symbols, "source": source, "result": result}
+    if reference_metadata:
+        metadata["benchmark_data"] = reference_metadata
+    return {"kind": kind, "symbols": symbols, **metadata, "source": source, "result": result}
 
 
 PAGE = r'''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trading Sim — Research Desk</title><style>
