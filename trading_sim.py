@@ -386,14 +386,14 @@ def five_v1(data: dict) -> dict:
     prices = _five_v1_prices()
     dates = [day.isoformat() for day, _ in prices]
 
-    def summary(label: str, equity: list[dict], fills: int) -> dict:
+    def summary(label: str, equity: list[dict], fills: int, cost_bps: int) -> dict:
         values = [point['value'] for point in equity]
         peak, drawdown = 10000.0, 0.0
         for value in values:
             peak = max(peak, value)
             drawdown = min(drawdown, value / peak - 1)
         return {'label': label, 'values': values, 'total_return': values[-1] / 10000 - 1,
-                'max_drawdown': drawdown, 'fills': fills}
+                'max_drawdown': drawdown, 'fills': fills, 'cost_bps': cost_bps}
 
     # The comparison baseline keeps its own fixed 5 bps per side so only the
     # strategies move when the slippage experiment changes.
@@ -401,22 +401,22 @@ def five_v1(data: dict) -> dict:
     first = prices[0][1]
     benchmark = [{'date': day, 'value': round(10000 / (1 + baseline_rate) * price / first, 2)}
                  for day, price in prices]
-    rows = [summary('Synthetic index buy & hold', benchmark, 1)]
+    rows = [summary('Synthetic index buy & hold', benchmark, 1, int(fee + 5))]
     sma = backtest(prices, 5, 20, fee, slip, capital=10000)
-    rows.append(summary('SMA crossover 5/20', sma['equity'], sma['metrics']['trades']))
+    rows.append(summary('SMA crossover 5/20', sma['equity'], sma['metrics']['trades'], int(fee + slip)))
     for label, kind, lookback, threshold in (
             ('Momentum 5', 'momentum_trading', 5, 0),
             ('Trend following 10', 'trend_following', 10, 0),
             ('Mean reversion 10', 'mean_reversion', 10, 3),
             ('Breakout 10', 'breakout_trading', 10, 0)):
         result, _ = strategies.daily_close_strategy(prices, kind, lookback, threshold, fee, slip)
-        rows.append(summary(label, result['equity'], len(result['trades'])))
+        rows.append(summary(label, result['equity'], len(result['trades']), int(fee + slip)))
     return {'synthetic': True, 'dates': dates, 'slippage': slip, 'fee_bps': fee, 'rows': rows,
             'source': 'Synthetic closing prices from a fixed formula; not market data.',
-            'assumptions': ('All series start at $10,000 in cash on the first date, fill at the next '
-                            'available close, and pay commission and slippage per side. Open positions '
-                            'are marked at the final close. The benchmark keeps 5 bps commission and '
-                            '5 bps slippage regardless of the strategy experiment.')}
+            'assumptions': ('Strategies start at $10,000 in cash on the first date and fill at the next '
+                            'available close. The benchmark buys on the first close and pays 10 bps; '
+                            'strategy commission stays 5 bps and only slippage follows the experiment. '
+                            'Open positions are marked at the final close.')}
 
 
 def strategy_lab(data: dict) -> dict:
@@ -431,6 +431,7 @@ def strategy_lab(data: dict) -> dict:
     slip = _analysis_number(data, 'slippage', 'Slippage', None, 0, 1000)
     capital = _analysis_number(data, 'capital', 'Capital', None, 1, 1e9)
     alternate = slip + 20 if slip <= 980 else slip - 20
+    entry_rate = float((Fraction(str(fee)) + Fraction(str(slip))) / 10000)
     windows = [(f, s) for f in range(5, 41, 5) for s in range(20, 101, 10) if f < s]
     warmup = max(s for _, s in windows)
     split = warmup + (len(prices) - warmup) * 7 // 10
@@ -442,7 +443,7 @@ def strategy_lab(data: dict) -> dict:
         if (fast, slow) not in windows:
             raise ValueError('Select a valid fast/slow cell')
     else:
-        passive = training[-1][1] / training[warmup][1] - 1
+        passive = training[-1][1] / training[warmup][1] / (1 + entry_rate) - 1
         for f, s in windows:
             result = backtest(training, f, s, fee, slip, capital=capital, evaluation_start=warmup)
             del result['values']
@@ -452,14 +453,21 @@ def strategy_lab(data: dict) -> dict:
 
     def period(rows):
         evaluation = rows[warmup:]
+        passive = [capital / (1 + entry_rate) * (price / evaluation[0][1]) for _, price in evaluation]
+        peak, drawdown = capital, 0.0
+        for value in passive:
+            peak = max(peak, value)
+            drawdown = min(drawdown, value / peak - 1)
         return {
             'dates': [day.isoformat() for day, _ in evaluation],
-            'passive': [capital * (price / evaluation[0][1]) for _, price in evaluation],
+            'passive': passive,
+            'passive_stats': {'total_return': passive[-1] / capital - 1,
+                              'max_drawdown': drawdown, 'trades': 1},
             'base': backtest(rows, fast, slow, fee, slip, capital=capital, evaluation_start=warmup),
             'stress': backtest(rows, fast, slow, fee, alternate, capital=capital, evaluation_start=warmup),
         }
 
-    return {'cells': cells, 'selected': {'fast': fast, 'slow': slow},
+    return {'cells': cells, 'window_count': len(windows), 'selected': {'fast': fast, 'slow': slow},
             'train': period(training), 'holdout': period(prices[split-warmup:])}
 
 

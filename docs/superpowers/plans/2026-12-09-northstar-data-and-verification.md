@@ -8,7 +8,7 @@
 
 **Tech Stack:** Standard-library Python HTTP, CSV, datetime, statistics, `unittest`, SQLite; existing Vite/Chromium build for final checks. No new runtime dependency.
 
-**Spec:** [`new_template.html`](../../../new_template.html) for visible outputs, [`AGENTS.md`](../../../AGENTS.md) and [`STRATEGY_HANDOFF.md`](../../../STRATEGY_HANDOFF.md) for constraints, and the companion [UI plan](2026-12-09-northstar-ui.md). These two plans replace `2026-12-09-northstar-template.md` for execution. This is the local app, not the separate public demo or parked Pairs showcase.
+**Spec:** [`new_template.html`](../../../new_template.html) for visible outputs, [`AGENTS.md`](../../../AGENTS.md) and [historical `STRATEGY_HANDOFF.md`](../../archive/handoffs/STRATEGY_HANDOFF.md) for constraints, and the companion [UI plan](2026-12-09-northstar-ui.md). These two plans replace `2026-12-09-northstar-template.md` for execution. This is the local app, not the separate public demo or parked Pairs showcase.
 
 ## Global Constraints
 

@@ -62,7 +62,7 @@ These four strategies also accept an optional **volatility target** (1–500% an
 
 ### Strategy Lab
 
-Inside an SMA run, **Strategy Lab** sweeps 85 fast×slow window pairs (fast 5–40, slow 20–100, fast < slow) over a common 100-close warm-up, measuring excess return versus buy-and-hold on identical dates. Selection uses a chronological 70/30 train/holdout split and scores on the training rows only, then shows the chosen pair on the holdout and a 5→25 bps slippage stress pair per period. The holdout is a single out-of-sample window, not a forecast. It freezes the current run's price series: no provider call, no save.
+Inside an SMA run, **Strategy Lab** sweeps 63 fast×slow window pairs (fast 5–40 in steps of 5, slow 20–100 in steps of 10, fast < slow) after a common 100-close warm-up. It splits the remaining dates chronologically 70/30 and selects the highest training excess return only. Each period starts in cash with fresh capital; buy-and-hold enters on its first evaluated close with the same base commission + slippage as the SMA. Open positions are marked at the final close without a forced exit. The stress curve changes only SMA slippage by +20 bps (−20 bps when base slippage exceeds 980); commission and the base-cost passive reference stay fixed. The comparison table and equity chart appear first, with the training surface available in an optional disclosure for selecting another pair. The holdout is a single out-of-sample window, not a forecast. It freezes the current run's price series: no provider call, no save.
 
 ### Radar and the demo snapshot
 
