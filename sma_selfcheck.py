@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import trading_sim
+from daily_test_support import model_price_boundary
 
 
 FIRST = dt.date(2000, 1, 1)
@@ -109,7 +110,7 @@ class SmaHttpTests(unittest.TestCase):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.db_path = Path(directory, "runs.sqlite3")
         self.enterContext(patch.object(trading_sim, "DB", self.db_path))
-        self.enterContext(patch.object(trading_sim, "BENCHMARK_CACHE", {}))
+        self.enterContext(model_price_boundary())
         for target in ("trading_sim.twelve_data_api_key", "trading_sim.fetch_twelve_data",
                        "yahoo_fundamentals.lookup", "urllib.request.urlopen"):
             blocked = self.enterContext(patch(target, side_effect=ValueError(f"Unexpected external access: {target}")))

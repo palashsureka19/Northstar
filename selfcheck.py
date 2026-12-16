@@ -7,6 +7,9 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
 import trading_sim
+from daily_test_support import model_price_boundary
+_model_prices = model_price_boundary()
+_model_prices.start()
 from trading_sim import analyze, backtest, fetch_twelve_data, prices_from_csv, twelve_data_api_key
 from strategies import efficient_frontier, graham_strategy, graham_valuation, markov_regimes, monte_carlo, pairs_trading
 from options_model import price_option
@@ -117,18 +120,12 @@ graham_csv = "date,close\n" + "\n".join(f"{day},{price}" for day, price in graha
 benchmarked = analyze({**base_request, "csv": graham_csv, "kind": "graham_strategy", "eps": 5, "growth_percent": 5, "aaa_yield_percent": 4.4, "benchmark_csv": benchmark_csv})
 assert benchmarked["result"]["strategy"]["risk_metrics"]["treynor"] is not None
 assert analyze({"kind": "graham_valuation", "eps": 5, "growth_percent": 5, "aaa_yield_percent": 4.4, "market_price": 90})["result"]["estimated_value"] == 92.5
-with trading_sim.BENCHMARK_CACHE_LOCK:
-    trading_sim.BENCHMARK_CACHE.clear()
 for kind in ("pairs_trading", "efficient_frontier"):
-    with trading_sim.BENCHMARK_CACHE_LOCK:
-        trading_sim.BENCHMARK_CACHE.clear()
     with patch("trading_sim.fetch_twelve_data", side_effect=[sample_a, sample_b, sample_b]), patch("trading_sim.twelve_data_api_key", return_value="test") as key:
         response = analyze({"kind": kind, "tickers": ["AAA", "BBB"], "start": "2024-01-01", "end": "2024-04-30"})
     assert response["result"]["shared_bars"] == 110 and key.call_count == 3
     assert [item["label"] for item in response["result"]["comparisons"]][-1] == "SPY buy-and-hold"
 
-with trading_sim.BENCHMARK_CACHE_LOCK:
-    trading_sim.BENCHMARK_CACHE.clear()
 with patch("trading_sim.fetch_twelve_data", return_value=sample_b) as benchmark_fetch, patch("trading_sim.twelve_data_api_key", return_value="test"):
     first_benchmark = trading_sim.benchmark_points("SPY", None, dt.date(2024, 1, 1), dt.date(2024, 4, 30))
     second_benchmark = trading_sim.benchmark_points("SPY", None, dt.date(2024, 1, 1), dt.date(2024, 4, 30))
