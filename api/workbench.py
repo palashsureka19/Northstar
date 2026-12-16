@@ -73,7 +73,8 @@ class handler(BaseHTTPRequestHandler):
                 return self.respond(413, {'error': f'Hosted daily CSVs support up to {MAX_DAILY_ROWS:,} price rows per file.'})
             if action == 'yahoo-fundamentals':
                 from yahoo_fundamentals import lookup
-                result = lookup(str(fields.get('ticker', '')))
+                result = (lookup(str(fields.get('ticker', '')), mode='dcf')
+                          if fields.get('mode') == 'dcf' else lookup(str(fields.get('ticker', ''))))
             else:
                 from trading_sim import analyze, run_sma
                 result = run_sma(fields) if action == 'run' else analyze(fields)
