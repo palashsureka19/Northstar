@@ -71,8 +71,9 @@ The preview updates after edits; **Analyze** retries it. At 15 minutes, Monday 0
 ## Data, benchmarks, and limits
 
 - **Offline:** CSV-only backtests, manual valuation and option models, and the seeded market-making simulation need no data provider. Only successful SMA runs save to SQLite in the local app.
-- **Twelve Data:** Set `TWELVEDATA_API_KEY` in an ignored `.env` or the Python process environment for adjusted daily prices. Never put it in frontend configuration. Check your plan’s history and display limits.
-- **Benchmarks:** Provider runs default to `SPY` where supported. Replace it or uncheck **Use benchmark**. SMA keeps the separate reference under **Advanced settings**. Pasted SMA prices can compare against a second CSV offline; repaste it to rerun a saved comparison. A benchmark ticker on other CSV-based research can request Twelve Data prices.
+- **Private daily history:** Install `requirements.txt` for pinned `yfinance==1.8.0` and independent session validation with `pandas-market-calendars==5.7.2`. Local daily requests try Yahoo first, then Twelve Data automatically if Yahoo times out, is rate-limited, or returns invalid/incomplete history. Configure the fallback with `TWELVEDATA_API_KEY` in ignored `.env` or the server environment; never put keys in frontend configuration. Both providers require the pinned calendar; a missing/wrong Yahoo version can fall back to configured Twelve Data.
+- **Daily validation:** A request and its provider benchmark stay on one provider. Responses identify the actual provider, market, currency, adjustment basis, last session, fallback and stale status. Equities/ETFs use split/dividend-adjusted closes once; indices remain price-index closes. Missing or invalid data is rejected, not filled. A compatible memory-cached batch can be served as explicitly stale for up to 24 hours; otherwise the API reports an error. See the [daily-provider contract and smoke report](docs/DAILY-PROVIDER-HANDOFF.md).
+- **Benchmarks:** Omitting `market` preserves the US/SPY defaults. Explicit `market: "india"` (or `"IN"`) uses NSE mappings and `NIFTY50` where the old API defaulted to SPY; `"us"`/`"US"` selects US/USD. Replace or disable the benchmark as before. Pasted SMA prices can compare against a second CSV offline; a separately requested provider benchmark uses the daily-provider chain and carries its own provenance. CSV without an explicit market does not invent a currency or exchange.
 - **External sources:** Yahoo fundamentals lookup is optional (`python -m pip install -r requirements.txt`) and runs only on request. India Watch opens TradingView links on click. Its local clock does not check holidays or special sessions, and Northstar does not provide live quotes or institutional flows.
 
 ### Radar and the research labs
@@ -92,6 +93,7 @@ Run these checks from the repository root:
 
 ```sh
 python -B selfcheck.py
+python -B daily_prices_selfcheck.py
 python -B risk_selfcheck.py
 python -B market_selfcheck.py
 python -B sma_selfcheck.py

@@ -10,6 +10,8 @@ Use a **personal [Vercel Hobby](https://vercel.com/docs/plans/hobby) project** a
 
 `TWELVEDATA_API_KEY` is optional: leave it unset for CSV and manual workflows. Only add it as a **server-side** Vercel environment variable after checking that your provider plan covers the data and use case. Never prefix it with `VITE_`. Yahoo lookup and TradingView links contact their respective providers only when requested. Hosted requests have a 3 MiB body limit, up to 5,000 rows per daily CSV, a 4 MiB response limit, and a 60-second function limit.
 
+**Daily Yahoo history is disabled whenever `VERCEL=1`.** Public-display rights are unconfirmed; no environment switch enables it. Hosted daily history uses only appropriately licensed/configured Twelve Data, and cannot reuse a private Yahoo cache entry. This restriction does not change the existing user-triggered fundamentals route. CSV/manual models and the labeled synthetic Radar snapshot remain available. The safe export includes `daily_prices.py`, not caches, smoke output, or market data.
+
 ## Verify the hosted build locally
 
 ```sh
