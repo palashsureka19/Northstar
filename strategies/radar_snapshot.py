@@ -9,7 +9,7 @@ from pathlib import Path
 import random
 import tempfile
 
-from radar import rotate
+from strategies.radar import rotate
 
 SECTORS = ('Nifty Bank', 'Nifty Auto', 'Nifty Financial Services', 'Nifty FMCG', 'Nifty IT', 'Nifty Pharma')
 BASIS = 'Price-only index simulation'
@@ -102,7 +102,7 @@ def refresh_snapshot(output, *, csv_path=None, now=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--csv', help='Optional fresh local CSV: date followed by six to eight close columns')
-    parser.add_argument('--output', default=Path(__file__).parent / 'frontend/public/radar.json')
+    parser.add_argument('--output', default=Path(__file__).resolve().parents[1] / 'frontend/public/radar.json')
     args = parser.parse_args()
     try:
         result = refresh_snapshot(args.output, csv_path=args.csv)

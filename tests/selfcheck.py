@@ -6,13 +6,13 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
-import trading_sim
-from daily_test_support import model_price_boundary
+from backend import trading_sim
+from tests.daily_test_support import model_price_boundary
 _model_prices = model_price_boundary()
 _model_prices.start()
-from trading_sim import analyze, backtest, fetch_twelve_data, prices_from_csv, twelve_data_api_key
+from backend.trading_sim import analyze, backtest, fetch_twelve_data, prices_from_csv, twelve_data_api_key
 from strategies import efficient_frontier, graham_strategy, graham_valuation, markov_regimes, monte_carlo, pairs_trading
-from options_model import price_option
+from strategies.options_model import price_option
 
 prices = prices_from_csv("date,close\n2024-01-01,10\n2024-01-02,12\n2024-01-03,9\n2024-01-04,7\n2024-01-05,8\n")
 result = backtest(prices, 1, 2, 0, 0)
@@ -21,7 +21,7 @@ assert [trade["side"] for trade in result["trades"]] == ["BUY", "SELL"]
 assert [trade["date"] for trade in result["trades"]] == ["2024-01-03", "2024-01-04"]
 assert result["metrics"]["trades"] == 2
 assert result["risk_metrics"]["closed_trades"] == 1
-with tempfile.TemporaryDirectory() as directory, patch("trading_sim.DB", Path(directory, "runs.sqlite3")):
+with tempfile.TemporaryDirectory() as directory, patch("backend.trading_sim.DB", Path(directory, "runs.sqlite3")):
     trading_sim.init_db()
     trading_sim.save_run("TEST", "CSV import", {"result": result})
     assert trading_sim.recent_runs()[0]["metrics"] == result["metrics"]
@@ -39,18 +39,18 @@ else:
     raise AssertionError("HTML provider response must show a useful error")
 with tempfile.TemporaryDirectory() as directory:
     Path(directory, ".env").write_text("TWELVEDATA_API_KEY=test-key\n", encoding="utf-8")
-    with patch("trading_sim.ROOT", Path(directory)), patch.dict("os.environ", {}, clear=True):
+    with patch("backend.trading_sim.ROOT", Path(directory)), patch.dict("os.environ", {}, clear=True):
         assert twelve_data_api_key() == "test-key"
 
 payload = b'{"status":"ok","values":[{"datetime":"2024-01-03","close":"12"},{"datetime":"2024-01-01","close":"10"},{"datetime":"2024-01-02","close":"11"}]}'
-with patch("trading_sim.urllib.request.urlopen", return_value=io.BytesIO(payload)) as open_url:
+with patch("backend.trading_sim.urllib.request.urlopen", return_value=io.BytesIO(payload)) as open_url:
     fetched = fetch_twelve_data("AAPL", dt.date(2024, 1, 1), dt.date(2024, 1, 3), "test-key")
 request = open_url.call_args.args[0]
 params = parse_qs(urlparse(request.full_url).query)
 assert fetched == [(dt.date(2024, 1, 1), 10.0), (dt.date(2024, 1, 2), 11.0), (dt.date(2024, 1, 3), 12.0)]
 assert params["apikey"] == ["test-key"] and params["adjust"] == ["all"]
 
-with patch("trading_sim.urllib.request.urlopen", return_value=io.BytesIO(b'{"status":"error","message":"Invalid API key"}')):
+with patch("backend.trading_sim.urllib.request.urlopen", return_value=io.BytesIO(b'{"status":"error","message":"Invalid API key"}')):
     try:
         fetch_twelve_data("AAPL", dt.date(2024, 1, 1), dt.date(2024, 1, 3), "test-key")
     except ValueError as exc:
@@ -110,7 +110,7 @@ with_costs = graham_strategy(graham_prices[:5], 100, fee_bps=100, slippage_bps=1
 assert with_costs["metrics"]["ending_value"] == 16470.59
 csv_sample = "date,close\n" + "\n".join(f"{day},{price}" for day, price in sample_a)
 base_request = {"ticker": "AAA", "start": "2024-01-01", "end": "2024-04-30", "csv": csv_sample}
-with patch("trading_sim.fetch_twelve_data", return_value=sample_b), patch("trading_sim.twelve_data_api_key", return_value="test"):
+with patch("backend.trading_sim.fetch_twelve_data", return_value=sample_b), patch("backend.trading_sim.twelve_data_api_key", return_value="test"):
     monte_result = analyze({**base_request, "benchmark_ticker": "SPY", "kind": "monte_carlo", "paths": 100, "horizon": 20})["result"]
     markov_result = analyze({**base_request, "benchmark_ticker": "SPY", "kind": "markov_regimes"})["result"]
 assert monte_result["paths"] == 100 and [item["label"] for item in monte_result["comparisons"]] == ["AAA buy-and-hold", "SPY buy-and-hold"]
@@ -121,12 +121,12 @@ benchmarked = analyze({**base_request, "csv": graham_csv, "kind": "graham_strate
 assert benchmarked["result"]["strategy"]["risk_metrics"]["treynor"] is not None
 assert analyze({"kind": "graham_valuation", "eps": 5, "growth_percent": 5, "aaa_yield_percent": 4.4, "market_price": 90})["result"]["estimated_value"] == 92.5
 for kind in ("pairs_trading", "efficient_frontier"):
-    with patch("trading_sim.fetch_twelve_data", side_effect=[sample_a, sample_b, sample_b]), patch("trading_sim.twelve_data_api_key", return_value="test") as key:
+    with patch("backend.trading_sim.fetch_twelve_data", side_effect=[sample_a, sample_b, sample_b]), patch("backend.trading_sim.twelve_data_api_key", return_value="test") as key:
         response = analyze({"kind": kind, "tickers": ["AAA", "BBB"], "start": "2024-01-01", "end": "2024-04-30"})
     assert response["result"]["shared_bars"] == 110 and key.call_count == 3
     assert [item["label"] for item in response["result"]["comparisons"]][-1] == "SPY buy-and-hold"
 
-with patch("trading_sim.fetch_twelve_data", return_value=sample_b) as benchmark_fetch, patch("trading_sim.twelve_data_api_key", return_value="test"):
+with patch("backend.trading_sim.fetch_twelve_data", return_value=sample_b) as benchmark_fetch, patch("backend.trading_sim.twelve_data_api_key", return_value="test"):
     first_benchmark = trading_sim.benchmark_points("SPY", None, dt.date(2024, 1, 1), dt.date(2024, 4, 30))
     second_benchmark = trading_sim.benchmark_points("SPY", None, dt.date(2024, 1, 1), dt.date(2024, 4, 30))
 assert first_benchmark == second_benchmark and benchmark_fetch.call_count == 1
@@ -175,7 +175,7 @@ def rejects_analysis(payload, message):
         raise AssertionError(f"Expected analysis to reject {message}")
 
 
-with patch("trading_sim.twelve_data_api_key", side_effect=AssertionError("Unexpected provider lookup")):
+with patch("backend.trading_sim.twelve_data_api_key", side_effect=AssertionError("Unexpected provider lookup")):
     for kind, closes, expected in (
         ("momentum_trading", [100, 90, 110, 80, 120], [("2024-01-08", "2024-01-09", "BUY", 80), ("2024-01-09", "2024-01-10", "SELL", 120)]),
         ("trend_following", [100, 110, 90, 80, 70], [("2024-01-05", "2024-01-08", "BUY", 90), ("2024-01-08", "2024-01-09", "SELL", 80)]),
@@ -269,14 +269,14 @@ with patch("trading_sim.twelve_data_api_key", side_effect=AssertionError("Unexpe
     ):
         rejects_analysis({**market_request, **changes}, message)
 
-with patch("trading_sim.fetch_twelve_data", return_value=prices_from_csv(momentum_request["csv"])), patch("trading_sim.twelve_data_api_key", return_value="test-key") as key:
+with patch("backend.trading_sim.fetch_twelve_data", return_value=prices_from_csv(momentum_request["csv"])), patch("backend.trading_sim.twelve_data_api_key", return_value="test-key") as key:
     analyze({**momentum_request, "benchmark_ticker": "SPY"})
 assert key.call_count == 1, "A pasted CSV must not be cached as a provider benchmark"
 assert [item["label"] for item in spy_from_csv["comparisons"]] == ["SPY buy-and-hold"]
 
 provider_request = {key: value for key, value in momentum_request.items() if key != "csv"}
 provider_body = b'{"values":[{"datetime":"2024-01-10","close":"120"},{"datetime":"2024-01-09","close":"80"},{"datetime":"2024-01-08","close":"110"},{"datetime":"2024-01-05","close":"90"},{"datetime":"2024-01-04","close":"100"}]}'
-with patch("trading_sim.twelve_data_api_key", return_value="test-key"), patch("trading_sim.urllib.request.urlopen", return_value=io.BytesIO(provider_body)) as provider:
+with patch("backend.trading_sim.twelve_data_api_key", return_value="test-key"), patch("backend.trading_sim.urllib.request.urlopen", return_value=io.BytesIO(provider_body)) as provider:
     from_provider = analyze(provider_request)
 assert from_provider["source"] == "Twelve Data adjusted daily close" and from_provider["result"]["metrics"]["ending_value"] == 15000
 assert parse_qs(urlparse(provider.call_args.args[0].full_url).query)["symbol"] == ["DEMO"]

@@ -1,6 +1,6 @@
 import datetime as dt
 
-from market_watch import IST, snapshot
+from backend.market_watch import IST, snapshot
 
 
 open_window = snapshot(dt.datetime(2026, 12, 8, 10, 0, tzinfo=IST))

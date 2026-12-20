@@ -5,7 +5,7 @@ import statistics
 import unittest
 from unittest.mock import patch
 
-import trading_sim as app
+from backend import trading_sim as app
 import strategies
 
 FIRST = dt.date(2024, 1, 1)

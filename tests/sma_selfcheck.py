@@ -13,8 +13,8 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-import trading_sim
-from daily_test_support import model_price_boundary
+from backend import trading_sim
+from tests.daily_test_support import model_price_boundary
 
 
 FIRST = dt.date(2000, 1, 1)
@@ -111,8 +111,8 @@ class SmaHttpTests(unittest.TestCase):
         self.db_path = Path(directory, "runs.sqlite3")
         self.enterContext(patch.object(trading_sim, "DB", self.db_path))
         self.enterContext(model_price_boundary())
-        for target in ("trading_sim.twelve_data_api_key", "trading_sim.fetch_twelve_data",
-                       "yahoo_fundamentals.lookup", "urllib.request.urlopen"):
+        for target in ("backend.trading_sim.twelve_data_api_key", "backend.trading_sim.fetch_twelve_data",
+                       "backend.yahoo_fundamentals.lookup", "urllib.request.urlopen"):
             blocked = self.enterContext(patch(target, side_effect=ValueError(f"Unexpected external access: {target}")))
             self.addCleanup(blocked.assert_not_called)
         trading_sim.init_db()

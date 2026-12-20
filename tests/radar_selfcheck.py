@@ -2,7 +2,7 @@
 import datetime as dt
 import unittest
 
-from radar import rotate
+from strategies.radar import rotate
 
 
 class RadarTests(unittest.TestCase):

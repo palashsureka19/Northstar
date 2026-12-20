@@ -90,7 +90,7 @@ def main():
     seed.add_argument("--sparse-legacy", action="store_true", help="seed one legacy snapshot without chart data")
     args = parser.parse_args()
     root, db_dir = args.source_root.resolve(), args.temp_db_dir.resolve()
-    if not (root / "trading_sim.py").is_file() or not (root / "frontend" / "dist" / "index.html").is_file():
+    if not (root / "trading_sim.py").is_file() or not (root / "backend" / "trading_sim.py").is_file() or not (root / "frontend" / "dist" / "index.html").is_file():
         parser.error("source_root must contain trading_sim.py and built frontend/dist/index.html")
     if db_dir.is_relative_to(root):
         parser.error("temp_db_dir must be outside source_root")
@@ -100,11 +100,11 @@ def main():
 
     sys.addaudithook(deny_outbound)
     sys.path.insert(0, str(root))
-    import trading_sim as app
+    from backend import trading_sim as app
 
     app.twelve_data_api_key = lambda: FIXTURE_KEY
     app.urllib.request.urlopen = twelve_data_response
-    from daily_test_support import model_price_boundary
+    from tests.daily_test_support import model_price_boundary
     model_price_boundary(allow_http_fixture=True).start()
     sys.modules["yfinance"] = SimpleNamespace(Ticker=yahoo_ticker)
     fixed_ist = dt.datetime(2026, 12, 9, 10, tzinfo=app.market_watch.IST)

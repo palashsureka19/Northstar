@@ -2,15 +2,15 @@
 
 ## Project Structure
 
-`trading_sim.py` owns the loopback HTTP API, Twelve Data and CSV loading, SMA backtest, and SQLite storage. `strategies.py`, `options_model.py`, and `yahoo_fundamentals.py` implement research models and ticker lookup. The React dashboard lives in `frontend/src/`; Vite writes served assets to `frontend/dist/`. `selfcheck.py` contains deterministic assertions, and `docs/methodology.md` records model assumptions and limitations. Treat `trading_sim.sqlite3` as user data.
+`backend/trading_sim.py` owns the loopback HTTP API, Twelve Data and CSV loading, SMA backtest, and SQLite storage; root `trading_sim.py` remains a compatible launcher. `backend/` holds data adapters and ticker lookup (`daily_prices.py`, `market_watch.py`, `yahoo_fundamentals.py`). `strategies/` holds research models (`__init__.py`, `options_model.py`, `risk_metrics.py`, `intraday_map.py`, `radar.py`, `radar_snapshot.py`). The React dashboard lives in `frontend/src/`; Vite writes served assets to `frontend/dist/`. Offline checks live in `tests/`; `tests/selfcheck.py` contains deterministic assertions, and `docs/methodology.md` records model assumptions and limitations. Treat `trading_sim.sqlite3` as user data.
 
 ## Development Commands
 
 Run these from the repository root:
 
-- `python selfcheck.py` checks parsing, backtests, analysis routing, and saved-run reads without network access.
+- `python -B -m tests.selfcheck` checks parsing, backtests, analysis routing, and saved-run reads without network access.
 - `python -m pip install -r requirements.txt` installs yfinance for the user-triggered Yahoo Finance fundamentals lookup.
-- `python trading_sim.py` serves the built dashboard and API at `http://127.0.0.1:8765`.
+- `python trading_sim.py` serves the built dashboard and API at `http://127.0.0.1:8765` (launcher for `backend/trading_sim.py`).
 - `cd frontend; npm install; npm run build` installs UI packages and builds assets for Python to serve.
 - `cd frontend; npm run dev` starts Vite for UI development; `npm run lint` checks TypeScript and React code.
 
@@ -22,7 +22,7 @@ Use four spaces in Python, descriptive `snake_case` names, and `UPPER_CASE` cons
 
 ## Testing
 
-There is no coverage threshold. Run `python selfcheck.py` after backend changes and `npm run build` after UI changes. For UI work, exercise the affected flow with sample CSV data and inspect desktop and mobile layouts. Keep checks deterministic and avoid modifying existing saved runs during tests.
+There is no coverage threshold. Run `python -B -m tests.selfcheck` after backend changes and `npm run build` after UI changes. For UI work, exercise the affected flow with sample CSV data and inspect desktop and mobile layouts. Keep checks deterministic and avoid modifying existing saved runs during tests.
 
 ## Commits and Pull Requests
 

@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from radar_snapshot import build_snapshot, refresh_snapshot
+from strategies.radar_snapshot import build_snapshot, refresh_snapshot
+from strategies import radar
 
 
 class RadarSnapshotTests(unittest.TestCase):
@@ -18,7 +19,7 @@ class RadarSnapshotTests(unittest.TestCase):
         self.assertEqual(result['as_of'], result['curve'][-1]['date'])
         self.assertTrue(result['updated_at'].endswith('+00:00'))
         for key in ('as_of', 'cost_bps', 'curve', 'rebalances'):
-            self.assertEqual(result[key], __import__('radar').rotate(closes, sessions)[key])
+            self.assertEqual(result[key], radar.rotate(closes, sessions)[key])
 
     def test_failed_refresh_leaves_existing_snapshot_unchanged(self):
         with TemporaryDirectory() as directory:

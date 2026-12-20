@@ -53,11 +53,11 @@ Assumptions and data requirements are under **Method & limits** and in the [meth
 ## Verification
 
 ```sh
-python -B selfcheck.py
-python -B daily_prices_selfcheck.py
-python -B sma_selfcheck.py
-python -B lab_selfcheck.py
-python -B tests/vercel_selfcheck.py
+python -B -m tests.selfcheck
+python -B -m tests.daily_prices_selfcheck
+python -B -m tests.sma_selfcheck
+python -B -m tests.lab_selfcheck
+python -B -m tests.vercel_selfcheck
 npm --prefix frontend run lint
 npm --prefix frontend run build
 node tests/northstar_browser.cjs --capture
@@ -67,7 +67,7 @@ Browser checks use deterministic providers, an ephemeral server and a disposable
 
 ## Repository and deployment
 
-`trading_sim.py` owns the local API and persistence; `daily_prices.py` owns the provider chain. Models live in `strategies.py` and `options_model.py`; the React terminal is in `frontend/src/`.
+`backend/trading_sim.py` owns the local API and persistence; `backend/daily_prices.py` owns the provider chain. Models live in `strategies/`; the React terminal is in `frontend/src/`. Root `trading_sim.py` remains a compatible launcher.
 
 Keep `.env`, private CSVs, SQLite files, caches and credentials out of Git. Agent plans, handoffs and review logs belong in ignored `docs/local/`; maintained references stay in `docs/`. Do not blanket-ignore all Markdown.
 

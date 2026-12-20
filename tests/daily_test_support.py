@@ -1,8 +1,8 @@
 """Keep model/API self-checks offline; provider policy is tested separately."""
 from unittest.mock import Mock, patch
 
-import daily_prices
-import trading_sim as app
+from backend import daily_prices
+from backend import trading_sim as app
 
 
 def model_price_boundary(*, allow_http_fixture=False):

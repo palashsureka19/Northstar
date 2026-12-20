@@ -6,8 +6,10 @@ from tempfile import mkdtemp
 
 FILES = (
     'vercel.json', 'requirements.txt', 'api/workbench.py', 'trading_sim.py',
-    'intraday_map.py', 'market_watch.py', 'options_model.py', 'risk_metrics.py',
-    'strategies.py', 'yahoo_fundamentals.py', 'daily_prices.py',
+    'backend/__init__.py', 'backend/trading_sim.py', 'backend/daily_prices.py',
+    'backend/market_watch.py', 'backend/yahoo_fundamentals.py',
+    'strategies/__init__.py', 'strategies/intraday_map.py',
+    'strategies/options_model.py', 'strategies/risk_metrics.py',
     'frontend/index.html', 'frontend/package.json', 'frontend/package-lock.json',
     'frontend/tsconfig.json', 'frontend/tsconfig.app.json', 'frontend/tsconfig.node.json',
     'frontend/vite.config.ts', 'frontend/public/favicon.svg', 'frontend/public/icons.svg',

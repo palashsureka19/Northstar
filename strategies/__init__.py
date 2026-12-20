@@ -6,7 +6,7 @@ import math
 import random
 import statistics
 
-from risk_metrics import summarize_risk
+from strategies.risk_metrics import summarize_risk
 
 Prices = list[tuple[dt.date, float]]
 

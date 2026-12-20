@@ -51,7 +51,7 @@ class handler(BaseHTTPRequestHandler):
             return self.respond(400, {'error': 'Invalid request URL.'})
 
         if self.command == 'GET' and action == 'market-watch':
-            from market_watch import snapshot
+            from backend.market_watch import snapshot
             return self.respond(200, snapshot())
         if self.command != 'POST' or action not in POST_ACTIONS:
             return self.respond(404, {'error': 'Not found'})
@@ -72,11 +72,11 @@ class handler(BaseHTTPRequestHandler):
             ):
                 return self.respond(413, {'error': f'Hosted daily CSVs support up to {MAX_DAILY_ROWS:,} price rows per file.'})
             if action == 'yahoo-fundamentals':
-                from yahoo_fundamentals import lookup
+                from backend.yahoo_fundamentals import lookup
                 result = (lookup(str(fields.get('ticker', '')), mode='dcf')
                           if fields.get('mode') == 'dcf' else lookup(str(fields.get('ticker', ''))))
             else:
-                from trading_sim import analyze, run_sma
+                from backend.trading_sim import analyze, run_sma
                 result = run_sma(fields) if action == 'run' else analyze(fields)
             return self.respond(200, result)
         except ValueError as exc:

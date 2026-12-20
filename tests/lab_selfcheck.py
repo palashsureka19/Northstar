@@ -4,7 +4,7 @@ import math
 import unittest
 from unittest.mock import patch
 
-import trading_sim as app
+from backend import trading_sim as app
 
 
 class CaseChecks(unittest.TestCase):

@@ -10,8 +10,8 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-import trading_sim
-from intraday_map import seasonality_from_csv
+from backend import trading_sim
+from strategies.intraday_map import seasonality_from_csv
 
 
 HEADER = "timestamp,close\n"

@@ -16,8 +16,8 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
-import daily_prices as daily
-import trading_sim as app
+from backend import daily_prices as daily
+from backend import trading_sim as app
 START, END = dt.date(2024, 1, 2), dt.date(2024, 1, 10)
 DAYS = [START + dt.timedelta(days=i) for i in range(9) if (START + dt.timedelta(days=i)).weekday() < 5]
 

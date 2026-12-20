@@ -1,6 +1,6 @@
 """Deterministic checks for realized trade and daily equity risk measures."""
 
-from risk_metrics import closed_returns_from_orders, summarize_risk
+from strategies.risk_metrics import closed_returns_from_orders, summarize_risk
 
 equity = [
     {"date": "2024-01-01", "value": 100},

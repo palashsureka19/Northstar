@@ -8,8 +8,8 @@ import sys
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import daily_prices as daily
-import trading_sim as app
+from backend import daily_prices as daily
+from backend import trading_sim as app
 
 
 def main():

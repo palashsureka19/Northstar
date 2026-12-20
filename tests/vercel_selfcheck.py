@@ -62,11 +62,11 @@ class HostedChecks(unittest.TestCase):
             self.assertEqual(status, 200, payload)
             self.assertTrue(payload['result']['synthetic'])
             self.assertEqual(self.request(port, '/api/workbench?action=market-watch')[1]['region'], 'India')
-            with patch('yahoo_fundamentals.lookup', return_value={'ticker': 'AAPL', 'market_price': 42}):
+            with patch('backend.yahoo_fundamentals.lookup', return_value={'ticker': 'AAPL', 'market_price': 42}):
                 self.assertEqual(self.request(port, '/api/yahoo-fundamentals', {'ticker': 'AAPL'}), (200, {'ticker': 'AAPL', 'market_price': 42}))
 
     def test_invalid_requests_are_rejected_before_computation(self):
-        with self.service('1') as port, patch('trading_sim.analyze', side_effect=AssertionError('Invalid request reached the model')):
+        with self.service('1') as port, patch('backend.trading_sim.analyze', side_effect=AssertionError('Invalid request reached the model')):
             path = '/api/analyze'
             self.assertEqual(self.request(port, path, {}, {'Content-Type': 'text/plain'})[0], 415)
             self.assertEqual(self.request(port, path, {}, {'Content-Type': 'application/json', 'Content-Length': str(3 * 1024 * 1024 + 1)})[0], 413)
@@ -75,7 +75,7 @@ class HostedChecks(unittest.TestCase):
             self.assertEqual(self.request(port, '/api/workbench?action=unknown', {})[0], 404)
 
     def test_hosted_provider_credentials_are_environment_only(self):
-        import trading_sim
+        from backend import trading_sim
         with TemporaryDirectory() as temp, patch.object(trading_sim, 'ROOT', Path(temp)):
             (Path(temp) / '.env').write_text('TWELVEDATA_API_KEY=fixture-not-a-real-key', encoding='utf-8')
             with patch.dict(os.environ, {'VERCEL': '1', 'TWELVEDATA_API_KEY': ''}):
@@ -99,7 +99,7 @@ class HostedChecks(unittest.TestCase):
             radar = json.loads((output / 'frontend/public/radar.json').read_text(encoding='utf-8'))
             self.assertIs(radar['demo'], True)
             self.assertEqual(radar['as_of'], radar['curve'][-1]['date'])
-            self.assertTrue({'vercel.json', 'api/workbench.py', 'trading_sim.py', 'frontend/src/App.tsx', 'frontend/package-lock.json'}.issubset(actual))
+            self.assertTrue({'vercel.json', 'api/workbench.py', 'trading_sim.py', 'backend/trading_sim.py', 'backend/daily_prices.py', 'strategies/__init__.py', 'frontend/src/App.tsx', 'frontend/package-lock.json'}.issubset(actual))
             for name in actual:
                 self.assertFalse(any(part.startswith('.') for part in name.split('/')), name)
                 self.assertFalse(name.endswith(('.csv', '.sqlite3', '.log')), name)

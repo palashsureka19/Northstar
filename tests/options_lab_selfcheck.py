@@ -2,8 +2,8 @@
 import unittest
 from unittest.mock import patch
 
-import trading_sim as app
-from options_model import price_option
+from backend import trading_sim as app
+from strategies.options_model import price_option
 
 
 class OptionsLabTests(unittest.TestCase):
