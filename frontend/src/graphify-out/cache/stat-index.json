@@ -1,1 +1,164 @@
-{"App.css":{"size":2891,"mtime_ns":1796671580461820000,"indexed_at_ns":1796751601029979600,"hashes":{"App.css":"b508b4b6f2cdf0d19bc3fc7433da6fd22e11c848a78d2856f28e361739f39f7f"},"word_count":329},"App.tsx":{"size":48122,"mtime_ns":1796751021816226800,"indexed_at_ns":1796751601032005800,"hashes":{"App.tsx":"d0ef38da2d41653815c89e850435d8fff476f8bf30fafbe5e817d2d70678a13c"},"word_count":3957},"MarketWatch.tsx":{"size":6045,"mtime_ns":1796698413185642900,"indexed_at_ns":1796751601034910800,"hashes":{"MarketWatch.tsx":"6da62f7ab1219e6e4b65dd636e9eca02a2e3037921651ba6cc17707c87522acf"},"word_count":542},"assets/react.svg":{"size":4126,"mtime_ns":1796671581016313600,"indexed_at_ns":1796751601038105800,"hashes":{"assets/react.svg":"eefa698d38d29569d4a8bba0b45ab926905605aa7bb2a50f1a990ee00057b95d"},"word_count":366},"assets/vite.svg":{"size":8709,"mtime_ns":1796671581079031500,"indexed_at_ns":1796751601039840100,"hashes":{"assets/vite.svg":"dae4eacaa8d3e9f1517a56ff1ec48a7910c19b5e5937dd4a8f3279ad6c3944b6"},"word_count":439},"components/FrontierChart.tsx":{"size":5639,"mtime_ns":1796731230296620300,"indexed_at_ns":1796751601041527300,"hashes":{"components/FrontierChart.tsx":"83d67e823dfd595a88cc288e38c16ea8ab36481a628455841509dd79221daa6d"},"word_count":612},"components/MonteCarloChart.tsx":{"size":5981,"mtime_ns":1796731230293839200,"indexed_at_ns":1796751601043348400,"hashes":{"components/MonteCarloChart.tsx":"bcf999920517f24085781b91ae1120517769a772bc96df052913d03700e694d4"},"word_count":725},"components/OptionsChart.tsx":{"size":5040,"mtime_ns":1796731524775592900,"indexed_at_ns":1796751601045219700,"hashes":{"components/OptionsChart.tsx":"d0b51aaaa7b648534c75969e3ab15f670aa36663550d717e05048bec8d98c735"},"word_count":545},"components/TimeSeriesChart.tsx":{"size":8235,"mtime_ns":1796731425021458100,"indexed_at_ns":1796751601046992400,"hashes":{"components/TimeSeriesChart.tsx":"e823ea4e8a012c4f1d02d680c73ae9f67af6a34c18b67151e855269de1ba5527"},"word_count":870},"components/ui/badge.tsx":{"size":1855,"mtime_ns":1796672526797413000,"indexed_at_ns":1796751601049211700,"hashes":{"components/ui/badge.tsx":"8854f29a6544e6780efb3fa6df09f641a754eecf368147b3481b7b8d65ed18e5"},"word_count":147},"components/ui/button.tsx":{"size":3375,"mtime_ns":1796672526777550300,"indexed_at_ns":1796751601050936300,"hashes":{"components/ui/button.tsx":"96f15a544631534c2e1573d2d7a36817239fb1ddcf537ddec020dd82a8de3f92"},"word_count":214},"components/ui/card.tsx":{"size":2607,"mtime_ns":1796672526771014800,"indexed_at_ns":1796751601052613600,"hashes":{"components/ui/card.tsx":"ef27301ef17b704192b62016cef0880c7b984e9813a304fae1ce8c9eb1cd0edf"},"word_count":203},"components/ui/input.tsx":{"size":958,"mtime_ns":1796672526780281300,"indexed_at_ns":1796751601054289500,"hashes":{"components/ui/input.tsx":"2a96f1b47f1f0f43099f8770f135c9520a28d65e113d883066f1ee900d8216cc"},"word_count":71},"components/ui/label.tsx":{"size":596,"mtime_ns":1796672526785320700,"indexed_at_ns":1796751601056055500,"hashes":{"components/ui/label.tsx":"4363f6392c61516465c6ab0d18f318d624a499ab6c9ac4bc4cae873a655f4957"},"word_count":56},"components/ui/textarea.tsx":{"size":832,"mtime_ns":1796672526788666300,"indexed_at_ns":1796751601057905700,"hashes":{"components/ui/textarea.tsx":"22778fa6aca5831687490073e0323bb1b8e9efa5b32c00cbe33ef0b48d13c3cb"},"word_count":62},"index.css":{"size":51819,"mtime_ns":1796751021816226800,"indexed_at_ns":1796751601059634900,"hashes":{"index.css":"5765100ec6fcd4b3636f561248217dcc5eb37553ba5e8e317ffc889c18f3d8be"},"word_count":950},"main.tsx":{"size":230,"mtime_ns":1796671581213103000,"indexed_at_ns":1796751601061710200,"hashes":{"main.tsx":"cd197243817792bff28e7934f4c5d77844200d7fbc246917f56d1e5cbc9c0947"},"word_count":24},"market-watch.css":{"size":2206,"mtime_ns":1796698460590896800,"indexed_at_ns":1796751601063397700,"hashes":{"market-watch.css":"433ebf4a52ec8661b3196bb5a3833b232796855089015b20f5c503d9760025de"},"word_count":36}}
+{
+  "App.css": {
+    "size": 2891,
+    "mtime_ns": 1796671580461820000,
+    "indexed_at_ns": 1796751601029979600,
+    "hashes": {
+      "App.css": "b508b4b6f2cdf0d19bc3fc7433da6fd22e11c848a78d2856f28e361739f39f7f"
+    },
+    "word_count": 329
+  },
+  "App.tsx": {
+    "size": 48122,
+    "mtime_ns": 1796751021816226800,
+    "indexed_at_ns": 1796751601032005800,
+    "hashes": {
+      "App.tsx": "d0ef38da2d41653815c89e850435d8fff476f8bf30fafbe5e817d2d70678a13c"
+    },
+    "word_count": 3957
+  },
+  "MarketWatch.tsx": {
+    "size": 6045,
+    "mtime_ns": 1796698413185642900,
+    "indexed_at_ns": 1796751601034910800,
+    "hashes": {
+      "MarketWatch.tsx": "6da62f7ab1219e6e4b65dd636e9eca02a2e3037921651ba6cc17707c87522acf"
+    },
+    "word_count": 542
+  },
+  "assets/react.svg": {
+    "size": 4126,
+    "mtime_ns": 1796671581016313600,
+    "indexed_at_ns": 1796751601038105800,
+    "hashes": {
+      "assets/react.svg": "eefa698d38d29569d4a8bba0b45ab926905605aa7bb2a50f1a990ee00057b95d"
+    },
+    "word_count": 366
+  },
+  "assets/vite.svg": {
+    "size": 8709,
+    "mtime_ns": 1796671581079031500,
+    "indexed_at_ns": 1796751601039840100,
+    "hashes": {
+      "assets/vite.svg": "dae4eacaa8d3e9f1517a56ff1ec48a7910c19b5e5937dd4a8f3279ad6c3944b6"
+    },
+    "word_count": 439
+  },
+  "components/FrontierChart.tsx": {
+    "size": 5639,
+    "mtime_ns": 1796731230296620300,
+    "indexed_at_ns": 1796751601041527300,
+    "hashes": {
+      "components/FrontierChart.tsx": "83d67e823dfd595a88cc288e38c16ea8ab36481a628455841509dd79221daa6d"
+    },
+    "word_count": 612
+  },
+  "components/MonteCarloChart.tsx": {
+    "size": 5981,
+    "mtime_ns": 1796731230293839200,
+    "indexed_at_ns": 1796751601043348400,
+    "hashes": {
+      "components/MonteCarloChart.tsx": "bcf999920517f24085781b91ae1120517769a772bc96df052913d03700e694d4"
+    },
+    "word_count": 725
+  },
+  "components/OptionsChart.tsx": {
+    "size": 5040,
+    "mtime_ns": 1796731524775592900,
+    "indexed_at_ns": 1796751601045219700,
+    "hashes": {
+      "components/OptionsChart.tsx": "d0b51aaaa7b648534c75969e3ab15f670aa36663550d717e05048bec8d98c735"
+    },
+    "word_count": 545
+  },
+  "components/TimeSeriesChart.tsx": {
+    "size": 8235,
+    "mtime_ns": 1796731425021458100,
+    "indexed_at_ns": 1796751601046992400,
+    "hashes": {
+      "components/TimeSeriesChart.tsx": "e823ea4e8a012c4f1d02d680c73ae9f67af6a34c18b67151e855269de1ba5527"
+    },
+    "word_count": 870
+  },
+  "components/ui/badge.tsx": {
+    "size": 1855,
+    "mtime_ns": 1796672526797413000,
+    "indexed_at_ns": 1796751601049211700,
+    "hashes": {
+      "components/ui/badge.tsx": "8854f29a6544e6780efb3fa6df09f641a754eecf368147b3481b7b8d65ed18e5"
+    },
+    "word_count": 147
+  },
+  "components/ui/button.tsx": {
+    "size": 3375,
+    "mtime_ns": 1796672526777550300,
+    "indexed_at_ns": 1796751601050936300,
+    "hashes": {
+      "components/ui/button.tsx": "96f15a544631534c2e1573d2d7a36817239fb1ddcf537ddec020dd82a8de3f92"
+    },
+    "word_count": 214
+  },
+  "components/ui/card.tsx": {
+    "size": 2607,
+    "mtime_ns": 1796672526771014800,
+    "indexed_at_ns": 1796751601052613600,
+    "hashes": {
+      "components/ui/card.tsx": "ef27301ef17b704192b62016cef0880c7b984e9813a304fae1ce8c9eb1cd0edf"
+    },
+    "word_count": 203
+  },
+  "components/ui/input.tsx": {
+    "size": 958,
+    "mtime_ns": 1796672526780281300,
+    "indexed_at_ns": 1796751601054289500,
+    "hashes": {
+      "components/ui/input.tsx": "2a96f1b47f1f0f43099f8770f135c9520a28d65e113d883066f1ee900d8216cc"
+    },
+    "word_count": 71
+  },
+  "components/ui/label.tsx": {
+    "size": 596,
+    "mtime_ns": 1796672526785320700,
+    "indexed_at_ns": 1796751601056055500,
+    "hashes": {
+      "components/ui/label.tsx": "4363f6392c61516465c6ab0d18f318d624a499ab6c9ac4bc4cae873a655f4957"
+    },
+    "word_count": 56
+  },
+  "components/ui/textarea.tsx": {
+    "size": 832,
+    "mtime_ns": 1796672526788666300,
+    "indexed_at_ns": 1796751601057905700,
+    "hashes": {
+      "components/ui/textarea.tsx": "22778fa6aca5831687490073e0323bb1b8e9efa5b32c00cbe33ef0b48d13c3cb"
+    },
+    "word_count": 62
+  },
+  "index.css": {
+    "size": 51819,
+    "mtime_ns": 1796751021816226800,
+    "indexed_at_ns": 1796751601059634900,
+    "hashes": {
+      "index.css": "5765100ec6fcd4b3636f561248217dcc5eb37553ba5e8e317ffc889c18f3d8be"
+    },
+    "word_count": 950
+  },
+  "main.tsx": {
+    "size": 230,
+    "mtime_ns": 1796671581213103000,
+    "indexed_at_ns": 1796751601061710200,
+    "hashes": {
+      "main.tsx": "cd197243817792bff28e7934f4c5d77844200d7fbc246917f56d1e5cbc9c0947"
+    },
+    "word_count": 24
+  },
+  "market-watch.css": {
+    "size": 2206,
+    "mtime_ns": 1796698460590896800,
+    "indexed_at_ns": 1796751601063397700,
+    "hashes": {
+      "market-watch.css": "433ebf4a52ec8661b3196bb5a3833b232796855089015b20f5c503d9760025de"
+    },
+    "word_count": 36
+  }
+}

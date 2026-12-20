@@ -10,14 +10,8 @@
       "start": "2024-12-31",
       "signal": "2025-03-31",
       "fill": "2025-04-01",
-      "holdings": [
-        "Nifty Pharma",
-        "Nifty Auto"
-      ],
-      "entered": [
-        "Nifty Pharma",
-        "Nifty Auto"
-      ],
+      "holdings": ["Nifty Pharma", "Nifty Auto"],
+      "entered": ["Nifty Pharma", "Nifty Auto"],
       "exited": [],
       "ranks": [
         {
@@ -54,16 +48,9 @@
       "start": "2025-01-31",
       "signal": "2025-04-30",
       "fill": "2025-05-01",
-      "holdings": [
-        "Nifty Bank",
-        "Nifty Pharma"
-      ],
-      "entered": [
-        "Nifty Bank"
-      ],
-      "exited": [
-        "Nifty Auto"
-      ],
+      "holdings": ["Nifty Bank", "Nifty Pharma"],
+      "entered": ["Nifty Bank"],
+      "exited": ["Nifty Auto"],
       "ranks": [
         {
           "name": "Nifty Bank",
@@ -92,25 +79,16 @@
       ],
       "rotation_cost": 0.0009805505451174965,
       "rotation_traded": 0.9805505451174964,
-      "basket_cost": 1.937807740457473e-05,
+      "basket_cost": 1.937807740457473e-5,
       "basket_traded": 0.01937807740457473
     },
     {
       "start": "2025-02-28",
       "signal": "2025-05-30",
       "fill": "2025-06-02",
-      "holdings": [
-        "Nifty FMCG",
-        "Nifty Financial Services"
-      ],
-      "entered": [
-        "Nifty FMCG",
-        "Nifty Financial Services"
-      ],
-      "exited": [
-        "Nifty Bank",
-        "Nifty Pharma"
-      ],
+      "holdings": ["Nifty FMCG", "Nifty Financial Services"],
+      "entered": ["Nifty FMCG", "Nifty Financial Services"],
+      "exited": ["Nifty Bank", "Nifty Pharma"],
       "ranks": [
         {
           "name": "Nifty FMCG",
@@ -139,25 +117,16 @@
       ],
       "rotation_cost": 0.0020328722731540114,
       "rotation_traded": 2.032872273154011,
-      "basket_cost": 2.2334216819686117e-05,
+      "basket_cost": 2.2334216819686117e-5,
       "basket_traded": 0.022334216819686115
     },
     {
       "start": "2025-03-31",
       "signal": "2025-06-30",
       "fill": "2025-07-01",
-      "holdings": [
-        "Nifty Pharma",
-        "Nifty Bank"
-      ],
-      "entered": [
-        "Nifty Pharma",
-        "Nifty Bank"
-      ],
-      "exited": [
-        "Nifty FMCG",
-        "Nifty Financial Services"
-      ],
+      "holdings": ["Nifty Pharma", "Nifty Bank"],
+      "entered": ["Nifty Pharma", "Nifty Bank"],
+      "exited": ["Nifty FMCG", "Nifty Financial Services"],
       "ranks": [
         {
           "name": "Nifty Pharma",
@@ -186,17 +155,14 @@
       ],
       "rotation_cost": 0.001984925466709472,
       "rotation_traded": 1.984925466709472,
-      "basket_cost": 3.0863108697393974e-05,
+      "basket_cost": 3.0863108697393974e-5,
       "basket_traded": 0.030863108697393976
     },
     {
       "start": "2025-04-30",
       "signal": "2025-07-31",
       "fill": "2025-08-01",
-      "holdings": [
-        "Nifty Pharma",
-        "Nifty Bank"
-      ],
+      "holdings": ["Nifty Pharma", "Nifty Bank"],
       "entered": [],
       "exited": [],
       "ranks": [
@@ -225,19 +191,16 @@
           "momentum": -0.07326353285341902
         }
       ],
-      "rotation_cost": 1.4181024441102808e-05,
+      "rotation_cost": 1.4181024441102808e-5,
       "rotation_traded": 0.014181024441102807,
-      "basket_cost": 2.7467564915685668e-05,
+      "basket_cost": 2.7467564915685668e-5,
       "basket_traded": 0.027467564915685666
     },
     {
       "start": "2025-05-30",
       "signal": "2025-08-29",
       "fill": "2025-09-01",
-      "holdings": [
-        "Nifty Pharma",
-        "Nifty Bank"
-      ],
+      "holdings": ["Nifty Pharma", "Nifty Bank"],
       "entered": [],
       "exited": [],
       "ranks": [
@@ -266,19 +229,16 @@
           "momentum": -0.06397064378057638
         }
       ],
-      "rotation_cost": 2.9814421921450675e-05,
+      "rotation_cost": 2.9814421921450675e-5,
       "rotation_traded": 0.029814421921450673,
-      "basket_cost": 1.4784224797676187e-05,
+      "basket_cost": 1.4784224797676187e-5,
       "basket_traded": 0.014784224797676188
     },
     {
       "start": "2025-06-30",
       "signal": "2025-09-30",
       "fill": "2025-10-01",
-      "holdings": [
-        "Nifty Pharma",
-        "Nifty Bank"
-      ],
+      "holdings": ["Nifty Pharma", "Nifty Bank"],
       "entered": [],
       "exited": [],
       "ranks": [
@@ -307,25 +267,18 @@
           "momentum": -0.0599080532177273
         }
       ],
-      "rotation_cost": 2.0979106852514474e-05,
+      "rotation_cost": 2.0979106852514474e-5,
       "rotation_traded": 0.020979106852514473,
-      "basket_cost": 1.51111034577196e-05,
+      "basket_cost": 1.51111034577196e-5,
       "basket_traded": 0.015111103457719599
     },
     {
       "start": "2025-07-31",
       "signal": "2025-10-31",
       "fill": "2025-11-03",
-      "holdings": [
-        "Nifty Pharma",
-        "Nifty Financial Services"
-      ],
-      "entered": [
-        "Nifty Financial Services"
-      ],
-      "exited": [
-        "Nifty Bank"
-      ],
+      "holdings": ["Nifty Pharma", "Nifty Financial Services"],
+      "entered": ["Nifty Financial Services"],
+      "exited": ["Nifty Bank"],
       "ranks": [
         {
           "name": "Nifty Pharma",
@@ -354,23 +307,16 @@
       ],
       "rotation_cost": 0.0010444220021684535,
       "rotation_traded": 1.0444220021684534,
-      "basket_cost": 3.422322680795431e-05,
+      "basket_cost": 3.422322680795431e-5,
       "basket_traded": 0.03422322680795431
     },
     {
       "start": "2025-08-29",
       "signal": "2025-11-28",
       "fill": "2025-12-01",
-      "holdings": [
-        "Nifty Pharma",
-        "Nifty Bank"
-      ],
-      "entered": [
-        "Nifty Bank"
-      ],
-      "exited": [
-        "Nifty Financial Services"
-      ],
+      "holdings": ["Nifty Pharma", "Nifty Bank"],
+      "entered": ["Nifty Bank"],
+      "exited": ["Nifty Financial Services"],
       "ranks": [
         {
           "name": "Nifty Pharma",
@@ -399,23 +345,16 @@
       ],
       "rotation_cost": 0.001084349745392673,
       "rotation_traded": 1.084349745392673,
-      "basket_cost": 4.1915578493803866e-05,
+      "basket_cost": 4.1915578493803866e-5,
       "basket_traded": 0.04191557849380387
     },
     {
       "start": "2025-09-30",
       "signal": "2025-12-31",
       "fill": "2026-01-01",
-      "holdings": [
-        "Nifty Auto",
-        "Nifty Bank"
-      ],
-      "entered": [
-        "Nifty Auto"
-      ],
-      "exited": [
-        "Nifty Pharma"
-      ],
+      "holdings": ["Nifty Auto", "Nifty Bank"],
+      "entered": ["Nifty Auto"],
+      "exited": ["Nifty Pharma"],
       "ranks": [
         {
           "name": "Nifty Auto",
@@ -444,17 +383,14 @@
       ],
       "rotation_cost": 0.001109467372924671,
       "rotation_traded": 1.109467372924671,
-      "basket_cost": 4.559229086944591e-05,
+      "basket_cost": 4.559229086944591e-5,
       "basket_traded": 0.04559229086944591
     },
     {
       "start": "2025-10-31",
       "signal": "2026-01-30",
       "fill": "2026-02-02",
-      "holdings": [
-        "Nifty Auto",
-        "Nifty Bank"
-      ],
+      "holdings": ["Nifty Auto", "Nifty Bank"],
       "entered": [],
       "exited": [],
       "ranks": [
@@ -483,25 +419,18 @@
           "momentum": -0.08317169775007704
         }
       ],
-      "rotation_cost": 1.4984334959358137e-05,
+      "rotation_cost": 1.4984334959358137e-5,
       "rotation_traded": 0.014984334959358137,
-      "basket_cost": 2.1324261378609404e-05,
+      "basket_cost": 2.1324261378609404e-5,
       "basket_traded": 0.021324261378609405
     },
     {
       "start": "2025-11-28",
       "signal": "2026-02-27",
       "fill": "2026-03-02",
-      "holdings": [
-        "Nifty IT",
-        "Nifty Bank"
-      ],
-      "entered": [
-        "Nifty IT"
-      ],
-      "exited": [
-        "Nifty Auto"
-      ],
+      "holdings": ["Nifty IT", "Nifty Bank"],
+      "entered": ["Nifty IT"],
+      "exited": ["Nifty Auto"],
       "ranks": [
         {
           "name": "Nifty IT",
@@ -530,23 +459,16 @@
       ],
       "rotation_cost": 0.0010631283495832783,
       "rotation_traded": 1.0631283495832784,
-      "basket_cost": 2.1537449031028445e-05,
+      "basket_cost": 2.1537449031028445e-5,
       "basket_traded": 0.021537449031028444
     },
     {
       "start": "2025-12-31",
       "signal": "2026-03-31",
       "fill": "2026-04-01",
-      "holdings": [
-        "Nifty IT",
-        "Nifty FMCG"
-      ],
-      "entered": [
-        "Nifty FMCG"
-      ],
-      "exited": [
-        "Nifty Bank"
-      ],
+      "holdings": ["Nifty IT", "Nifty FMCG"],
+      "entered": ["Nifty FMCG"],
+      "exited": ["Nifty Bank"],
       "ranks": [
         {
           "name": "Nifty IT",
@@ -575,23 +497,16 @@
       ],
       "rotation_cost": 0.001017434980874729,
       "rotation_traded": 1.0174349808747292,
-      "basket_cost": 2.246438429986719e-05,
+      "basket_cost": 2.246438429986719e-5,
       "basket_traded": 0.02246438429986719
     },
     {
       "start": "2026-01-30",
       "signal": "2026-04-30",
       "fill": "2026-05-01",
-      "holdings": [
-        "Nifty Auto",
-        "Nifty FMCG"
-      ],
-      "entered": [
-        "Nifty Auto"
-      ],
-      "exited": [
-        "Nifty IT"
-      ],
+      "holdings": ["Nifty Auto", "Nifty FMCG"],
+      "entered": ["Nifty Auto"],
+      "exited": ["Nifty IT"],
       "ranks": [
         {
           "name": "Nifty Auto",
@@ -620,23 +535,16 @@
       ],
       "rotation_cost": 0.0009838905449449735,
       "rotation_traded": 0.9838905449449735,
-      "basket_cost": 2.74669915783059e-05,
+      "basket_cost": 2.74669915783059e-5,
       "basket_traded": 0.0274669915783059
     },
     {
       "start": "2026-02-27",
       "signal": "2026-05-29",
       "fill": "2026-06-01",
-      "holdings": [
-        "Nifty Financial Services",
-        "Nifty Auto"
-      ],
-      "entered": [
-        "Nifty Financial Services"
-      ],
-      "exited": [
-        "Nifty FMCG"
-      ],
+      "holdings": ["Nifty Financial Services", "Nifty Auto"],
+      "entered": ["Nifty Financial Services"],
+      "exited": ["Nifty FMCG"],
       "ranks": [
         {
           "name": "Nifty Financial Services",
@@ -665,23 +573,16 @@
       ],
       "rotation_cost": 0.0009356985627577833,
       "rotation_traded": 0.9356985627577833,
-      "basket_cost": 3.5768711687150015e-05,
+      "basket_cost": 3.5768711687150015e-5,
       "basket_traded": 0.03576871168715001
     },
     {
       "start": "2026-03-31",
       "signal": "2026-06-30",
       "fill": "2026-07-01",
-      "holdings": [
-        "Nifty Bank",
-        "Nifty Financial Services"
-      ],
-      "entered": [
-        "Nifty Bank"
-      ],
-      "exited": [
-        "Nifty Auto"
-      ],
+      "holdings": ["Nifty Bank", "Nifty Financial Services"],
+      "entered": ["Nifty Bank"],
+      "exited": ["Nifty Auto"],
       "ranks": [
         {
           "name": "Nifty Bank",
@@ -710,17 +611,14 @@
       ],
       "rotation_cost": 0.0009044191483688145,
       "rotation_traded": 0.9044191483688144,
-      "basket_cost": 4.51808744416512e-05,
+      "basket_cost": 4.51808744416512e-5,
       "basket_traded": 0.0451808744416512
     },
     {
       "start": "2026-04-30",
       "signal": "2026-07-31",
       "fill": "2026-08-03",
-      "holdings": [
-        "Nifty Bank",
-        "Nifty Financial Services"
-      ],
+      "holdings": ["Nifty Bank", "Nifty Financial Services"],
       "entered": [],
       "exited": [],
       "ranks": [
@@ -749,25 +647,18 @@
           "momentum": -0.08044896074706664
         }
       ],
-      "rotation_cost": 3.73424117566597e-05,
+      "rotation_cost": 3.73424117566597e-5,
       "rotation_traded": 0.0373424117566597,
-      "basket_cost": 4.033488666621274e-05,
+      "basket_cost": 4.033488666621274e-5,
       "basket_traded": 0.04033488666621274
     },
     {
       "start": "2026-05-29",
       "signal": "2026-08-31",
       "fill": "2026-09-01",
-      "holdings": [
-        "Nifty Bank",
-        "Nifty FMCG"
-      ],
-      "entered": [
-        "Nifty FMCG"
-      ],
-      "exited": [
-        "Nifty Financial Services"
-      ],
+      "holdings": ["Nifty Bank", "Nifty FMCG"],
+      "entered": ["Nifty FMCG"],
+      "exited": ["Nifty Financial Services"],
       "ranks": [
         {
           "name": "Nifty Bank",
@@ -796,17 +687,14 @@
       ],
       "rotation_cost": 0.0008903066042840015,
       "rotation_traded": 0.8903066042840015,
-      "basket_cost": 3.276926694782345e-05,
+      "basket_cost": 3.276926694782345e-5,
       "basket_traded": 0.03276926694782345
     },
     {
       "start": "2026-06-30",
       "signal": "2026-09-30",
       "fill": "2026-10-01",
-      "holdings": [
-        "Nifty FMCG",
-        "Nifty Bank"
-      ],
+      "holdings": ["Nifty FMCG", "Nifty Bank"],
       "entered": [],
       "exited": [],
       "ranks": [
@@ -835,25 +723,18 @@
           "momentum": -0.11524300110120267
         }
       ],
-      "rotation_cost": 2.0823850758794895e-06,
+      "rotation_cost": 2.0823850758794895e-6,
       "rotation_traded": 0.0020823850758794893,
-      "basket_cost": 3.3195804752889554e-05,
+      "basket_cost": 3.3195804752889554e-5,
       "basket_traded": 0.03319580475288955
     },
     {
       "start": "2026-07-31",
       "signal": "2026-10-30",
       "fill": "2026-11-02",
-      "holdings": [
-        "Nifty Pharma",
-        "Nifty FMCG"
-      ],
-      "entered": [
-        "Nifty Pharma"
-      ],
-      "exited": [
-        "Nifty Bank"
-      ],
+      "holdings": ["Nifty Pharma", "Nifty FMCG"],
+      "entered": ["Nifty Pharma"],
+      "exited": ["Nifty Bank"],
       "ranks": [
         {
           "name": "Nifty Pharma",
@@ -882,25 +763,16 @@
       ],
       "rotation_cost": 0.0008924201467465731,
       "rotation_traded": 0.8924201467465731,
-      "basket_cost": 3.1117765307135644e-05,
+      "basket_cost": 3.1117765307135644e-5,
       "basket_traded": 0.031117765307135642
     },
     {
       "start": "2026-08-31",
       "signal": "2026-11-30",
       "fill": "2026-12-01",
-      "holdings": [
-        "Nifty Auto",
-        "Nifty Bank"
-      ],
-      "entered": [
-        "Nifty Auto",
-        "Nifty Bank"
-      ],
-      "exited": [
-        "Nifty Pharma",
-        "Nifty FMCG"
-      ],
+      "holdings": ["Nifty Auto", "Nifty Bank"],
+      "entered": ["Nifty Auto", "Nifty Bank"],
+      "exited": ["Nifty Pharma", "Nifty FMCG"],
       "ranks": [
         {
           "name": "Nifty Auto",
@@ -929,7 +801,7 @@
       ],
       "rotation_cost": 0.00169823560525312,
       "rotation_traded": 1.69823560525312,
-      "basket_cost": 3.9299267204224415e-05,
+      "basket_cost": 3.9299267204224415e-5,
       "basket_traded": 0.039299267204224414
     }
   ],

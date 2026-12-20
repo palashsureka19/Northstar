@@ -1,0 +1,105 @@
+# Dependencies
+node_modules/
+**/node_modules/
+vendor/
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.vercel/
+**/dist/
+**/build/
+**/target/
+
+# Python
+.venv/
+venv/
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.pyc
+*.egg-info/
+
+# Rust
+target/
+Cargo.lock
+
+# Lockfiles
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+uv.lock
+poetry.lock
+
+# Git and AI agent worktrees
+.git/
+.claude/worktrees/
+.codex/worktrees/
+.worktrees/
+worktrees/
+
+# Testing and coverage
+coverage/
+playwright-report/
+test-results/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Financial datasets and backtest outputs
+**/data/raw/
+**/data/cache/
+**/data/generated/
+**/backtest-results/
+**/exports/
+*.csv
+*.parquet
+*.sqlite
+*.sqlite3
+*.db
+
+# Generated files
+**/generated/
+*.generated.*
+*.min.js
+*.min.css
+*.map
+*.tsbuildinfo
+next-env.d.ts
+
+# Static assets
+*.svg
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.ico
+*.pdf
+*.woff
+*.woff2
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+.cache/
+**/.cache/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+
+
+.agents/
+graphify-out/

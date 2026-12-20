@@ -1,14 +1,57 @@
-.strategy-lab, .lab-results { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; }
-.strategy-lab .sma-panel-top { margin:0; }
-.strategy-lab p { font-size:12px; color:var(--sma-muted); }
-.strategy-lab p strong { color:var(--sma-ink); }
-.strategy-lab [role=alert] { color:var(--sma-loss-ink); }
-.lab-results { border-top:1px solid var(--sma-border); padding-top:16px; }
-.lab-results table { width:100%; font:12px var(--sma-mono); font-variant-numeric:tabular-nums; text-align:right; }
-.lab-results :is(th,td) { padding:8px 3px; border-bottom:1px solid var(--sma-border); }
-.lab-results th { font-weight:500; }
-.lab-results th:first-child { text-align:left; }
-.lab-results thead { font-family:inherit; color:var(--sma-muted); }
-.lab-results .time-series-card { min-width:0; }
-.lab-results .time-series-legend .legend-primary { background:#10b981; }
-@container (max-width:480px) { .lab-results table { font-size:11px; } .strategy-lab.sma-panel { padding:10px; } }
+.strategy-lab,
+.lab-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.strategy-lab .sma-panel-top {
+  margin: 0;
+}
+.strategy-lab p {
+  font-size: 12px;
+  color: var(--sma-muted);
+}
+.strategy-lab p strong {
+  color: var(--sma-ink);
+}
+.strategy-lab [role="alert"] {
+  color: var(--sma-loss-ink);
+}
+.lab-results {
+  border-top: 1px solid var(--sma-border);
+  padding-top: 16px;
+}
+.lab-results table {
+  width: 100%;
+  font: 12px var(--sma-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.lab-results :is(th, td) {
+  padding: 8px 3px;
+  border-bottom: 1px solid var(--sma-border);
+}
+.lab-results th {
+  font-weight: 500;
+}
+.lab-results th:first-child {
+  text-align: left;
+}
+.lab-results thead {
+  font-family: inherit;
+  color: var(--sma-muted);
+}
+.lab-results .time-series-card {
+  min-width: 0;
+}
+.lab-results .time-series-legend .legend-primary {
+  background: #10b981;
+}
+@container (max-width:480px) {
+  .lab-results table {
+    font-size: 11px;
+  }
+  .strategy-lab.sma-panel {
+    padding: 10px;
+  }
+}

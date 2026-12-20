@@ -12,8 +12,17 @@
   },
   "rewrites": [
     { "source": "/api/run", "destination": "/api/workbench?action=run" },
-    { "source": "/api/analyze", "destination": "/api/workbench?action=analyze" },
-    { "source": "/api/market-watch", "destination": "/api/workbench?action=market-watch" },
-    { "source": "/api/yahoo-fundamentals", "destination": "/api/workbench?action=yahoo-fundamentals" }
+    {
+      "source": "/api/analyze",
+      "destination": "/api/workbench?action=analyze"
+    },
+    {
+      "source": "/api/market-watch",
+      "destination": "/api/workbench?action=market-watch"
+    },
+    {
+      "source": "/api/yahoo-fundamentals",
+      "destination": "/api/workbench?action=yahoo-fundamentals"
+    }
   ]
 }

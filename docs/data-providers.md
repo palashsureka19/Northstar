@@ -1,0 +1,42 @@
+# Daily data providers
+
+Local and hosted daily history use pinned `yfinance==1.8.0`, with automatic Twelve Data fallback. Install `requirements.txt`; session validation uses pinned `pandas-market-calendars==5.7.2`.
+
+Configure `TWELVEDATA_API_KEY` only in ignored `.env` or the server environment. No key belongs in client requests or `VITE_*` variables.
+
+## API contract
+
+`POST /api/run` and daily `/api/analyze` branches accept optional `market: "india" | "us"` (`IN`/`US` aliases). Omission preserves US defaults. Optional currency must match INR/USD; no conversion occurs. India maps NSE equities to `.NS` and uses `NIFTY50` where the old default was SPY. Intraday, fundamentals and manual models retain their separate paths.
+
+Existing fields remain; provider results add:
+
+| Fields                                        | Meaning                                                |
+| --------------------------------------------- | ------------------------------------------------------ |
+| `market`, `currency`                          | Verified IN/US and INR/USD context                     |
+| `provider`, `source`                          | Actual provider token and readable source              |
+| `fallback`, `stale`                           | Explicit acquisition/cache status                      |
+| `as_of`, `fetched_at`, optional `stale_since` | Last session and UTC fetch/cache-expiry timestamps     |
+| `price_basis`, `price_basis_by_symbol`        | Adjusted close, price-index close, or per-symbol bases |
+| `provider_symbols`, `session_basis`           | Symbol mappings and calendar/reference validation      |
+
+`parameters.benchmark_source` accepts `yfinance`, `twelve_data`, `csv`, `primary`, or null. A remote benchmark for imported primary CSV has separate `benchmark_data`. CSV is labeled `as_imported`; its explicit currency is user-declared. Legacy snapshots are not backfilled.
+
+Equities/ETFs use split/dividend-adjusted closes once; no dividend cash flow is added again. Indices use price-index closes. A failed batch restarts entirely on one provider, including its remote benchmark. Missing tickers/dates are rejected.
+
+## Timing and limits
+
+HTTP timeout is 8 seconds; each provider batch has a 25-second caller budget. The bounded memory cache separates provider, context, symbols, dates and basis. Fresh lifetime is one hour; compatible last-good retention is at most 24 hours from fetch and is explicitly stale after expiry. No compatible batch means an error, never demo fallback.
+
+Both providers must match the independent exchange calendar and same-provider market reference. Twelve Data uses an inclusive exchange-time end-of-day timestamp; Yahoo's exclusive end advances one day. Sessions are available after scheduled close plus 30 minutes.
+
+The limit is 5,000 sessions. The pinned NSE calendar covers 1996–2026 and does not fully represent exceptional weekend sessions. Outside-year requests and unexpected dates fail closed. Review/update it before 2027.
+
+## Observed coverage
+
+For 2024-01-02 through 2024-03-28, Yahoo passed all 59 expected NSE sessions for `RELIANCE.NS`, `TCS.NS`, `^NSEI`, `^NSEBANK`, `^CNXIT` and `^CNXPHARMA`. AAPL passed all 61 NYSE sessions. Auto, Financial Services and FMCG contained invalid February 19 closes and were rejected. The configured Twelve Data NSE mappings returned 404. A forced-primary-failure AAPL/SPY batch passed all 61 sessions on Twelve Data alone.
+
+Radar stays demo; no real market series is shipped in its snapshot.
+
+## Hosting
+
+Yahoo daily history is enabled locally and on Vercel, with automatic whole-batch Twelve Data fallback. The project owner explicitly authorized public Yahoo access on December 16, 2026; provider display rights have not been independently verified. CSV/manual workflows remain available; the user-triggered fundamentals route is unchanged. See [deployment](vercel.md).

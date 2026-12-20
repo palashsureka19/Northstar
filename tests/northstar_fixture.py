@@ -36,7 +36,7 @@ def twelve_data_response(request, *, timeout):
     if symbol not in PRICE_SHAPES:
         raise ValueError(f"Unexpected Twelve Data fixture ticker: {symbol}")
     start = max(dt.date.fromisoformat(query["start_date"][0]), FIRST_PRICE_DATE)
-    end = min(dt.date.fromisoformat(query["end_date"][0]), LAST_PRICE_DATE)
+    end = min(dt.datetime.fromisoformat(query["end_date"][0]).date(), LAST_PRICE_DATE)
     base, trend, swing, ripple, period = PRICE_SHAPES[symbol]
     values = []
     for offset in range((end - FIRST_PRICE_DATE).days, (start - FIRST_PRICE_DATE).days - 1, -1):
@@ -104,6 +104,8 @@ def main():
 
     app.twelve_data_api_key = lambda: FIXTURE_KEY
     app.urllib.request.urlopen = twelve_data_response
+    from daily_test_support import model_price_boundary
+    model_price_boundary(allow_http_fixture=True).start()
     sys.modules["yfinance"] = SimpleNamespace(Ticker=yahoo_ticker)
     fixed_ist = dt.datetime(2026, 12, 9, 10, tzinfo=app.market_watch.IST)
     app.market_watch.snapshot = partial(app.market_watch.snapshot, now=fixed_ist)

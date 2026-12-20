@@ -14,7 +14,7 @@ When an element moves in or out of the top layer, it must transition the `overla
 
 ### 3. Entry Animations with `@starting-style`
 
-Use the `@starting-style` at-rule to define the styles an element should transition *from* when it is first rendered or its `display` changes from `none`.
+Use the `@starting-style` at-rule to define the styles an element should transition _from_ when it is first rendered or its `display` changes from `none`.
 
 ### 4. Animating the Backdrop
 
@@ -125,19 +125,23 @@ To reliably detect discrete `display` transition support, probe whether a tempor
 let supportsDisplayTransition;
 function canTransitionDisplay() {
   if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+  if (
+    !window.CSS?.supports?.("transition-behavior", "allow-discrete") ||
+    !document.body
+  ) {
     return false;
   }
-  const probe = document.createElement('div');
+  const probe = document.createElement("div");
   // The shorthand is intentional here: browsers that don't parse allow-discrete
   // drop the whole declaration, so display: none applies instantly and the probe
   // correctly returns false. !important guards against global reduced-motion
   // resets like `* { transition: none !important }`.
-  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  probe.style.cssText =
+    "transition: display 1s allow-discrete !important; display: block;";
   document.body.appendChild(probe);
   getComputedStyle(probe).display;
-  probe.style.display = 'none';
-  supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+  probe.style.display = "none";
+  supportsDisplayTransition = getComputedStyle(probe).display === "block";
   probe.remove();
   return supportsDisplayTransition;
 }
@@ -179,12 +183,12 @@ Exit animations require both `overlay` and discrete `display` transition support
 // Evaluate lazily: canTransitionDisplay() needs document.body, so a top-level
 // const would be permanently false if this script runs in <head>.
 function supportsTopLayerExit() {
-  return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+  return window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay();
 }
 
 async function closeTopLayer(element) {
   if (!supportsTopLayerExit()) {
-    element.setAttribute('data-closing', '');
+    element.setAttribute("data-closing", "");
     const animations = element.getAnimations({ subtree: true });
     if (animations.length > 0) {
       await Promise.race([
@@ -192,8 +196,8 @@ async function closeTopLayer(element) {
         new Promise((r) => setTimeout(r, 2000)),
       ]);
     }
-    if (!element.hasAttribute('data-closing')) return;
-    element.removeAttribute('data-closing');
+    if (!element.hasAttribute("data-closing")) return;
+    element.removeAttribute("data-closing");
   }
 
   element.close();
@@ -203,7 +207,7 @@ async function closeTopLayer(element) {
 
 // Route native close requests (Esc, closedby light dismiss) through the same
 // helper so they animate too, instead of closing instantly.
-dialog.addEventListener('cancel', (event) => {
+dialog.addEventListener("cancel", (event) => {
   event.preventDefault();
   closeTopLayer(dialog);
 });
@@ -232,6 +236,7 @@ if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
 If not using a package manager, import from a CDN, e.g. `"https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js"`.
 
 Caveats when using the polyfill:
+
 - Do NOT use the `popover` IDL attribute for any code that may run before the polyfill is fully loaded. It will not be mirrored as an attribute, the popover will not be picked up by the polyfill, and the property will be shadowing the accessor the polyfill adds forever. Use `setAttribute()`/`removeAttribute()` instead.
 - **Styling caveat:** The polyfill cannot define the real `:popover-open` pseudo-class, so it applies a `.\:popover-open` class instead. **MANDATORY:** Combine the two with `:is()` or `:where()`, otherwise browsers that lack `:popover-open` discard the entire rule:
 
@@ -245,9 +250,9 @@ The polyfill patches `querySelector`, `querySelectorAll`, `matches`, and `closes
 
 ```js
 // Good:
-const isOpen = element.matches(':popover-open');
+const isOpen = element.matches(":popover-open");
 // Bad:
-const isOpen = element.matches(':popover-open, .\:popover-open');
+const isOpen = element.matches(":popover-open, .\:popover-open");
 ```
 
 To prevent popovers from showing before the polyfill loads, hide them with CSS:

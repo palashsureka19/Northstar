@@ -43,6 +43,7 @@ To update the snapshot to a newer upstream version:
 ## Usage
 
 When a user provides a file or pattern argument:
+
 1. Read [references/command.md](references/command.md)
 2. Read the specified files
 3. Apply all rules from the guidelines

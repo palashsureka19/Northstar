@@ -328,3 +328,11 @@ thumb
 sketch
 
 # End of https://www.toptal.com/developers/gitignore/api/python,node,react
+# Local worktrees and generated planning/review documents
+/.worktrees/
+/.claude/worktrees/
+/docs/local/
+**/*HANDOFF*.md
+**/*handoff*.md
+**/*RESTART*.md
+**/*-REDESIGN.md

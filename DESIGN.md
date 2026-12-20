@@ -156,9 +156,11 @@ components:
 # Northstar Obsidian Quant
 
 ## Overview
+
 Northstar Research is an institutional-grade quantitative strategy workbench engineered for maximum information density, tactile depth, and zero wasted vertical chrome. Inspired by **Linear**, **TradingView**, and **Raycast**, the interface pairs deep obsidian micro-dot canvases with machined dark-slate panels, top-edge specular highlights, and razor-sharp monospace telemetry. At least 75% of a `1440x900` viewport must remain dedicated to interactive charts, KPI ribbons, and signal tables above the fold.
 
 ## Colors
+
 - **Primary (`#5CE1A6`):** High-luminance electric mint reserved strictly for the single primary `Run analysis` CTA per view, active navigation highlights, and positive return series.
 - **Primary Strong (`#38C98A`):** Pressed and hover state for primary mint controls.
 - **Primary Muted (`rgba(92, 225, 166, 0.14)`):** Subtle translucent wash for active sidebar rows, selected range pills, and positive telemetry badges.

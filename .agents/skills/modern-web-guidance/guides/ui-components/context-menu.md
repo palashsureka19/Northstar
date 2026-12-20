@@ -59,9 +59,9 @@ To position the menu exactly at the cursor, use an invisible anchor element plac
 Listen for the `contextmenu` event to prevent the browser's default menu, and use `pointerup` to capture the coordinates and open the popover. Move the focus to the first enabled button.
 
 ```js
-const card = document.querySelector('.card');
-const menuAnchor = card.querySelector('.menu-anchor');
-const popover = card.querySelector('#context-menu');
+const card = document.querySelector(".card");
+const menuAnchor = card.querySelector(".menu-anchor");
+const popover = card.querySelector("#context-menu");
 
 function openContextMenu(e) {
   const x = e.clientX;
@@ -79,12 +79,12 @@ function openContextMenu(e) {
   enterOnOpen.add(popover);
 }
 
-card.addEventListener('contextmenu', (e) => {
+card.addEventListener("contextmenu", (e) => {
   // Prevent the browser's default context menu
   e.preventDefault();
 });
 
-card.addEventListener('pointerup', (e) => {
+card.addEventListener("pointerup", (e) => {
   // button 2 = right mouse click
   if (!(e.button === 2 || e.ctrlKey)) return;
   openContextMenu(e);
@@ -93,18 +93,21 @@ card.addEventListener('pointerup', (e) => {
 
 ### 3. Method B: Visible Menu Button (Element-Anchored)
 
-For touch users or general discovery, add a visible button that toggles the same popover. Use the `command` and `commandfor` attributes for a declarative approach. Place the popover element immediately after this `<button>`. 
+For touch users or general discovery, add a visible button that toggles the same popover. Use the `command` and `commandfor` attributes for a declarative approach. Place the popover element immediately after this `<button>`.
 
 The button must be a minimum size of 24 by 24 CSS pixels if it is positioned directly on top of interactive content. If the button is not positioned on top of interactive content, there must not be any interactive elements within a 12 pixel radius, and this must not intersect the 24 CSS pixel diameter circle of other undersized targets.
 
 For optimal discoverability, especially for people who use voice control software or have cognitive disabilities, keep the button always visible. Avoid patterns like only showing the button on hover or focus.
 
 ```html
-<button type="button" 
-  command="toggle-popover" 
+<button
+  type="button"
+  command="toggle-popover"
   commandfor="context-menu"
-  aria-haspopup="menu" aria-expanded="false"
-  aria-label="Actions for item 1">
+  aria-haspopup="menu"
+  aria-expanded="false"
+  aria-label="Actions for item 1"
+>
   <!-- Visual trigger (e.g. three dots icon) -->
 </button>
 ```
@@ -116,7 +119,7 @@ The `command` attribute sets the popover's implicit anchor position, in the same
 To differentiate between the source, for instance to adjust the positioning, check `event.source` in the popover's `beforetoggle` event, and set an attribute that can be used for styling.
 
 ```js
-popover.addEventListener('beforetoggle', (event)=>{
+popover.addEventListener("beforetoggle", (event) => {
   if (event.newState === "open") {
     popover.setAttribute("source", event.source?.tagName ?? "");
   }
@@ -124,7 +127,7 @@ popover.addEventListener('beforetoggle', (event)=>{
 ```
 
 ```css
-[popover][source="button" i]{
+[popover][source="button" i] {
   position-area: block-end span-inline-start;
 }
 ```
@@ -152,6 +155,7 @@ if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
 If not using a package manager, import from a CDN, e.g. `"https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js"`.
 
 Caveats when using the polyfill:
+
 - Do NOT use the `popover` IDL attribute for any code that may run before the polyfill is fully loaded. It will not be mirrored as an attribute, the popover will not be picked up by the polyfill, and the property will be shadowing the accessor the polyfill adds forever. Use `setAttribute()`/`removeAttribute()` instead.
 - **Styling caveat:** The polyfill cannot define the real `:popover-open` pseudo-class, so it applies a `.\:popover-open` class instead. **MANDATORY:** Combine the two with `:is()` or `:where()`, otherwise browsers that lack `:popover-open` discard the entire rule:
 
@@ -165,9 +169,9 @@ The polyfill patches `querySelector`, `querySelectorAll`, `matches`, and `closes
 
 ```js
 // Good:
-const isOpen = element.matches(':popover-open');
+const isOpen = element.matches(":popover-open");
 // Bad:
-const isOpen = element.matches(':popover-open, .\:popover-open');
+const isOpen = element.matches(":popover-open, .\:popover-open");
 ```
 
 To prevent popovers from showing before the polyfill loads, hide them with CSS:
@@ -188,10 +192,13 @@ Supported by: Chrome 135 (Apr 2025), Edge 135 (Apr 2025), Firefox 144 (Oct 2025)
 If your Baseline target does not support Invoker Commands, use `popovertarget`.
 
 ```html
-<button type="button" 
+<button
+  type="button"
   popovertarget="context-menu"
-  aria-haspopup="menu" aria-expanded="false"
-  aria-label="Actions for item">
+  aria-haspopup="menu"
+  aria-expanded="false"
+  aria-label="Actions for item"
+>
   <!-- Visual trigger (e.g. three dots icon) -->
 </button>
 ```
@@ -202,17 +209,17 @@ Browser support for Anchor positioning: Limited availability.
 Supported by: Chrome 157 (Nov 2026), Edge 157 (Nov 2026), and Safari 27 (Sep 2026).
 Unsupported in: Firefox.
 
-If your Baseline target does not support CSS Anchor Positioning, you must manually calculate the `inset` coordinates of the popover in JavaScript. When triggered with a right click, set the insets in `openContextMenu` to the click position. When triggered by a button click, set the insets to the bottom edge of the button. This allows you to differentiate placement based on the trigger, but note that this does not handle overflow. 
+If your Baseline target does not support CSS Anchor Positioning, you must manually calculate the `inset` coordinates of the popover in JavaScript. When triggered with a right click, set the insets in `openContextMenu` to the click position. When triggered by a button click, set the insets to the bottom edge of the button. This allows you to differentiate placement based on the trigger, but note that this does not handle overflow.
 
 ```js
 const openContextMenu = (event) => {
   const x = event.clientX;
   const y = event.clientY;
-  if(CSS.supports("anchor-name: --a") ){
+  if (CSS.supports("anchor-name: --a")) {
     menuAnchor.style.left = `${x}px`;
     menuAnchor.style.top = `${y}px`;
   } else {
-    popover.style.removeProperty('right');
+    popover.style.removeProperty("right");
     popover.style.left = `${x}px`;
     popover.style.top = `${y}px`;
   }
@@ -225,10 +232,10 @@ buttonTrigger.addEventListener("click", (event) => {
   const menu = menuFor(buttonTrigger);
   if (!menu) return;
   // Position the dropdown when anchor positioning is not supported.
-  if(!CSS.supports("anchor-name: --a")){
-    const {right, width, bottom: y} = event.target.getBoundingClientRect();
+  if (!CSS.supports("anchor-name: --a")) {
+    const { right, width, bottom: y } = event.target.getBoundingClientRect();
     const x = document.body.clientWidth - right;
-    menu.style.removeProperty('left');
+    menu.style.removeProperty("left");
     menu.style.right = `${x}px`;
     menu.style.top = `${y}px`;
   }
@@ -244,21 +251,21 @@ To differentiate the position based on trigger when `ToggleEvent` source is not 
 const openContextMenu = (event) => {
   const x = event.clientX;
   const y = event.clientY;
-  if(CSS.supports("anchor-name: --a") ){
+  if (CSS.supports("anchor-name: --a")) {
     menuAnchor.style.left = `${x}px`;
     menuAnchor.style.top = `${y}px`;
-    if(!('source' in ToggleEvent.prototype)){
-      popover.style.setProperty('position-area', 'block-end span-inline-end')
+    if (!("source" in ToggleEvent.prototype)) {
+      popover.style.setProperty("position-area", "block-end span-inline-end");
     }
-  } 
+  }
   // ...
 };
 
 buttonTrigger.addEventListener("click", (event) => {
   const menu = menuFor(buttonTrigger);
   if (!menu) return;
-  if(!('source' in ToggleEvent.prototype)){
-    menu.style.setProperty('position-area', 'block-end span-inline-start')
+  if (!("source" in ToggleEvent.prototype)) {
+    menu.style.setProperty("position-area", "block-end span-inline-start");
   }
   // ...
 });
@@ -273,8 +280,8 @@ Unsupported in: Firefox and Safari.
 Load `@microsoft/focusgroup-polyfill` only when native support is missing:
 
 ```js
-if (!(Object.hasOwn(HTMLElement.prototype, 'focusGroup'))) {
-  const { polyfill } = await import('@microsoft/focusgroup-polyfill');
+if (!Object.hasOwn(HTMLElement.prototype, "focusGroup")) {
+  const { polyfill } = await import("@microsoft/focusgroup-polyfill");
   polyfill();
 }
 ```

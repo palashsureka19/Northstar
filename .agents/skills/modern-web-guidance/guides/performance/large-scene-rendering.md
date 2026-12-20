@@ -38,22 +38,27 @@ const LARGE_BUFFER_BYTES = 1024 * 1024 * 1024; // 1 GiB: set this to the largest
 
 // Returns null when the GPU path isn't available; use the fallback then.
 async function createGpuDevice({ f16 = false, largeBuffers = false } = {}) {
-  if (!('gpu' in navigator)) return null;
+  if (!("gpu" in navigator)) return null;
   try {
     const adapter = await navigator.gpu.requestAdapter(); // New adapter per device
     if (!adapter) return null;
     // Only request what's needed. The device enforces exactly the features and limits it
     // was created with, so exceeding a default limit fails on every device, not only on
     // users' devices with lower limits than the development machine.
-    const supportsF16 = f16 && adapter.features.has('shader-f16');
+    const supportsF16 = f16 && adapter.features.has("shader-f16");
     const requiredLimits = {};
     if (largeBuffers) {
-      requiredLimits.maxBufferSize = Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxBufferSize);
-      requiredLimits.maxStorageBufferBindingSize =
-        Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxStorageBufferBindingSize);
+      requiredLimits.maxBufferSize = Math.min(
+        LARGE_BUFFER_BYTES,
+        adapter.limits.maxBufferSize,
+      );
+      requiredLimits.maxStorageBufferBindingSize = Math.min(
+        LARGE_BUFFER_BYTES,
+        adapter.limits.maxStorageBufferBindingSize,
+      );
     }
     const device = await adapter.requestDevice({
-      requiredFeatures: supportsF16 ? ['shader-f16'] : [],
+      requiredFeatures: supportsF16 ? ["shader-f16"] : [],
       requiredLimits,
     });
     return { device, supportsF16 };
@@ -86,7 +91,7 @@ const presentationFormat = navigator.gpu.getPreferredCanvasFormat();
 Create the pipelines, buffers, and bind groups first, and get the WebGPU canvas context only after they succeed. A canvas that already has a WebGPU context returns `null` from `getContext('webgl2')` and `getContext('2d')`, so the fallback renderer can't use it:
 
 ```js
-const context = canvas.getContext('webgpu');
+const context = canvas.getContext("webgpu");
 context.configure({ device, format: presentationFormat });
 ```
 
@@ -103,7 +108,7 @@ This example binds the shared camera uniforms once at `@group(0)` and each objec
 
 ```js
 async function recordSceneBundle(device, format, cameraBindGroup, objects) {
-  device.pushErrorScope('validation');
+  device.pushErrorScope("validation");
   const encoder = device.createRenderBundleEncoder({
     colorFormats: [format],
     // Add depthStencilFormat and sampleCount if the render pass uses them.
@@ -112,7 +117,8 @@ async function recordSceneBundle(device, format, cameraBindGroup, objects) {
 
   let pipeline = null;
   let mesh = null;
-  for (const object of objects) { // Sorted by pipeline, then mesh
+  for (const object of objects) {
+    // Sorted by pipeline, then mesh
     if (object.pipeline !== pipeline) {
       pipeline = object.pipeline;
       encoder.setPipeline(pipeline);
@@ -142,12 +148,14 @@ function renderFrame() {
 
   const commandEncoder = device.createCommandEncoder();
   const renderPass = commandEncoder.beginRenderPass({
-    colorAttachments: [{
-      view: context.getCurrentTexture().createView(),
-      clearValue: { r: 0.05, g: 0.08, b: 0.14, a: 1 },
-      loadOp: 'clear',
-      storeOp: 'store',
-    }],
+    colorAttachments: [
+      {
+        view: context.getCurrentTexture().createView(),
+        clearValue: { r: 0.05, g: 0.08, b: 0.14, a: 1 },
+        loadOp: "clear",
+        storeOp: "store",
+      },
+    ],
   });
 
   renderPass.executeBundles([sceneBundle]); // Replays every recorded draw call
@@ -251,11 +259,14 @@ GPU setup and execution can fail after detection succeeds. Most WebGPU calls don
 
 ```js
 // Setup: check limits, then capture allocation and validation errors.
-const maxBytes = Math.min(device.limits.maxBufferSize, device.limits.maxStorageBufferBindingSize);
+const maxBytes = Math.min(
+  device.limits.maxBufferSize,
+  device.limits.maxStorageBufferBindingSize,
+);
 if (data.byteLength > maxBytes) return useFallback();
 
-device.pushErrorScope('out-of-memory');
-device.pushErrorScope('validation');
+device.pushErrorScope("out-of-memory");
+device.pushErrorScope("validation");
 const dataBuffer = device.createBuffer({
   size: data.byteLength,
   usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -266,18 +277,18 @@ if (validationError || oomError) return useFallback();
 device.queue.writeBuffer(dataBuffer, 0, data); // Write only to a buffer known to be valid
 
 // Each run: an invalid command buffer is dropped without an exception.
-device.pushErrorScope('validation');
+device.pushErrorScope("validation");
 device.queue.submit([encoder.finish()]);
 if (await device.popErrorScope()) return useFallback();
 
 // Errors outside any error scope, and device loss. One failure can trigger several of
 // these (a single invalid pass reports errors from both finish() and submit()), so react
 // only while this device is still the active one.
-device.addEventListener('uncapturederror', () => {
+device.addEventListener("uncapturederror", () => {
   if (gpu?.device === device) useFallback();
 });
 device.lost.then((info) => {
-  if (info.reason !== 'destroyed' && gpu?.device === device) useFallback();
+  if (info.reason !== "destroyed" && gpu?.device === device) useFallback();
 });
 ```
 
@@ -330,7 +341,7 @@ The scene stays visible in the fallback, with a lower frame rate for large scene
 ```js
 function createLayerCache(width, height, drawLayer) {
   const cache = new OffscreenCanvas(width, height);
-  drawLayer(cache.getContext('2d')); // Draw thousands of shapes once
+  drawLayer(cache.getContext("2d")); // Draw thousands of shapes once
   return cache;
 }
 

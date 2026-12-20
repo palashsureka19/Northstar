@@ -6,9 +6,7 @@
       {
         "rule": "side-tab",
         "value": "*",
-        "files": [
-          "frontend/src/index.css"
-        ],
+        "files": ["frontend/src/index.css"],
         "createdAt": "2026-12-08T11:47:35.234Z",
         "reason": "User confirmed active sidebar item should have a mint left border/dot in the exact design specification"
       },
@@ -21,9 +19,7 @@
       {
         "rule": "dark-glow",
         "value": "*",
-        "files": [
-          "new_template.html"
-        ],
+        "files": ["new_template.html"],
         "createdAt": "2026-12-08T20:56:31.710Z",
         "reason": "User supplied this HTML as the exact visual reference and repeatedly instructed us to match it; retain its reference effects."
       }

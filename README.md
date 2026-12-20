@@ -1,117 +1,74 @@
-# Northstar Trading Sim
+# Northstar
 
-**A local workbench for testing trading ideas against historical prices.** Run paper backtests with execution costs, compare them with buy-and-hold, and inspect every recorded trade. Northstar never connects to a broker or places orders.
-
-[Run locally](#run-locally) · [Try sample data](#try-a-backtest-without-an-api-key) · [Explore the workspaces](#workspaces) · [Verify changes](#verify-changes)
-
-![Northstar’s SMA report showing backtest inputs, performance metrics, an equity comparison and drawdown](docs/images/northstar-sma.png)
-
-*Illustrative SMA backtest using synthetic CSV prices, not live or historical market quotes.*
+A private quantitative research terminal for Indian and US markets. Compare strategies, inspect trades, explore portfolios and price European options in one dark workspace.
 
 ## Run locally
 
-Requires Python 3.11+ and Node.js 22.12+. From the repository root:
+Requires Python 3.11+ and Node.js 22.12+.
 
 ```sh
+python -m pip install -r requirements.txt
 npm --prefix frontend ci
 npm --prefix frontend run build
 python trading_sim.py
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765/). If the port is already in use, open the existing instance or stop it before starting another. The Python server binds to loopback and serves both the React dashboard and the API.
+Open **http://127.0.0.1:8765**. The server stays on loopback. Restart an existing server after backend changes.
 
-## Try a backtest without an API key
+## Start a study
 
-1. On the dashboard, choose **Open SMA backtest**, then **Paste CSV**. Apply this sample:
+Choose a workspace, select the market, set the sample and parameters, then run the analysis. New sessions default to India; the market choice is remembered. Switching markets keeps entered tickers until you confirm them or select a preset. Results keep their recorded currency and provenance.
 
-   ```csv
-   date,close
-   2024-01-01,10
-   2024-01-02,12
-   2024-01-03,9
-   2024-01-04,7
-   2024-01-05,8
-   ```
+Daily prices use Yahoo Finance locally with automatic Twelve Data fallback. Configure `TWELVEDATA_API_KEY` in ignored `.env` for the fallback. CSV studies and manual models work without a provider key. [Provider contract and coverage](docs/data-providers.md).
 
-2. Set January 1–5, 2024 as the date window. Set **Fast SMA** to `1` and **Slow SMA** to `2`, then choose **Run analysis**.
-3. Review equity and drawdown first. Open **Trade ledger** to inspect the round trip or export its rows as CSV. **History** restores the saved snapshot without rerunning it.
+To try SMA offline, choose **Paste CSV**, apply this sample, set January 1–5, 2024 and SMA windows 1/2, then run:
+
+```csv
+date,close
+2024-01-01,10
+2024-01-02,12
+2024-01-03,9
+2024-01-04,7
+2024-01-05,8
+```
+
+This is a synthetic example, not a market series.
 
 ## Workspaces
 
-| Start here for | What you can inspect |
-| --- | --- |
-| **Research dashboard** | Northstar Radar: sector-rotation replay over a demo snapshot, plus the latest saved backtest |
-| **SMA crossover** | Equity, price and moving averages, rolling Sharpe, benchmark attribution, monthly returns, window sensitivity, the trade ledger, and the Strategy Lab sweep |
-| **India market watch** | Nifty 50, Sensex and Nifty Bank source links, Indian sectors and movers, and the regular NSE session clock |
-| **Intraday Seasonality** | Mean return and observation count by weekday and ending bar time |
-| **Risk and portfolio research** | Monte Carlo paths, volatility regimes, two-asset efficient frontier, and pairs trading |
-| **Trading and valuation models** | Momentum, trend following, mean reversion, breakouts (each with optional volatility targeting), synthetic market making, Graham valuation and its paper strategy, and European options pricing with a modeled P&L surface |
+| Area           | Tools                                                                            |
+| -------------- | -------------------------------------------------------------------------------- |
+| Dashboard      | Nifty-sector Radar demo/replay, synthetic strategy comparison, recent SMA result |
+| Strategies     | SMA, momentum, trend following, mean reversion, breakouts, Graham paper strategy |
+| Portfolios     | Efficient Frontier, Pairs Trading, Monte Carlo, Market Regimes                   |
+| Models         | Graham valuation, European options and long-call P&L, seeded Market Making       |
+| Market context | India Market Watch links and intraday CSV seasonality                            |
 
-Open **Method & limits** in any workspace for its inputs, assumptions, and data requirements. **Share** copies a workspace link or downloads a readable result summary. Local links only open on the computer running the app. The link carries no inputs or results; send the text file when sharing analysis with someone else.
+SMA history restores results without rerunning them. Local history uses SQLite; Vercel keeps the latest 12 snapshots in the current browser. Workspace links contain no private inputs or results; use the downloaded summary to share analysis.
 
-<details>
-<summary>Try Intraday Seasonality with sample data</summary>
+To compare saved runs, open **History**, choose **Compare runs**, select 2–4 snapshots, then **Compare selected**. The table uses saved snapshots without fetching new prices and lists mismatch notices for settings, dates and legacy records missing metadata.
 
-Paste one instrument’s `timestamp,close` CSV. Use bar-close timestamps with `Z` or a UTC offset and select 15, 30, or 60 minutes.
+Assumptions and data requirements are under **Method & limits** and in the [methodology reference](docs/methodology.md). Radar stays labeled **Demo Data** until its series and publication requirements are validated.
 
-```csv
-timestamp,close
-2024-01-08T09:15:00+05:30,100
-2024-01-08T09:30:00+05:30,101
-2024-01-15T09:15:00+05:30,100
-2024-01-15T09:30:00+05:30,99
-2024-01-22T09:15:00+05:30,100
-2024-01-22T09:30:00+05:30,101
-```
-
-The preview updates after edits; **Analyze** retries it. At 15 minutes, Monday 09:30 shows **+0.33%** across three observations. The analysis keeps the supplied date and offset and skips gaps, overnights, and offset changes. Cells need three eligible returns to show a mean. Intraday results are not saved to History.
-
-</details>
-
-## Data, benchmarks, and limits
-
-- **Offline:** CSV-only backtests, manual valuation and option models, and the seeded market-making simulation need no data provider. Only successful SMA runs save to SQLite in the local app.
-- **Twelve Data:** Set `TWELVEDATA_API_KEY` in an ignored `.env` or the Python process environment for adjusted daily prices. Never put it in frontend configuration. Check your plan’s history and display limits.
-- **Benchmarks:** Provider runs default to `SPY` where supported. Replace it or uncheck **Use benchmark**. SMA keeps the separate reference under **Advanced settings**. Pasted SMA prices can compare against a second CSV offline; repaste it to rerun a saved comparison. A benchmark ticker on other CSV-based research can request Twelve Data prices.
-- **External sources:** Yahoo fundamentals lookup is optional (`python -m pip install -r requirements.txt`) and runs only on request. India Watch opens TradingView links on click. Its local clock does not check holidays or special sessions, and Northstar does not provide live quotes or institutional flows.
-
-### Radar and the research labs
-
-- **Northstar Radar is a price-only index simulation.** It ranks the six Nifty sector names by three-month momentum through the prior month-end, holds the top two equal weight, fills at the next session close, and charges per-side costs. A second equal-weight basket on identical dates and costs is the comparison. It is not a live quote feed.
-- **The shipped snapshot is synthetic demo data**, labeled DEMO DATA in the dashboard, generated deterministically by `radar_snapshot.py`. Regenerate it with `python radar_snapshot.py` (demo) or `python radar_snapshot.py --csv path/to/sectors.csv` from a fresh local CSV (date plus six to eight sector closes, latest within ten calendar days). The CSV path writes to a non-public location; a local CSV cannot be written into `frontend/public`, so review it and copy it in yourself. Never relabel demo data as live.
-- **Hosting blocker:** the Vercel Hobby static deployment has no market-close schedule and no shared durable storage, so the snapshot cannot refresh on the host. It is regenerated locally and shipped with each build; no paid dependency was added.
-- **Strategy Lab** sweeps 85 fast×slow SMA windows inside an SMA run, selecting on a chronological 70/30 train split, and stresses a 5→25 bps slippage pair per period. The holdout is a single out-of-sample window, not a forecast.
-- **Options P&L surface** is a modeled grid: it uses the entered assumptions, the expiry column is intrinsic value, and the default premium is the model price. It is not market implied volatility.
-- **Volatility targeting** (daily strategies) scales each entry to `min(1, target ÷ lagged realized vol)`, capped at 100% exposure. It acts only at entry and does not rebalance within a holding, so it reduces but does not remove risk.
-
-Historical or simulated results do not predict future returns. See [PLAN.md](PLAN.md) for model and provider caveats. Keep `.env`, private CSVs, and `trading_sim.sqlite3` out of Git.
-
-## Verify changes
-
-Run these checks from the repository root:
+## Verification
 
 ```sh
 python -B selfcheck.py
-python -B risk_selfcheck.py
-python -B market_selfcheck.py
+python -B daily_prices_selfcheck.py
 python -B sma_selfcheck.py
-python -B intraday_map_selfcheck.py
-python -B radar_selfcheck.py
-python -B radar_snapshot_selfcheck.py
 python -B lab_selfcheck.py
-python -B options_lab_selfcheck.py
-python -B vol_target_selfcheck.py
 python -B tests/vercel_selfcheck.py
 npm --prefix frontend run lint
 npm --prefix frontend run build
+node tests/northstar_browser.cjs --capture
 ```
 
-For browser checks, install Chrome and run `npm --prefix frontend install --no-save --package-lock=false playwright`, then `node tests/northstar_browser.cjs`. The runner uses deterministic provider fixtures, a disposable database and an ephemeral loopback port. It never connects to the running app or uses real saved runs. Add `--mock-api` to exercise the mock mode.
+Browser checks use deterministic providers, an ephemeral server and a disposable database. Install Playwright locally if needed: `npm --prefix frontend install --no-save --package-lock=false playwright`. Captures go to ignored `frontend/test-results/`.
 
-## Project layout
+## Repository and deployment
 
-- [`trading_sim.py`](trading_sim.py) — local API, daily data, SMA accounting and History
-- [`frontend/src/`](frontend/src/) — React workspaces, visual reports and exports
-- [`tests/`](tests/) — browser runner, disposable fixtures and hosted-mode checks
+`trading_sim.py` owns the local API and persistence; `daily_prices.py` owns the provider chain. Models live in `strategies.py` and `options_model.py`; the React terminal is in `frontend/src/`.
 
-The app does not need a hosting account. If you want a protected preview, see the [private Vercel setup and verification guide](docs/vercel.md). Do not expose the local server to the network.
+Keep `.env`, private CSVs, SQLite files, caches and credentials out of Git. Agent plans, handoffs and review logs belong in ignored `docs/local/`; maintained references stay in `docs/`. Do not blanket-ignore all Markdown.
+
+Vercel uses the reviewed source-only export and existing Vercel project. Yahoo daily history is enabled on the host, with automatic Twelve Data fallback. [Deployment and protection](docs/vercel.md).

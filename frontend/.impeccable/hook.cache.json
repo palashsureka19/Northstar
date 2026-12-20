@@ -1,1 +1,154 @@
-{"version":1,"sessions":{"01a251c2-d916-76c0-b851-72fe6039b95c":{"updatedAt":1796763191923,"files":{"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\index.css":{"editCount":12,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.tsx":{"editCount":48,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.css":{"editCount":0,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\vite.config.ts":{"editCount":1,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\index.html":{"editCount":1,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\badge.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\textarea.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\label.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\input.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\button.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\card.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\chart.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\main.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\MarketWatch.tsx":{"editCount":2,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\market-watch.css":{"editCount":2,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\TimeSeriesChart.tsx":{"editCount":4,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\qa-ui.js":{"editCount":1,"findings":[]}},"footerShown":true},"01a25565-a9d7-7ad1-ae9c-f4d394b3628d":{"updatedAt":1796744508615,"files":{"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.tsx":{"editCount":6,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.css":{"editCount":0,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\index.css":{"editCount":5,"findings":["side-tab:border-left:2px solid #5ce1a6#1"],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\TimeSeriesChart.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\OptionsChart.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\FrontierChart.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\MonteCarloChart.tsx":{"editCount":0,"findings":[]}},"footerShown":true},"cdbfd24a-7053-487a-be92-1f5982f7134c":{"updatedAt":1796750019094,"files":{"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\OptionsChart.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\TimeSeriesChart.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\index.css":{"editCount":1,"findings":[],"cleanAcked":true},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\FrontierChart.tsx":{"editCount":0,"findings":[]},"C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\MonteCarloChart.tsx":{"editCount":0,"findings":[]}},"footerShown":true}}}
+{
+  "version": 1,
+  "sessions": {
+    "01a251c2-d916-76c0-b851-72fe6039b95c": {
+      "updatedAt": 1796763191923,
+      "files": {
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\index.css": {
+          "editCount": 12,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.tsx": {
+          "editCount": 48,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.css": {
+          "editCount": 0,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\vite.config.ts": {
+          "editCount": 1,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\index.html": {
+          "editCount": 1,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\badge.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\textarea.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\label.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\input.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\button.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\card.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\ui\\chart.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\main.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\MarketWatch.tsx": {
+          "editCount": 2,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\market-watch.css": {
+          "editCount": 2,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\TimeSeriesChart.tsx": {
+          "editCount": 4,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\qa-ui.js": {
+          "editCount": 1,
+          "findings": []
+        }
+      },
+      "footerShown": true
+    },
+    "01a25565-a9d7-7ad1-ae9c-f4d394b3628d": {
+      "updatedAt": 1796744508615,
+      "files": {
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.tsx": {
+          "editCount": 6,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.css": {
+          "editCount": 0,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\index.css": {
+          "editCount": 5,
+          "findings": ["side-tab:border-left:2px solid #5ce1a6#1"],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\TimeSeriesChart.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\OptionsChart.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\FrontierChart.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\MonteCarloChart.tsx": {
+          "editCount": 0,
+          "findings": []
+        }
+      },
+      "footerShown": true
+    },
+    "cdbfd24a-7053-487a-be92-1f5982f7134c": {
+      "updatedAt": 1796750019094,
+      "files": {
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\App.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\OptionsChart.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\TimeSeriesChart.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\index.css": {
+          "editCount": 1,
+          "findings": [],
+          "cleanAcked": true
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\FrontierChart.tsx": {
+          "editCount": 0,
+          "findings": []
+        },
+        "C:\\Users\\rajes\\OneDrive\\Desktop\\Trading Sim\\frontend\\src\\components\\MonteCarloChart.tsx": {
+          "editCount": 0,
+          "findings": []
+        }
+      },
+      "footerShown": true
+    }
+  }
+}

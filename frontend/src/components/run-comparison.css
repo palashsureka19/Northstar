@@ -1,0 +1,220 @@
+.app-shell .history-drawer.history-comparison-wide {
+  width: min(100vw, 1000px);
+}
+.history-comparison-actions,
+.comparison-toolbar,
+.comparison-selection-footer > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ns-muted);
+}
+.history-comparison-actions {
+  padding: 10px 12px 0;
+}
+.history-comparison-actions [role="status"] {
+  font-family: var(--ns-mono);
+  color: var(--ns-accent);
+}
+.history-drawer .history-drawer-row.comparison-selected {
+  border-color: var(--ns-accent);
+  background: #10261f;
+}
+.history-drawer .history-name {
+  overflow-wrap: anywhere;
+}
+.history-drawer .comparison-checkbox {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+.comparison-checkbox input {
+  accent-color: var(--ns-accent);
+  width: 17px;
+  height: 17px;
+  cursor: inherit;
+}
+.comparison-checkbox:has(:disabled) {
+  cursor: not-allowed;
+}
+.comparison-selection-footer {
+  flex: none;
+  padding: 12px;
+  background: var(--ns-shell);
+  border-top: 1px solid var(--ns-line-bright);
+}
+.comparison-selection-footer p {
+  color: var(--ns-muted);
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+.comparison-toolbar {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ns-line);
+}
+.comparison-feedback,
+.run-comparison {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  padding: 14px 16px;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ns-muted);
+}
+.comparison-feedback {
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.comparison-feedback .drawer-error {
+  padding: 0;
+}
+.comparison-feedback h2,
+.comparison-heading h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ns-ink);
+  letter-spacing: -0.015em;
+  width: fit-content;
+}
+.comparison-heading p {
+  margin: 2px 0 0;
+}
+.comparison-notices {
+  flex: none;
+  background: #201c13;
+  color: #f5dfb6;
+  border: 1px solid #584321;
+  border-radius: 6px;
+  padding: 9px 12px;
+}
+.comparison-notices h3 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  color: #fbbf24;
+  margin: 0 0 3px;
+}
+.comparison-notices li + li {
+  margin-top: 3px;
+}
+.comparison-scroll-hint {
+  display: none;
+}
+.comparison-data-note {
+  flex: none;
+  margin: 0;
+}
+.comparison-table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--ns-line-bright);
+  border-radius: 6px;
+}
+.comparison-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ns-ink);
+}
+.comparison-table :is(th, td) {
+  padding: 9px 12px;
+  min-width: 156px;
+  max-width: 240px;
+  text-align: right;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ns-line);
+  overflow-wrap: anywhere;
+}
+.comparison-table th {
+  font-weight: 500;
+  background: var(--ns-panel);
+  position: sticky;
+}
+.comparison-table thead th {
+  top: 0;
+  z-index: 2;
+  border-bottom-color: var(--ns-line-bright);
+}
+.comparison-table th:first-child {
+  text-align: left;
+  left: 0;
+  z-index: 1;
+  width: 180px;
+  min-width: 180px;
+  border-right: 1px solid var(--ns-line-bright);
+}
+.comparison-table thead th:first-child {
+  z-index: 3;
+  color: var(--ns-muted);
+}
+.comparison-table thead span,
+.comparison-table thead small {
+  display: block;
+}
+.comparison-table thead span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.comparison-table thead small {
+  font: 11px/1.5 var(--ns-mono);
+  color: var(--ns-muted);
+}
+.comparison-table tbody th {
+  background: var(--ns-card);
+}
+.comparison-table td {
+  font-family: var(--ns-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--ns-void);
+}
+.comparison-table tbody tr:hover :is(th, td) {
+  background: var(--ns-panel);
+}
+.comparison-table tbody tr:hover th:first-child {
+  background: var(--ns-card);
+}
+.comparison-table .comparison-unrecorded {
+  font-family: inherit;
+  color: var(--ns-muted);
+}
+@media (width < 850px) {
+  .comparison-scroll-hint {
+    display: block;
+  }
+  .run-comparison {
+    gap: 9px;
+    padding: 12px;
+  }
+  .comparison-table :is(th, td) {
+    padding: 8px;
+    min-width: 138px;
+  }
+  .comparison-table th:first-child {
+    min-width: 116px;
+    width: 116px;
+    max-width: 116px;
+  }
+}
+@media (pointer: coarse) {
+  .history-comparison-actions button,
+  .comparison-selection-footer button,
+  .comparison-toolbar button,
+  .history-drawer .comparison-checkbox {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

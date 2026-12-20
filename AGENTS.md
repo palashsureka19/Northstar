@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-`trading_sim.py` owns the loopback HTTP API, Twelve Data and CSV loading, SMA backtest, and SQLite storage. `strategies.py`, `options_model.py`, and `yahoo_fundamentals.py` implement research models and ticker lookup. The React dashboard lives in `frontend/src/`; Vite writes served assets to `frontend/dist/`. `selfcheck.py` contains deterministic assertions, and `PLAN.md` records scope and limitations. Treat `trading_sim.sqlite3` as user data.
+`trading_sim.py` owns the loopback HTTP API, Twelve Data and CSV loading, SMA backtest, and SQLite storage. `strategies.py`, `options_model.py`, and `yahoo_fundamentals.py` implement research models and ticker lookup. The React dashboard lives in `frontend/src/`; Vite writes served assets to `frontend/dist/`. `selfcheck.py` contains deterministic assertions, and `docs/methodology.md` records model assumptions and limitations. Treat `trading_sim.sqlite3` as user data.
 
 ## Development Commands
 

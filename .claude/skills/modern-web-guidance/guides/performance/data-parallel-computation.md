@@ -26,22 +26,27 @@ const LARGE_BUFFER_BYTES = 1024 * 1024 * 1024; // 1 GiB: set this to the largest
 
 // Returns null when the GPU path isn't available; use the fallback then.
 async function createGpuDevice({ f16 = false, largeBuffers = false } = {}) {
-  if (!('gpu' in navigator)) return null;
+  if (!("gpu" in navigator)) return null;
   try {
     const adapter = await navigator.gpu.requestAdapter(); // New adapter per device
     if (!adapter) return null;
     // Only request what's needed. The device enforces exactly the features and limits it
     // was created with, so exceeding a default limit fails on every device, not only on
     // users' devices with lower limits than the development machine.
-    const supportsF16 = f16 && adapter.features.has('shader-f16');
+    const supportsF16 = f16 && adapter.features.has("shader-f16");
     const requiredLimits = {};
     if (largeBuffers) {
-      requiredLimits.maxBufferSize = Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxBufferSize);
-      requiredLimits.maxStorageBufferBindingSize =
-        Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxStorageBufferBindingSize);
+      requiredLimits.maxBufferSize = Math.min(
+        LARGE_BUFFER_BYTES,
+        adapter.limits.maxBufferSize,
+      );
+      requiredLimits.maxStorageBufferBindingSize = Math.min(
+        LARGE_BUFFER_BYTES,
+        adapter.limits.maxStorageBufferBindingSize,
+      );
     }
     const device = await adapter.requestDevice({
-      requiredFeatures: supportsF16 ? ['shader-f16'] : [],
+      requiredFeatures: supportsF16 ? ["shader-f16"] : [],
       requiredLimits,
     });
     return { device, supportsF16 };
@@ -66,7 +71,9 @@ This guide uses `f32` data, so it doesn't request `f16`. Request larger buffer l
 
 ```js
 const DEFAULT_MAX_BINDING_BYTES = 128 * 1024 * 1024;
-const gpu = await createGpuDevice({ largeBuffers: dataByteLength > DEFAULT_MAX_BINDING_BYTES });
+const gpu = await createGpuDevice({
+  largeBuffers: dataByteLength > DEFAULT_MAX_BINDING_BYTES,
+});
 ```
 
 ## Write the compute shader
@@ -100,8 +107,8 @@ const module = device.createShaderModule({
 });
 
 const pipeline = await device.createComputePipelineAsync({
-  layout: 'auto',
-  compute: { module, entryPoint: 'main' },
+  layout: "auto",
+  compute: { module, entryPoint: "main" },
 });
 ```
 
@@ -119,7 +126,10 @@ A single dispatch dimension allows at most 65,535 workgroups (`maxComputeWorkgro
 // Workgroup counts for a 2D dispatch that covers `count` elements.
 function workgroupCounts(count) {
   const groups = Math.ceil(count / WORKGROUP_SIZE);
-  const groupsX = Math.min(groups, device.limits.maxComputeWorkgroupsPerDimension);
+  const groupsX = Math.min(
+    groups,
+    device.limits.maxComputeWorkgroupsPerDimension,
+  );
   return [groupsX, Math.ceil(groups / groupsX)];
 }
 ```
@@ -130,10 +140,22 @@ Create the buffers and the bind group once, when the GPU path starts, and reuse 
 
 ```js
 const bytes = count * 4; // f32 values: always a multiple of 4 bytes
-const paramsBuffer = device.createBuffer({ size: 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-const inputBuffer = device.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
-const outputBuffer = device.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
-const stagingBuffer = device.createBuffer({ size: bytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+const paramsBuffer = device.createBuffer({
+  size: 4,
+  usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+});
+const inputBuffer = device.createBuffer({
+  size: bytes,
+  usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+});
+const outputBuffer = device.createBuffer({
+  size: bytes,
+  usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
+});
+const stagingBuffer = device.createBuffer({
+  size: bytes,
+  usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
+});
 
 device.queue.writeBuffer(paramsBuffer, 0, new Uint32Array([count]));
 
@@ -156,16 +178,23 @@ For each run, write the input, dispatch, copy the output to the staging buffer, 
 ```js
 async function runOnGpu(input) {
   device.queue.writeBuffer(inputBuffer, 0, input); // Only the input changes per run
-  device.pushErrorScope('validation');
+  device.pushErrorScope("validation");
   const encoder = device.createCommandEncoder();
   const pass = encoder.beginComputePass();
   pass.setPipeline(pipeline);
   pass.setBindGroup(0, bindGroup);
   pass.dispatchWorkgroups(...workgroupCounts(input.length)); // groupsX, groupsY
   pass.end();
-  encoder.copyBufferToBuffer(outputBuffer, 0, stagingBuffer, 0, input.byteLength);
+  encoder.copyBufferToBuffer(
+    outputBuffer,
+    0,
+    stagingBuffer,
+    0,
+    input.byteLength,
+  );
   device.queue.submit([encoder.finish()]);
-  if (await device.popErrorScope()) throw new Error('GPU run failed validation');
+  if (await device.popErrorScope())
+    throw new Error("GPU run failed validation");
 
   await stagingBuffer.mapAsync(GPUMapMode.READ);
   const result = new Float32Array(stagingBuffer.getMappedRange().slice(0));
@@ -184,9 +213,13 @@ Run device creation, uploads, and readback in a dedicated module Worker, so inpu
 
 ```js
 // main.js
-const worker = new Worker(new URL('./compute-worker.js', import.meta.url), { type: 'module' });
-worker.addEventListener('message', ({ data }) => (data.error ? showError(data.error) : showResult(data.result)));
-runButton.addEventListener('click', () => {
+const worker = new Worker(new URL("./compute-worker.js", import.meta.url), {
+  type: "module",
+});
+worker.addEventListener("message", ({ data }) =>
+  data.error ? showError(data.error) : showResult(data.result),
+);
+runButton.addEventListener("click", () => {
   const input = readInputValues(); // A new Float32Array for every run
   worker.postMessage({ input }, [input.buffer]); // Transfer instead of copying
 });
@@ -197,12 +230,14 @@ runButton.addEventListener('click', () => {
 let gpu; // GPU resources (undefined until the first run), or null for the CPU fallback
 let queue = Promise.resolve();
 
-self.addEventListener('message', ({ data }) => {
+self.addEventListener("message", ({ data }) => {
   // Run one computation at a time: the staging buffer can't be mapped twice at once.
   // The catch keeps the queue running after a failed run.
-  queue = queue.then(() => compute(data.input)).catch((error) => {
-    self.postMessage({ error: error.message });
-  });
+  queue = queue
+    .then(() => compute(data.input))
+    .catch((error) => {
+      self.postMessage({ error: error.message });
+    });
 });
 
 async function compute(input) {
@@ -238,11 +273,14 @@ GPU setup and execution can fail after detection succeeds. Most WebGPU calls don
 
 ```js
 // Setup: check limits, then capture allocation and validation errors.
-const maxBytes = Math.min(device.limits.maxBufferSize, device.limits.maxStorageBufferBindingSize);
+const maxBytes = Math.min(
+  device.limits.maxBufferSize,
+  device.limits.maxStorageBufferBindingSize,
+);
 if (data.byteLength > maxBytes) return useFallback();
 
-device.pushErrorScope('out-of-memory');
-device.pushErrorScope('validation');
+device.pushErrorScope("out-of-memory");
+device.pushErrorScope("validation");
 const dataBuffer = device.createBuffer({
   size: data.byteLength,
   usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -253,18 +291,18 @@ if (validationError || oomError) return useFallback();
 device.queue.writeBuffer(dataBuffer, 0, data); // Write only to a buffer known to be valid
 
 // Each run: an invalid command buffer is dropped without an exception.
-device.pushErrorScope('validation');
+device.pushErrorScope("validation");
 device.queue.submit([encoder.finish()]);
 if (await device.popErrorScope()) return useFallback();
 
 // Errors outside any error scope, and device loss. One failure can trigger several of
 // these (a single invalid pass reports errors from both finish() and submit()), so react
 // only while this device is still the active one.
-device.addEventListener('uncapturederror', () => {
+device.addEventListener("uncapturederror", () => {
   if (gpu?.device === device) useFallback();
 });
 device.lost.then((info) => {
-  if (info.reason !== 'destroyed' && gpu?.device === device) useFallback();
+  if (info.reason !== "destroyed" && gpu?.device === device) useFallback();
 });
 ```
 
@@ -330,8 +368,13 @@ If you compile the CPU fallback to WebAssembly with SIMD and your Baseline targe
 
 ```js
 // A tiny module that uses one SIMD instruction: validation fails without SIMD support.
-const simdTest = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
-const wasmUrl = WebAssembly.validate(simdTest) ? 'compute-simd.wasm' : 'compute.wasm';
+const simdTest = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8,
+  0, 65, 0, 253, 15, 253, 98, 11,
+]);
+const wasmUrl = WebAssembly.validate(simdTest)
+  ? "compute-simd.wasm"
+  : "compute.wasm";
 ```
 
 The plain JavaScript loop shown in "WebGPU fallback" is also a valid fallback.

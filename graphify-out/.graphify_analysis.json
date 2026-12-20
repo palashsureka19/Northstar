@@ -717,10 +717,7 @@
     {
       "source": "HostedChecks",
       "target": "handler",
-      "source_files": [
-        "tests/vercel_selfcheck.py",
-        "api/workbench.py"
-      ],
+      "source_files": ["tests/vercel_selfcheck.py", "api/workbench.py"],
       "confidence": "INFERRED",
       "relation": "uses",
       "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
@@ -728,10 +725,7 @@
     {
       "source": "main()",
       "target": "handler",
-      "source_files": [
-        "tests/northstar_fixture.py",
-        "api/workbench.py"
-      ],
+      "source_files": ["tests/northstar_fixture.py", "api/workbench.py"],
       "confidence": "INFERRED",
       "relation": "uses",
       "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
@@ -739,10 +733,7 @@
     {
       "source": "backtest()",
       "target": "summarize_risk()",
-      "source_files": [
-        "trading_sim.py",
-        "risk_metrics.py"
-      ],
+      "source_files": ["trading_sim.py", "risk_metrics.py"],
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "bridges separate communities"
@@ -750,10 +741,7 @@
     {
       "source": "rejects_analysis()",
       "target": "analyze()",
-      "source_files": [
-        "selfcheck.py",
-        "trading_sim.py"
-      ],
+      "source_files": ["selfcheck.py", "trading_sim.py"],
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "peripheral node `rejects_analysis()` unexpectedly reaches hub `analyze()`"
@@ -761,10 +749,7 @@
     {
       "source": "analyze()",
       "target": "seasonality_from_csv()",
-      "source_files": [
-        "trading_sim.py",
-        "intraday_map.py"
-      ],
+      "source_files": ["trading_sim.py", "intraday_map.py"],
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "bridges separate communities"

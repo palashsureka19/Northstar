@@ -1,1 +1,1 @@
-export const isHosted = import.meta.env.MODE === 'vercel'
+export const isHosted = import.meta.env.MODE === "vercel";
