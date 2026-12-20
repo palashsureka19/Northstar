@@ -21,6 +21,8 @@ Existing fields remain; provider results add:
 
 `parameters.benchmark_source` accepts `yfinance`, `twelve_data`, `csv`, `primary`, or null. A remote benchmark for imported primary CSV has separate `benchmark_data`. CSV is labeled `as_imported`; its explicit currency is user-declared. Legacy snapshots are not backfilled.
 
+The optional `sma_start_dates` analysis reuses a completed run's recorded closes through the existing `/api/analyze` route. It never calls this provider chain, changes its calendar policy, or silently refetches newer data. Its example is synthetic, not redistributed exchange history. See [window rules](methodology.md#start-date-surface).
+
 Equities/ETFs use split/dividend-adjusted closes once; no dividend cash flow is added again. Indices use price-index closes. A failed batch restarts entirely on one provider, including its remote benchmark. Missing tickers/dates are rejected.
 
 ## Timing and limits

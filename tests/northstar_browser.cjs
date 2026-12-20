@@ -1397,8 +1397,8 @@ async function retained_workspaces({ page, requests }) {
   await button(navigation, "Research dashboard").waitFor();
   assert.equal(
     await navigation.getByRole("button").count(),
-    16,
-    "Dashboard plus the original 15 workspaces",
+    17,
+    "Dashboard, 15 original workspaces and Reverse DCF",
   );
   for (const [name, label, expected] of submits) {
     await select(page, name);
@@ -2058,7 +2058,11 @@ async function startServer(scratch, seed) {
 }
 async function inspectSurface(page, name) {
   const surface = page.locator(".research-surface");
-  await button(surface, "3D surface").click();
+  assert.equal(
+    await button(surface, "3D surface").getAttribute("aria-pressed"),
+    "true",
+    "3D surface opens first",
+  );
   const mesh = surface.locator(".surface-mesh");
   await mesh.scrollIntoViewIfNeeded();
   const face = mesh.locator("polygon:not(.surface-zero-plane)").first();
@@ -2115,8 +2119,13 @@ async function inspectSurface(page, name) {
 async function strategy_lab({ page, requests }) {
   await smaDates(page, "2024-01-01", "2024-12-31", 10, 30);
   await paste(page, longPrices);
+  const autoSweep = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/analyze") &&
+      response.request().postDataJSON()?.kind === "strategy_lab",
+  );
   await post(page, "Run analysis", "/api/run");
-  const lab = await post(page, "Open Strategy Lab");
+  const lab = await (await autoSweep).json();
   assert.equal(lab.result.cells.length, 63);
   assert.equal(lab.result.window_count, 63);
   const sweep = page.getByRole("group", {
@@ -2124,26 +2133,25 @@ async function strategy_lab({ page, requests }) {
   });
   assert.equal(
     await sweep.evaluate((el) => el.open),
-    false,
-    "the optional sweep must start collapsed so the 2D comparison comes first",
+    true,
+    "the 3D sweep opens automatically",
   );
   assert(
     await page
       .getByRole("table", { name: "SMA slippage comparison" })
       .isVisible(),
   );
-  await layout(page, "strategy-comparison", true);
-  await sweep.locator("summary").click();
   assert(
     await sweep.evaluate(
       (el) =>
         !!(
-          document.querySelector(".lab-results").compareDocumentPosition(el) &
+          el.compareDocumentPosition(document.querySelector(".lab-results")) &
           Node.DOCUMENT_POSITION_FOLLOWING
         ),
     ),
-    "the comparison must precede the optional sweep",
+    "the 3D surface must precede the comparison",
   );
+  await layout(page, "strategy-comparison", true);
   await inspectSurface(page, "strategy");
   const pick = page.locator('button[data-x="15"][data-y="50"]');
   const detail = page.waitForResponse((response) =>
@@ -2160,6 +2168,116 @@ async function strategy_lab({ page, requests }) {
     .first()
     .waitFor();
   assert.equal(requests.filter((call) => call.path === "/api/run").length, 1);
+}
+
+async function sma_start_dates({ page, requests }) {
+  await select(page, "SMA crossover");
+  const panel = () => page.getByRole("region", { name: "Start-Date Surface", exact: true });
+  const startResponse = () =>
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/analyze") &&
+        response.request().postDataJSON()?.kind === "sma_start_dates",
+    );
+  const exampleResponse = startResponse();
+  await button(panel(), "Run synthetic example").click();
+  const example = await (await exampleResponse).json();
+  const grid = example.result;
+  await panel().getByText(/Beat buy-and-hold in \d+ of \d+ complete 12-month windows/).waitFor();
+  assert.equal(requests.filter((call) => call.body?.kind === "sma_start_dates").length, 1, "one request for the whole sweep");
+  assert.equal(await button(panel(), "3D surface").getAttribute("aria-pressed"), "true");
+  await panel().getByText(/Synthetic fixture; not market data/).first().waitFor();
+  const surface = panel().locator(".research-surface");
+  const mesh = surface.locator(".surface-mesh");
+  assert.equal(await surface.locator(".surface-zero-label").textContent(), "Tied with buy-and-hold");
+  assert.equal(await surface.locator("path.surface-contour").count(), 1);
+  const present = new Set(grid.cells.filter((cell) => cell.status === "complete").map((cell) => `${cell.x}:${cell.y}`));
+  const xs = grid.months.map((month) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1);
+  const ys = [...grid.horizons].sort((a, b) => b - a);
+  let facets = 0;
+  for (let i = 1; i < xs.length; i++)
+    for (let j = 1; j < ys.length; j++) {
+      if ([`${xs[i - 1]}:${ys[j - 1]}`, `${xs[i]}:${ys[j - 1]}`, `${xs[i]}:${ys[j]}`, `${xs[i - 1]}:${ys[j]}`].every((key) => present.has(key))) facets += 2;
+    }
+  assert.equal(await surface.locator("[data-surface-facet]").count(), facets, "no facets bridge a missing corner");
+  const polygon = surface.locator("[data-surface-facet]").first();
+  const originalPoints = await polygon.getAttribute("points");
+  await mesh.scrollIntoViewIfNeeded();
+  const box = await mesh.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 65, box.y + box.height / 2 + 25, { steps: 6 });
+  await page.mouse.up();
+  assert.notEqual(await polygon.getAttribute("points"), originalPoints);
+  await button(panel(), "Reset view").click();
+  assert.equal(await polygon.getAttribute("points"), originalPoints);
+  await button(panel(), "2D heatmap").click();
+  assert.equal(await surface.getByRole("columnheader", { name: "2020-01", exact: true }).count(), 1, "blank start months remain visible");
+  assert.equal(await surface.locator("tbody tr").first().locator("td").first().innerText(), "—");
+  const cells = surface.locator("button[data-x][data-y]");
+  await cells.first().focus();
+  assert.match(await surface.locator(".surface-detail").innerText(), /\d{4}-\d{2}-\d{2}.*SMA .*buy & hold .*difference /);
+  await page.keyboard.press("ArrowRight");
+  const selection = await page.locator(":focus").evaluate((el) => ({ x: Number(el.dataset.x), y: Number(el.dataset.y) }));
+  const selectedCell = grid.cells.find((cell) => cell.x === selection.x && cell.y === selection.y);
+  const replayResponse = startResponse();
+  await page.keyboard.press("Enter");
+  const selectedReplay = await (await replayResponse).json();
+  assert.deepEqual(selectedReplay.result.cell, selectedCell);
+  const replay = page.getByRole("region", { name: "Start-date replay", exact: true });
+  await replay.waitFor();
+  assert(await replay.evaluate((el) => document.activeElement === el));
+  await button(panel(), "3D surface").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await painted(page);
+  assert.equal(await button(panel(), "3D surface").getAttribute("aria-pressed"), "true", "mobile keeps 3D as the default");
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await button(panel(), "2D heatmap").click();
+  assert.equal(await button(panel(), "2D heatmap").getAttribute("aria-pressed"), "true", "2D remains available as a fallback");
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const fixtureCsv = require("node:child_process").execFileSync(
+    process.env.PYTHON || "python",
+    ["-c",
+      "import datetime as d,math; from backend import daily_prices as p; days=p.market_sessions(d.date(2020,1,1),d.date(2024,12,31),'US'); print('date,close'); [print(str(day)+','+str(100+i*.03+12*math.sin(i/13))) for i,day in enumerate(days)]"],
+    { cwd: root, encoding: "utf8" },
+  );
+  await smaDates(page, "2020-01-01", "2024-12-31", 5, 20);
+  await field(page, "Capital ($)").fill("20000");
+  await field(page, "Slip (bps)").fill("15");
+  await paste(page, fixtureCsv);
+  const original = await post(page, "Run analysis", "/api/run");
+  const originalKpis = await page.locator(".sma-kpis").innerText();
+  const runSweep = startResponse();
+  await button(panel(), "Test start dates").click();
+  const result = (await (await runSweep).json()).result;
+  assert.equal(result.settings.ticker, original.ticker);
+  assert.equal(result.settings.source, original.source);
+  assert.equal(result.settings.currency, original.currency);
+  assert.equal(result.settings.market, original.market);
+  for (const key of ["capital", "fee", "slippage", "start", "end"]) assert.equal(result.settings[key], original.parameters[key]);
+  assert.equal(result.settings.fast, original.fast);
+  assert.equal(result.settings.slow, original.slow);
+  await button(panel(), "2D heatmap").click();
+  const chosen = result.cells.find((cell) => cell.month === "2021-01" && cell.months === 12);
+  const exactResponse = startResponse();
+  await panel().locator(`button[data-x="${chosen.x}"][data-y="12"]`).click();
+  const exact = (await (await exactResponse).json()).result;
+  assert.deepEqual(exact.cell, chosen);
+  assert.equal(exact.replay.dates[0], chosen.start);
+  assert.equal(exact.replay.dates.at(-1), chosen.end);
+  assert(exact.replay.fills.every((fill) => fill.date >= chosen.start && fill.date <= chosen.end));
+  assert.equal(await page.locator(".sma-kpis").innerText(), originalKpis, "replay leaves the original run unchanged");
+  assert.equal(await field(page, "Fast SMA").inputValue(), "5");
+  assert.equal(await field(page, "Start date").inputValue(), "2020-01-01");
+  assert.equal(requests.filter((call) => call.path === "/api/run").length, 1, "replay never saves a new run");
+  await smaDates(page, "2020-01-01", "2020-06-30", 5, 20);
+  await post(page, "Run analysis", "/api/run");
+  const shortSweep = startResponse();
+  await button(panel(), "Test start dates").click();
+  const short = (await (await shortSweep).json()).result;
+  assert.equal(short.summary.complete, 0);
+  await panel().getByText("No complete 12-month windows (0 supported by this history and warmup).", { exact: true }).waitFor();
 }
 
 async function india_frontend({ page, requests, overrides }) {
@@ -2299,7 +2417,7 @@ async function india_frontend({ page, requests, overrides }) {
   await painted(page);
   assert.equal(
     await pnl
-      .getByRole("button", { name: "2D heatmap", exact: true })
+      .getByRole("button", { name: "3D surface", exact: true })
       .getAttribute("aria-pressed"),
     "true",
   );
@@ -2340,6 +2458,10 @@ async function options_surface({ page, requests }) {
       /Premium paid \$7\.00 per share · volatility 25% · risk-free rate 4\.5%/,
     )
     .waitFor();
+  assert.equal(
+    await button(page, "3D surface").getAttribute("aria-pressed"),
+    "true",
+  );
   await inspectSurface(page, "options");
   const analyses = requests.filter(
     (call) => call.path === "/api/analyze",
@@ -2732,7 +2854,7 @@ async function workspace_guides_and_sharing({ page, requests }) {
     .evaluateAll((buttons) =>
       buttons.map((el) => el.getAttribute("aria-label")),
     );
-  assert.equal(workspaces.length, 16);
+  assert.equal(workspaces.length, 17);
   for (const name of workspaces) {
     await select(page, name);
     await button(page, "Method & limits").press("Enter");
@@ -2745,7 +2867,11 @@ async function workspace_guides_and_sharing({ page, requests }) {
     await guide.waitFor({ state: "hidden" });
   }
   assert.equal(
-    requests.filter((call) => call.method === "POST").length,
+    requests.filter(
+      (call) =>
+        call.method === "POST" &&
+        call.path !== "/api/yahoo-fundamentals",
+    ).length,
     0,
     "Navigation and guides must not run research",
   );
@@ -3440,6 +3566,7 @@ async function configuration_layouts({ page, requests }) {
 
 async function main() {
   const realCases = {
+    sma_start_dates,
     india_frontend,
     five_case,
     strategy_lab,

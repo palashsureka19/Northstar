@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -21,6 +20,14 @@ type Props = {
   formatZ: (v: number) => string;
   selected?: Point;
   onSelect?: (x: number, y: number) => void;
+  xValues?: number[];
+  yValues?: number[];
+  formatX?: (value: number) => string;
+  formatY?: (value: number) => string;
+  blankLabel?: (x: number, y: number) => string;
+  strictMissing?: boolean;
+  fillCard?: boolean;
+  zeroLabel?: string;
 };
 type GridPoint = { col: number; row: number };
 type Vertex = Cell & GridPoint;
@@ -28,26 +35,21 @@ const initialCamera = { yaw: 0.55, pitch: 0.58 };
 const key = ({ x, y }: Point) => `${x}:${y}`;
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 });
 
-function preferHeatmap() {
-  if (
-    typeof window === "undefined" ||
-    window.matchMedia("(max-width: 700px)").matches
-  )
-    return true;
-  // WebGL availability only sets the initial preference; the renderer is always SVG.
-  try {
-    const gl = document.createElement("canvas").getContext("webgl");
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return !gl;
-  } catch {
-    return true;
-  }
-}
-
-function gridFor(cells: Cell[], reference = 0, zBounds?: [number, number]) {
+function gridFor(
+  cells: Cell[],
+  reference = 0,
+  zBounds?: [number, number],
+  xValues?: number[],
+  yValues?: number[],
+  strictMissing = false,
+) {
   const valid = cells.filter(({ x, y, z }) => [x, y, z].every(Number.isFinite));
-  const xs = [...new Set(valid.map((c) => c.x))].sort((a, b) => a - b);
-  const ys = [...new Set(valid.map((c) => c.y))].sort((a, b) => b - a);
+  const xs = [...new Set(xValues ?? valid.map((c) => c.x))].sort(
+    (a, b) => a - b,
+  );
+  const ys = [...new Set(yValues ?? valid.map((c) => c.y))].sort(
+    (a, b) => b - a,
+  );
   const points = valid.map((c) => ({
     ...c,
     col: xs.indexOf(c.x),
@@ -69,6 +71,7 @@ function gridFor(cells: Cell[], reference = 0, zBounds?: [number, number]) {
         rows[r][c],
         rows[r][c - 1],
       ].filter((p) => p !== undefined);
+      if (strictMissing && corners.length !== 4) continue;
       if (corners.length >= 3) triangles.push(corners.slice(0, 3));
       if (corners.length === 4)
         triangles.push([corners[0], corners[2], corners[3]]);
@@ -112,6 +115,9 @@ function gridFor(cells: Cell[], reference = 0, zBounds?: [number, number]) {
 function sceneFor(
   grid: ReturnType<typeof gridFor>,
   { yaw, pitch }: typeof initialCamera,
+  formatX = number.format,
+  formatY = number.format,
+  fillCard = false,
 ) {
   const { xs, ys, low, high, triangles, points } = grid;
   const lastX = xs.length - 1,
@@ -120,14 +126,17 @@ function sceneFor(
     cos = Math.cos(yaw);
   const nearX = sin > 0 ? lastX : 0,
     nearY = cos > 0 ? lastY : 0;
-  const halfDepth = 225 * Math.abs(sin) + 148 * Math.abs(cos);
-  const height = 180 * Math.cos(pitch);
+  const width = fillCard ? 540 : 450,
+    depthSize = fillCard ? 345 : 296;
+  const halfDepth =
+    (width / 2) * Math.abs(sin) + (depthSize / 2) * Math.abs(cos);
+  const height = (fillCard ? 210 : 180) * Math.cos(pitch);
   const middle = halfDepth * Math.sin(pitch) + height / 2 + 30;
   const project = ({ col, row }: GridPoint, z: number) => {
-    const u = lastX ? 450 * (col / lastX - 0.5) : 0;
-    const v = lastY ? 296 * (row / lastY - 0.5) : 0;
+    const u = lastX ? width * (col / lastX - 0.5) : 0;
+    const v = lastY ? depthSize * (row / lastY - 0.5) : 0;
     const depth = u * sin + v * cos;
-    const x = 388 + u * cos - v * sin;
+    const x = (fillCard ? 420 : 388) + u * cos - v * sin;
     const y =
       middle +
       depth * Math.sin(pitch) -
@@ -177,8 +186,8 @@ function sceneFor(
   for (const fraction of [0, 1, 0.5, 0.25, 0.75]) {
     const i = Math.round(lastX * fraction),
       j = Math.round(lastY * fraction);
-    tick(floor(i, nearY), `X ${number.format(xs[i])}`);
-    tick(floor(nearX, j), `Y ${number.format(ys[j])}`);
+    tick(floor(i, nearY), `X ${formatX(xs[i])}`);
+    tick(floor(nearX, j), `Y ${formatY(ys[j])}`);
   }
   return {
     project,
@@ -191,7 +200,7 @@ function sceneFor(
     ticks,
     lastX,
     lastY,
-    viewBox: `0 0 760 ${middle * 2 + 36}`,
+    viewBox: `0 0 ${fillCard ? 840 : 760} ${middle * 2 + 36}`,
   };
 }
 
@@ -206,20 +215,16 @@ export default function ResearchSurface({
   formatZ,
   selected,
   onSelect,
+  xValues,
+  yValues,
+  formatX = number.format,
+  formatY = number.format,
+  blankLabel,
+  strictMissing = false,
+  fillCard = false,
+  zeroLabel,
 }: Props) {
-  const [heatmap, setHeatmap] = useState(() =>
-    reference
-      ? window.matchMedia("(max-width: 700px)").matches
-      : preferHeatmap(),
-  );
-  useEffect(() => {
-    const phone = window.matchMedia("(max-width: 700px)");
-    const prefer2D = () => {
-      if (phone.matches) setHeatmap(true);
-    };
-    phone.addEventListener("change", prefer2D);
-    return () => phone.removeEventListener("change", prefer2D);
-  }, []);
+  const [heatmap, setHeatmap] = useState(false);
   const [camera, setCamera] = useState(initialCamera);
   const [hover, setHover] = useState<Point>();
   const [picked, setPicked] = useState<Point>();
@@ -231,10 +236,14 @@ export default function ResearchSurface({
     moved: boolean;
   } | null>(null);
   const grid = useMemo(
-    () => gridFor(cells, reference, zBounds),
-    [cells, reference, zBounds],
+    () =>
+      gridFor(cells, reference, zBounds, xValues, yValues, strictMissing),
+    [cells, reference, zBounds, xValues, yValues, strictMissing],
   );
-  const scene = useMemo(() => sceneFor(grid, camera), [grid, camera]);
+  const scene = useMemo(
+    () => sceneFor(grid, camera, formatX, formatY, fillCard),
+    [grid, camera, formatX, formatY, fillCard],
+  );
   const {
     xs,
     ys,
@@ -258,6 +267,7 @@ export default function ResearchSurface({
   };
 
   function nearest(event: PointerEvent<SVGSVGElement>) {
+    if (!plotted.length) return;
     const matrix = event.currentTarget.getScreenCTM();
     if (!matrix) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
@@ -303,7 +313,7 @@ export default function ResearchSurface({
     }
   }
 
-  if (!points.length)
+  if (!points.length && (!xValues?.length || !yValues?.length))
     return (
       <section className="research-surface">
         <h3>{title}</h3>No data to plot.
@@ -339,10 +349,10 @@ export default function ResearchSurface({
       </div>
       <div className="surface-readout">
         <span>
-          X · {xLabel} <b>{active ? number.format(active.x) : "—"}</b>
+          X · {xLabel} <b>{active ? formatX(active.x) : "—"}</b>
         </span>
         <span>
-          Y · {yLabel} <b>{active ? number.format(active.y) : "—"}</b>
+          Y · {yLabel} <b>{active ? formatY(active.y) : "—"}</b>
         </span>
         <span>
           Z · {zLabel} <b>{active ? formatZ(active.z) : "—"}</b>
@@ -373,7 +383,7 @@ export default function ResearchSurface({
                   <th scope="col">Y / X</th>
                   {xs.map((x) => (
                     <th scope="col" key={x}>
-                      {number.format(x)}
+                      {formatX(x)}
                     </th>
                   ))}
                 </tr>
@@ -381,10 +391,12 @@ export default function ResearchSurface({
               <tbody>
                 {rows.map((row, i) => (
                   <tr key={ys[i]}>
-                    <th scope="row">{number.format(ys[i])}</th>
+                    <th scope="row">{formatY(ys[i])}</th>
                     {row.map((p, j) => (
                       <td
                         key={xs[j]}
+                        title={!p ? blankLabel?.(xs[j], ys[i]) : undefined}
+                        aria-label={!p ? blankLabel?.(xs[j], ys[i]) : undefined}
                         style={{ backgroundColor: p ? color(p.z) : undefined }}
                       >
                         {p ? (
@@ -394,7 +406,7 @@ export default function ResearchSurface({
                             data-y={p.y}
                             aria-pressed={p === current}
                             tabIndex={p === tabStop ? 0 : -1}
-                            aria-label={`${xLabel} ${number.format(p.x)}, ${yLabel} ${number.format(p.y)}, ${zLabel} ${formatZ(p.z)} ${p.detail ?? ""}`}
+                            aria-label={`${xLabel} ${formatX(p.x)}, ${yLabel} ${formatY(p.y)}, ${zLabel} ${formatZ(p.z)} ${p.detail ?? ""}`}
                             onPointerEnter={() => setHover(p)}
                             onPointerLeave={() => setHover(undefined)}
                             onFocus={() => setHover(p)}
@@ -479,9 +491,18 @@ export default function ResearchSurface({
                 points={scene.box(reference)}
               />
             </g>
-            <g stroke="#0b1116" strokeOpacity=".45" strokeWidth=".8">
+            <g
+              stroke="#0b1116"
+              strokeOpacity={fillCard ? ".18" : ".45"}
+              strokeWidth={fillCard ? ".55" : ".8"}
+            >
               {scene.faces.map((f) => (
-                <polygon key={f.id} points={f.coords} fill={f.fill} />
+                <polygon
+                  data-surface-facet="true"
+                  key={f.id}
+                  points={f.coords}
+                  fill={f.fill}
+                />
               ))}
             </g>
             {plotted.map(({ x, y, cell }) => (
@@ -500,6 +521,16 @@ export default function ResearchSurface({
                 className="surface-contour"
                 d={contour((p) => project(p, reference).xy)}
               />
+            )}
+            {zeroLabel && (
+              <text
+                className="surface-zero-label"
+                textAnchor="middle"
+                x={project({ col: lastX / 2, row: lastY / 2 }, 0).x}
+                y={project({ col: lastX / 2, row: lastY / 2 }, 0).y - 10}
+              >
+                {zeroLabel}
+              </text>
             )}
             {marker && (
               <circle
@@ -541,7 +572,8 @@ export default function ResearchSurface({
         )}
         <span>
           <i className={hasContour ? "surface-line" : "surface-reference"} />
-          {formatZ(reference)} {hasContour ? "contour" : "reference"}
+          {zeroLabel ??
+            `${formatZ(reference)} ${hasContour ? "contour" : "reference"}`}
         </span>
         {high > 0 && (
           <span>

@@ -46,6 +46,8 @@ This is a synthetic example, not a market series.
 
 SMA history restores results without rerunning them. Local history uses SQLite; Vercel keeps the latest 12 snapshots in the current browser. Workspace links contain no private inputs or results; use the downloaded summary to share analysis.
 
+After an SMA run, choose **Test start dates** to compare fixed settings across start months and 3/6/12/24-month horizons. The sweep and exact cell replays reuse the recorded closes; neither fetches prices nor saves another run. **Run synthetic example** works inside SMA even before a run and is explicitly not market history. The Start-Date surface, Strategy Lab sweep and other 3D surfaces open in 3D on desktop and mobile; switch to the keyboard-accessible 2D heatmap when preferred. [Window and accounting rules](docs/methodology.md#start-date-surface).
+
 To compare saved runs, open **History**, choose **Compare runs**, select 2–4 snapshots, then **Compare selected**. The table uses saved snapshots without fetching new prices and lists mismatch notices for settings, dates and legacy records missing metadata.
 
 Assumptions and data requirements are under **Method & limits** and in the [methodology reference](docs/methodology.md). Radar stays labeled **Demo Data** until its series and publication requirements are validated.
@@ -57,6 +59,7 @@ python -B -m tests.selfcheck
 python -B -m tests.daily_prices_selfcheck
 python -B -m tests.sma_selfcheck
 python -B -m tests.lab_selfcheck
+python -B -m tests.start_dates_selfcheck
 python -B -m tests.vercel_selfcheck
 npm --prefix frontend run lint
 npm --prefix frontend run build

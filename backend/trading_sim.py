@@ -99,7 +99,7 @@ def imported_metadata(data, prices):
 
 def backtest(prices: list[tuple[dt.date, float]], fast: int, slow: int, fee_bps: float, slip_bps: float,
              benchmark: list[dict] | None = None, *, capital: float = 10000,
-             evaluation_start: int | None = None) -> dict:
+             evaluation_start: int | None = None, include_details: bool = False) -> dict:
     if type(fast) is not int or type(slow) is not int or not 1 <= fast < slow < len(prices):
         raise ValueError("Choose windows where 1 ≤ fast < slow < available price rows")
     if any(type(cost) not in (int, float) or not 0 <= cost <= 1000 for cost in (fee_bps, slip_bps)):
@@ -161,8 +161,11 @@ def backtest(prices: list[tuple[dt.date, float]], fast: int, slow: int, fee_bps:
         drawdown = min(drawdown, value / peak - 1)
     growth = value / capital
     if evaluation_start is not None:
-        return {'total_return': growth - 1, 'max_drawdown': drawdown, 'trades': len(trades),
-                'values': [point['value'] for point in equity], 'slippage': slip_bps}
+        result = {'total_return': growth - 1, 'max_drawdown': drawdown, 'trades': len(trades),
+                  'values': [point['value'] for point in equity], 'slippage': slip_bps}
+        if include_details:
+            result.update(fills=trades, round_trips=round_trips)
+        return result
     years = max((prices[-1][0] - prices[0][0]).days / 365.25, 1 / 252)
     risk = summarize_risk(equity, [trip["net_return"] for trip in round_trips], benchmark, match_sessions=True)
     return {
@@ -476,6 +479,9 @@ def analyze(data: dict) -> dict:
         return {'kind': kind, 'source': 'Synthetic daily closes', 'result': five_v1(data)}
     if kind == 'strategy_lab':
         return {'kind': kind, 'source': 'Recorded daily closes', 'result': strategy_lab(data)}
+    if kind == 'sma_start_dates':
+        from backend.start_dates import start_date_surface
+        return {'kind': kind, 'source': 'Recorded SMA history', 'result': start_date_surface(data)}
     if kind == "intraday_seasonality":
         result = intraday_map.seasonality_from_csv(data.get("csv"), data.get("interval_minutes"))
         return {"kind": kind, "source": "Intraday CSV import", "result": result}

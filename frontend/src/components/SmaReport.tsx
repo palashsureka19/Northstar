@@ -7,6 +7,7 @@ import TimeSeriesChart, {
 } from "./TimeSeriesChart";
 import type { BenchmarkSource } from "./sma-draft";
 import StrategyLab from "./StrategyLab";
+import StartDateSurface from "./StartDateSurface";
 import { useMoney, type MarketMetadata } from "../market";
 import "./sma-report.css";
 
@@ -1559,6 +1560,7 @@ export default function SmaReport({ run, onApplyWindows }: Props) {
   if (!run)
     return (
       <div className="sma-report">
+        <StartDateSurface run={null} />
         <div className="sma-panel sma-report-empty">
           <h2>No SMA results yet</h2>
           <p className="sma-meta">
@@ -1572,6 +1574,21 @@ export default function SmaReport({ run, onApplyWindows }: Props) {
     <div className="sma-report">
       <Kpis run={run} period={period} />
       <ChartDeck run={run} period={period} />
+      <StartDateSurface
+        key={JSON.stringify([
+          run.ticker,
+          run.market,
+          run.currency,
+          run.source,
+          run.provider,
+          run.price_basis,
+          run.parameters,
+          run.fast,
+          run.slow,
+          run.result.price_series,
+        ])}
+        run={run}
+      />
       <StrategyLab
         key={JSON.stringify([
           run.ticker,

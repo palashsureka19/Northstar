@@ -3017,6 +3017,39 @@ function OptionView({
   ];
   return (
     <>
+      {surface && surface.cells?.length > 0 && (
+        <section
+          className="option-panel option-surface"
+          ref={surfacePanel}
+          tabIndex={-1}
+          aria-label="Modeled profit and loss surface"
+        >
+          <div className="option-chart-head">
+            <div>
+              <h3>Modeled P&amp;L · Long {surface.option_type}</h3>
+              <p>
+                Per-share P&amp;L from the premium paid. The Greeks selector
+                does not change this chart.
+              </p>
+            </div>
+          </div>
+          <ResearchSurface
+            title={`Modeled P&L of one long ${surface.option_type}`}
+            xLabel={`Underlying (${symbol})`}
+            yLabel="Days remaining"
+            zLabel={`P&L (${symbol}/share)`}
+            cells={surface.cells}
+            formatZ={money2}
+          />
+          <p className="method-note">
+            Premium paid {money2(surface.premium_paid)} per share · volatility{" "}
+            {surface.volatility_percent}% · risk-free rate{" "}
+            {surface.risk_free_rate_percent}% · {surface.days_to_expiry}{" "}
+            calendar days to expiry · Black–Scholes–Merton with constant inputs.
+            Modeled P&L, not market quotes.
+          </p>
+        </section>
+      )}
       <div className="option-summary">
         <div className="option-primary">
           <div className="option-prices">
@@ -3163,39 +3196,6 @@ function OptionView({
           ))}
         </div>
       </section>
-      {surface && surface.cells?.length > 0 && (
-        <section
-          className="option-panel option-surface"
-          ref={surfacePanel}
-          tabIndex={-1}
-          aria-label="Modeled profit and loss surface"
-        >
-          <div className="option-chart-head">
-            <div>
-              <h3>Modeled P&amp;L · Long {surface.option_type}</h3>
-              <p>
-                Per-share P&amp;L from the premium paid. The Greeks selector
-                does not change this chart.
-              </p>
-            </div>
-          </div>
-          <ResearchSurface
-            title={`Modeled P&L of one long ${surface.option_type}`}
-            xLabel={`Underlying (${symbol})`}
-            yLabel="Days remaining"
-            zLabel={`P&L (${symbol}/share)`}
-            cells={surface.cells}
-            formatZ={money2}
-          />
-          <p className="method-note">
-            Premium paid {money2(surface.premium_paid)} per share · volatility{" "}
-            {surface.volatility_percent}% · risk-free rate{" "}
-            {surface.risk_free_rate_percent}% · {surface.days_to_expiry}{" "}
-            calendar days to expiry · Black–Scholes–Merton with constant inputs.
-            Modeled P&L, not market quotes.
-          </p>
-        </section>
-      )}
       <details className="model-method">
         <summary>Model assumptions</summary>
         <p className="method-note">

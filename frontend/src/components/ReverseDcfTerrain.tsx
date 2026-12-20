@@ -191,6 +191,28 @@ export default function ReverseDcfTerrain() {
             " Inputs unchanged; the initial offline example is Infosys FY2024."}
         </p>
       )}
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : (
+        <>
+          <ResearchSurface
+            title="Reverse DCF Terrain"
+            xLabel="Five-year annual revenue growth %"
+            yLabel="Year-five EBIT margin %"
+            zLabel="Implied ₹ per share"
+            cells={cells}
+            formatZ={(v) => `₹${money(v)}`}
+            selected={point}
+            onSelect={(x, y) => setPoint({ x, y })}
+            reference={reference}
+            zBounds={[-1000, 12000]}
+          />
+          <p>
+            Fixed vertical scale: −₹1,000 to ₹12,000 per share. Values outside
+            this display range remain in the table.
+          </p>
+        </>
+      )}
       <ControlGroup title="Company & valuation">
         <ControlField label="NSE ticker" htmlFor="dcf-ticker" size="ticker">
           <Input
@@ -296,29 +318,9 @@ export default function ReverseDcfTerrain() {
             : `At a ${point.y}% margin, this reference implies approximately ${money(implied)}% annual revenue growth.`}
         </p>
       )}
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : (
+      {!error && result && (
         <>
-          <ResearchSurface
-            title="Reverse DCF Terrain"
-            xLabel="Five-year annual revenue growth %"
-            yLabel="Year-five EBIT margin %"
-            zLabel="Implied ₹ per share"
-            cells={cells}
-            formatZ={(v) => `₹${money(v)}`}
-            selected={point}
-            onSelect={(x, y) => setPoint({ x, y })}
-            reference={reference}
-            zBounds={[-1000, 12000]}
-          />
-          <p>
-            Fixed vertical scale: −₹1,000 to ₹12,000 per share. Values outside
-            this display range remain in the table.
-          </p>
-          {result && (
-            <>
-              <h3>
+          <h3>
                 Selected: {point.x}% growth · {point.y}% margin · ₹
                 {money(result.value)} per share
               </h3>
@@ -378,8 +380,6 @@ export default function ReverseDcfTerrain() {
                 {money(inputs.shares / crore)} crore shares = ₹
                 {money(result.value)} per share.
               </p>
-            </>
-          )}
         </>
       )}
       <details>
