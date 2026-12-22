@@ -475,6 +475,9 @@ def analyze(data: dict) -> dict:
     kind = data.get("kind")
     if not isinstance(kind, str):
         raise ValueError("Choose a supported analysis")
+    if kind == 'correlation_galaxy':
+        from backend.correlation_galaxy import analyze_galaxy
+        return {'kind': kind, 'result': analyze_galaxy(data)}
     if kind == 'five_v1':
         return {'kind': kind, 'source': 'Synthetic daily closes', 'result': five_v1(data)}
     if kind == 'strategy_lab':

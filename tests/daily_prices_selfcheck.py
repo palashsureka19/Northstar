@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 from backend import daily_prices as daily
 from backend import trading_sim as app
+REAL_YAHOO = daily.read_yfinance
 START, END = dt.date(2024, 1, 2), dt.date(2024, 1, 10)
 DAYS = [START + dt.timedelta(days=i) for i in range(9) if (START + dt.timedelta(days=i)).weekday() < 5]
 
@@ -43,6 +44,22 @@ class DailyTests(unittest.TestCase):
 
     def load(self, names=('AAPL',), **kwargs):
         return daily.load(list(names), START, END, twelve_fetch=app.fetch_twelve_data, **kwargs)
+
+    def test_liquidity_rejects_invalid_volume_and_uses_median_traded_value(self):
+        values = [(dt.date(2024, 1, d), 10.0, volume) for d, volume in ((2, 100), (3, 200), (4, -1), (5, 300), (8, 400), (9, 500))]
+        result = daily.traded_value(values)
+        self.assertEqual(result, {'liquidity': 3000.0, 'liquidity_date': '2024-01-09'})
+        self.assertEqual(daily.traded_value(values[:3]), {})
+
+    def test_yahoo_attaches_dated_raw_volume_liquidity(self):
+        import pandas as pd
+        dates = pd.date_range('2024-01-02', periods=6, freq='B', tz='America/New_York')
+        frame = pd.DataFrame({'Close': [10.0] * 6, 'Adj Close': [9.0] * 6, 'Volume': [100, 200, 300, 400, 500, 600]}, index=dates)
+        ticker = SimpleNamespace(history=lambda **_: frame, history_metadata={'dataGranularity': '1d', 'instrumentType': 'EQUITY', 'exchangeTimezoneName': 'America/New_York', 'symbol': 'AAPL', 'currency': 'USD', 'exchangeName': 'NASDAQ'})
+        with patch.dict(sys.modules, {'yfinance': SimpleNamespace(__version__='1.8.0', Ticker=lambda _: ticker)}):
+            rows = REAL_YAHOO('AAPL', START, END)
+        self.assertEqual(rows.metadata['liquidity'], 3500.0)
+        self.assertEqual(rows.metadata['liquidity_date'], '2024-01-09')
 
     def test_yahoo_primary_and_adjusted_basis(self):
         output = self.load()

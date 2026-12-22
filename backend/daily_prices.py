@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import datetime as dt
 import json
 import math
+import statistics
 from queue import Empty, Queue
 import re
 import threading
@@ -111,6 +112,22 @@ def complete_through(end, market, now=None):
     return sessions[-1]
 
 
+def traded_value(rows):
+    """A dated 20-session median of raw-close times volume, when five valid bars exist."""
+    sample = []
+    for day, close, volume in rows[-20:]:
+        try:
+            value = float(close) * float(volume)
+            if type(close) is not bool and type(volume) is not bool and math.isfinite(value) and float(close) > 0 and float(volume) > 0:
+                sample.append((day, value))
+        except (TypeError, ValueError, OverflowError):
+            continue
+    if len(sample) < 5:
+        return {}
+    return {'liquidity': statistics.median(value for _, value in sample),
+            'liquidity_date': sample[-1][0].isoformat()}
+
+
 def read_yfinance(symbol, start, end):
     try:
         import yfinance as yf
@@ -143,9 +160,11 @@ def read_yfinance(symbol, start, end):
         except (TypeError, ValueError):
             price = close
         rows.append((stamp.tz_convert(zone).date(), price))
+    liquidity = traded_value([(stamp.tz_convert(zone).date(), close, volume)
+                              for stamp, close, volume in zip(frame.index, frame['Close'], frame['Volume'])]) if 'Volume' in frame else {}
     return DailySeries(rows, {"symbol": meta.get("symbol"), "currency": meta.get("currency"),
                        "exchange_timezone": zone, "exchange": meta.get("exchangeName"),
-                       "instrument_type": kind, "price_basis": basis, "interval": "1day"})
+                       "instrument_type": kind, "price_basis": basis, "interval": "1day", **liquidity})
 
 
 def read_twelve_data(symbol, start, end, api_key):
