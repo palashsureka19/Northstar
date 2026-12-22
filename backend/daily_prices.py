@@ -20,18 +20,27 @@ BATCH_TIMEOUT = 25
 CACHE_TTL = 3600
 STALE_TTL = 86400
 CACHE_LIMIT = 24
+MAX_BATCH_SYMBOLS = 16
 ADJUSTED = "split_and_dividend_adjusted_close"
 INDEX = "price_index_close"
 MARKETS = {"IN": ("INR", "Asia/Kolkata", "NIFTY50"), "US": ("USD", "America/New_York", "SPY")}
 # Candidate index mappings are verified like equities; an unsupported mapping fails closed.
 INDICES = {
     "NIFTY50": ("^NSEI", "NSEI"),
+    "NIFTY100": ("^CNX100", "CNX100"),
+    "NIFTY500": ("^CRSLDX", "CRSLDX"),
     "NIFTYBANK": ("^NSEBANK", "NSEBANK"),
     "NIFTYAUTO": ("^CNXAUTO", "CNXAUTO"),
     "NIFTYFINANCIALSERVICES": ("NIFTY_FIN_SERVICE.NS", "CNXFINANCE"),
     "NIFTYFMCG": ("^CNXFMCG", "CNXFMCG"),
     "NIFTYIT": ("^CNXIT", "CNXIT"),
     "NIFTYPHARMA": ("^CNXPHARMA", "CNXPHARMA"),
+    "NIFTYENERGY": ("^CNXENERGY", "CNXENERGY"),
+    "NIFTYMETAL": ("^CNXMETAL", "CNXMETAL"),
+    "NIFTYREALTY": ("^CNXREALTY", "CNXREALTY"),
+    "NIFTYINFRA": ("^CNXINFRA", "CNXINFRA"),
+    "NIFTYPSUBANK": ("^CNXPSUBANK", "CNXPSUBANK"),
+    "NIFTYCONSUMERDURABLES": ("^CNXCONSUM", "CNXCONSUM"),
 }
 _CACHE = OrderedDict()
 _LOCK = threading.Lock()
@@ -264,8 +273,8 @@ def _bounded(provider, operation):
 def load(symbols, start, end, *, market=None, currency=None, api_key="", minimum_rows=3, twelve_fetch=read_twelve_data):
     market = market_code(market)
     validate_currency(currency, market)
-    if not isinstance(symbols, (list, tuple)) or not 1 <= len(symbols) <= 9 or len(set(symbols)) != len(symbols):
-        raise ValueError("Choose one to nine unique daily tickers")
+    if not isinstance(symbols, (list, tuple)) or not 1 <= len(symbols) <= MAX_BATCH_SYMBOLS or len(set(symbols)) != len(symbols):
+        raise ValueError("Choose one to sixteen unique daily tickers")
     if type(start) is not dt.date or type(end) is not dt.date or start >= end:
         raise ValueError("Choose a valid daily date range")
     expected_sessions = market_sessions(start, end, market)

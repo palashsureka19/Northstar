@@ -178,9 +178,19 @@ def main():
                 'summary': {'wins': sum(cell['excess_pp'] > 0 for cell in annual), 'complete': len(annual)}}
 
     original_analyze = app.analyze
-    app.analyze = lambda data: ({'kind': 'sma_start_dates', 'source': 'Recorded SMA history',
-                                 'result': start_date_response(data)} if data.get('kind') == 'sma_start_dates'
-                                else original_analyze(data))
+    def fixture_analyze(data):
+        if data.get('kind') == 'sector_rotation':
+            from backend import sector_rotation
+            result = sector_rotation.demo_payload(
+                momentum_window=data.get('momentum_window', sector_rotation.DEFAULT_MOMENTUM),
+                today=LAST_PRICE_DATE,
+            )
+            return {'kind': 'sector_rotation', 'source': result['source'], 'result': result}
+        if data.get('kind') == 'sma_start_dates':
+            return {'kind': 'sma_start_dates', 'source': 'Recorded SMA history',
+                    'result': start_date_response(data)}
+        return original_analyze(data)
+    app.analyze = fixture_analyze
     app.twelve_data_api_key = lambda: FIXTURE_KEY
     app.urllib.request.urlopen = twelve_data_response
     from tests.daily_test_support import model_price_boundary

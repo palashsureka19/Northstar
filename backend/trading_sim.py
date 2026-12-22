@@ -482,6 +482,11 @@ def analyze(data: dict) -> dict:
     if kind == 'sma_start_dates':
         from backend.start_dates import start_date_surface
         return {'kind': kind, 'source': 'Recorded SMA history', 'result': start_date_surface(data)}
+    if kind == "sector_rotation":
+        from backend import sector_rotation
+        momentum = sector_rotation.parse_momentum(data.get("momentum_window", sector_rotation.DEFAULT_MOMENTUM))
+        result = sector_rotation.snapshot(momentum=momentum)
+        return {"kind": kind, "source": result["source"], "result": result}
     if kind == "intraday_seasonality":
         result = intraday_map.seasonality_from_csv(data.get("csv"), data.get("interval_minutes"))
         return {"kind": kind, "source": "Intraday CSV import", "result": result}
