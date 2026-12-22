@@ -51,6 +51,16 @@ export const workspaceLimits = {
       "When live history cannot be loaded, the map falls back to an explicitly labelled synthetic demo series that is not market data. The index watchlist remains a static list with no native quotes, and no FII/DII cash-flow data are supplied.",
     ],
   },
+  correlation_galaxy: {
+    method:
+      "Map historical relationships between 3–8 stocks from aligned daily-close returns, with exact Pearson correlations in the matrix and a 2D approximation on the map.",
+    limits: [
+      "Uses one same-provider batch of completed daily closes on common dates; no synthetic history substitutes for a failed request. Constant returns, invalid prices and sparse overlap fail explicitly.",
+      "Windows use 5–252 aligned returns (20, 40 or 60 in the UI) and advance by five completed sessions; at most the latest 120 frames are kept. Adjacent windows overlap and describe the sample, not causes or forecasts.",
+      "Map distances approximate correlations; read the matrix for exact values. Solid links are positive and dashed links are negative. Similarity groups use positive above-threshold links only and are not industry classifications.",
+      "Node size uses provider-reported recent median daily traded value where available, not verified market cap. Default US sector labels are Northstar-declared, not provider-verified; other stocks are Unknown.",
+    ],
+  },
   intraday_seasonality: {
     method:
       "Average adjacent close-to-close returns by the ending bar’s local weekday and clock time.",

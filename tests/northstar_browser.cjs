@@ -82,7 +82,7 @@ async function capture(page, name) {
   fs.mkdirSync(out, { recursive: true });
   await page.screenshot({
     path: path.join(out, `${name}.png`),
-    fullPage: !/^(history|paste-dialog|palette)/.test(name),
+    fullPage: !/^(history|paste-dialog|palette|correlation-galaxy-fullscreen)/.test(name),
     animations: "disabled",
   });
   if (/^(sma-report|sma-empty)-/.test(name))
@@ -112,6 +112,121 @@ async function layout(page, name, shot = false) {
     if (shot) await capture(page, `${name}-${width}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+async function correlation_galaxy({ page }) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route("**/api/analyze", async (route) => {
+    if (route.request().postDataJSON()?.kind !== "correlation_galaxy") return route.continue();
+    if (route.request().postDataJSON()?.tickers?.[0] === "FAIL") return route.fulfill({ status: 400, json: { error: "Synthetic request failed" } });
+    const market = route.request().postDataJSON().market;
+    const symbols = market === "IN" ? ["RELIANCE", "TCS", "INFY", "HDFCBANK"] : ["AAPL", "MSFT", "JPM", "XOM"];
+    const sectors = Object.fromEntries(symbols.map((symbol, i) => [symbol, ["Technology", "Technology", "Financials", "Energy"][i]]));
+    const liquidity = Object.fromEntries(symbols.map((symbol, i) => [symbol, [1000000000, 800000000, 100000000, 50000000][i]]));
+    const matrix = [[1, .8, -.4, .2], [.8, 1, -.2, .3], [-.4, -.2, 1, .7], [.2, .3, .7, 1]];
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ kind: "correlation_galaxy", result: {
+      symbols, market, source: "Synthetic browser fixture", provider: "fixture", as_of: "2024-01-11", fetched_at: "2024-01-11T00:00:00Z", stale: false,
+      size_basis: "Provider-reported liquidity", liquidity, sector_source: "Fixture classifications", sectors,
+      frames: [0, 1, 2].map((i) => ({ start: "2024-01-02", date: `2024-01-${String(9 + i).padStart(2, "0")}`, observations: 5,
+        matrix, positions: [{ x: -.4+i*.01, y: -.2 }, { x: -.2, y: -.1 }, { x: .2, y: .3 }, { x: .4, y: .2 }], pairs: matrix.map(row => row.map(() => 5)) }))
+    } }) });
+  });
+  await select(page, "Correlation Galaxy");
+  assert.equal(
+    await page.locator(".current-workspace").textContent(),
+    "Correlation Galaxy",
+    "Galaxy is its own workspace page",
+  );
+  const panel = page.getByRole("region", { name: "Correlation Galaxy" });
+  await panel.getByRole("heading", { name: "Correlation Galaxy" }).waitFor();
+  assert.equal(await panel.getByRole("combobox", { name: "Market" }).count(), 0, "Galaxy uses the global market selector");
+  const globalMarket = page.getByRole("banner").getByRole("combobox", { name: "Market" });
+  await globalMarket.selectOption("IN");
+  assert.match(await panel.getByRole("textbox", { name: "Stocks" }).inputValue(), /RELIANCE/);
+  const indianStudy = page.waitForRequest(request => request.url().endsWith("/api/analyze") && request.postDataJSON()?.kind === "correlation_galaxy");
+  await panel.getByRole("button", { name: "Run galaxy" }).click();
+  assert.equal((await indianStudy).postDataJSON().market, "IN");
+  await panel.getByRole("table", { name: "Correlation matrix" }).waitFor();
+  assert.equal(await panel.getByRole("columnheader", { name: "RELIANCE" }).count(), 1, "Indian study shows Indian symbols");
+  await globalMarket.selectOption("US");
+  assert.equal(await panel.getByRole("table", { name: "Correlation matrix" }).count(), 0, "market switch clears the previous study");
+  assert.match(await panel.getByRole("textbox", { name: "Stocks" }).inputValue(), /AAPL/);
+  const usStudy = page.waitForRequest(request => request.url().endsWith("/api/analyze") && request.postDataJSON()?.kind === "correlation_galaxy");
+  await panel.getByRole("button", { name: "Run galaxy" }).click();
+  assert.equal((await usStudy).postDataJSON().market, "US");
+  const matrixTable = panel.getByRole("table", { name: "Correlation matrix" });
+  await matrixTable.waitFor();
+  await panel.getByRole("button", { name: "Pause history" }).waitFor({ timeout: 2000 });
+  await panel.getByRole("button", { name: "Pause history" }).click();
+  const historicalDate = panel.getByLabel("Historical date");
+  assert.equal(await historicalDate.getAttribute("type"), "date", "history uses a native date picker");
+  await historicalDate.fill("2024-01-08");
+  assert.equal(await panel.getByRole("slider", { name: "Historical window" }).inputValue(), "0", "an unavailable date selects the nearest available frame");
+  assert.equal(await historicalDate.inputValue(), "2024-01-09", "date picker reflects the selected frame");
+  assert.match(await panel.locator(".galaxy-meta strong").textContent(), /2 January 2024.*9 January 2024/, "window dates use day-month-year formatting");
+  assert.deepEqual(await matrixTable.getByRole("row").nth(1).getByRole("cell").allTextContents(), ["1.00", "0.80", "-0.40", "0.20"], "matrix correlations show two decimals");
+  const colors = await panel.locator(".galaxy-node circle:first-child").evaluateAll(nodes => nodes.map(node => node.getAttribute("fill")));
+  assert.equal(new Set(colors).size, colors.length, "each stock has a distinct color, even within one sector");
+  await historicalDate.fill("2024-01-11");
+  const latestColors = await panel.locator(".galaxy-node circle:first-child").evaluateAll(nodes => nodes.map(node => node.getAttribute("fill")));
+  assert.deepEqual(latestColors, colors, "stock colors stay fixed across history");
+  const speed = panel.getByRole("combobox", { name: "Speed" });
+  assert.equal(await speed.inputValue(), "2", "playback starts at 2×");
+  assert.deepEqual(await speed.locator("option").allTextContents(), ["0.5×", "1×", "2×", "4×", "8×"]);
+  await speed.selectOption("8");
+  assert.equal(await speed.inputValue(), "8");
+  assert(Number.parseFloat(await panel.locator(".galaxy-node").first().evaluate(node => getComputedStyle(node).transitionDuration)) < .113, "8× frames settle before the next frame");
+  await speed.selectOption("2");
+  await panel.getByText(/Similarity groups:/).waitFor();
+  assert.deepEqual(await panel.locator(".galaxy-node text").allTextContents(), ["AAPL", "MSFT", "JPM", "XOM"], "all stocks remain labeled on the map");
+  const map = panel.locator(".galaxy-map");
+  const initialPosition = await panel.locator(".galaxy-node").first().getAttribute("transform");
+  await panel.getByRole("button", { name: "Pan right" }).click();
+  assert.notEqual(await panel.locator(".galaxy-node").first().getAttribute("transform"), initialPosition, "pan moves the map");
+  await panel.getByRole("button", { name: "Zoom in" }).click();
+  await panel.getByRole("button", { name: "Reset view" }).click();
+  assert.equal(await panel.locator(".galaxy-node").first().getAttribute("transform"), initialPosition, "reset restores the map");
+  await panel.getByRole("button", { name: "Expand map" }).click();
+  assert.equal(await map.evaluate(node => document.fullscreenElement?.contains(node)), true, "map enters fullscreen");
+  assert.equal(await panel.getByRole("button", { name: "Play history" }).isVisible(), true, "playback stays visible in fullscreen");
+  await capture(page, "correlation-galaxy-fullscreen");
+  await panel.getByRole("button", { name: "Exit fullscreen" }).click();
+  assert.equal(await map.evaluate(node => document.fullscreenElement === node), false, "map exits fullscreen");
+  const radii = await panel.locator(".galaxy-node circle:first-child").evaluateAll(nodes => nodes.map(node => Number(node.getAttribute("r"))));
+  assert(radii[0] > radii[3], "provider-reported liquidity changes node area");
+  await panel.getByRole("table", { name: "Correlation matrix" }).getByRole("button", { name: "AAPL" }).click();
+  assert.match(await panel.locator(".galaxy-inspect [role=status]").first().textContent(), /AAPL/);
+  assert.deepEqual(await panel.locator(".galaxy-node text").allTextContents(), ["AAPL", "MSFT", "JPM", "XOM"], "selection preserves stock identity labels");
+  await panel.getByRole("checkbox", { name: "Show selected trail" }).check();
+  assert(await panel.locator(".galaxy-trail").count() > 0, "trail is opt-in");
+  await panel.getByRole("button", { name: "Previous window" }).click();
+  assert.deepEqual(await panel.locator(".galaxy-node text").allTextContents(), ["AAPL", "MSFT", "JPM", "XOM"], "selection and labels persist across playback");
+  assert.equal(await panel.getByRole("button", { name: "Reset view" }).isEnabled(), true);
+  await panel.getByLabel("Relationship threshold").fill("0.9");
+  assert.equal(await panel.getByText(/Strong links:/).textContent(), "Strong links: 0 of 6 pairs · solid positive / dashed negative", "inspection links do not change threshold count");
+  assert(await panel.locator(".galaxy-map line:not(.galaxy-trail)").count() > 0, "closest links remain visible above the threshold");
+  await panel.getByRole("button", { name: "Pan right" }).click();
+  const retainedPosition = await panel.locator(".galaxy-node").first().getAttribute("transform");
+  await panel.getByRole("button", { name: "Previous window" }).click();
+  assert.notEqual(await panel.locator(".galaxy-node").first().getAttribute("transform"), initialPosition, "playback retains the pan offset");
+  await panel.getByRole("button", { name: "Pan left" }).click();
+  assert.notEqual(retainedPosition, await panel.locator(".galaxy-node").first().getAttribute("transform"), "pan controls work during playback");
+  await panel.getByRole("button", { name: "Next window" }).click();
+  await historicalDate.fill("2024-01-09");
+  await panel.getByRole("button", { name: "Play history" }).click();
+  await panel.getByRole("button", { name: "Pause history" }).waitFor();
+  await historicalDate.fill("2024-01-10");
+  assert.equal(await panel.getByRole("button", { name: "Play history" }).isVisible(), true, "choosing a date stops active playback");
+  assert.equal(await panel.getByRole("slider", { name: "Historical window" }).inputValue(), "1", "chosen date selects its historical frame");
+  await panel.getByRole("button", { name: "Play history" }).click();
+  await page.waitForFunction(() => document.querySelector('.galaxy-playback input[type="range"]')?.value === "1", null, { timeout: 3000 });
+  assert.equal(await historicalDate.inputValue(), "2024-01-10", "autoplay advances the selected date");
+  await panel.getByRole("button", { name: "Pause history" }).click();
+  await layout(page, "correlation-galaxy", true);
+  await panel.getByRole("textbox", { name: "Stocks" }).fill("FAIL, MSFT, JPM");
+  await panel.getByRole("button", { name: "Run galaxy" }).click();
+  await panel.getByRole("alert").getByText("Synthetic request failed").waitFor();
+  assert.equal(await panel.getByRole("table", { name: "Correlation matrix" }).count(), 0, "failed study must not show the previous basket's map");
 }
 
 async function shell_and_controls({ page, requests }) {
@@ -1408,8 +1523,8 @@ async function retained_workspaces({ page, requests }) {
   await button(navigation, "Research dashboard").waitFor();
   assert.equal(
     await navigation.getByRole("button").count(),
-    17,
-    "Dashboard, 15 original workspaces and Reverse DCF",
+    18,
+    "Dashboard, 15 original workspaces, Reverse DCF and Correlation Galaxy",
   );
   for (const [name, label, expected] of submits) {
     await select(page, name);
@@ -3219,7 +3334,7 @@ async function workspace_guides_and_sharing({ page, requests }) {
     .evaluateAll((buttons) =>
       buttons.map((el) => el.getAttribute("aria-label")),
     );
-  assert.equal(workspaces.length, 17);
+  assert.equal(workspaces.length, 18);
   for (const name of workspaces) {
     await select(page, name);
     await button(page, "Method & limits").press("Enter");
@@ -3951,6 +4066,7 @@ async function main() {
     ? { hosted_history, history_comparison, five_case, strategy_lab, options_surface }
     : {
         configuration_layouts,
+        correlation_galaxy,
         dashboard_home,
         india_market_defaults,
         sector_rotation_map,

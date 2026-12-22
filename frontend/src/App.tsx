@@ -29,6 +29,7 @@ import {
   Menu,
   Play,
   Search,
+  Share2,
   Sigma,
   Sparkles,
   TrendingUp,
@@ -98,6 +99,9 @@ import "./App.css";
 import "./config-controls.css";
 
 const MarketWatch = lazy(() => import("./MarketWatch"));
+const CorrelationGalaxy = lazy(
+  () => import("./components/CorrelationGalaxy"),
+);
 const FrontierChart = lazy(() => import("./components/FrontierChart"));
 const IntradayMap = lazy(() => import("./components/IntradayMap"));
 const ResearchPanels = lazy(() => import("./components/ResearchPanels"));
@@ -125,6 +129,7 @@ type Analysis = Record<string, unknown>;
 type Strategy =
   | "dashboard"
   | "market_watch"
+  | "correlation_galaxy"
   | "sma"
   | "monte_carlo"
   | "markov"
@@ -168,6 +173,11 @@ const strategies: { id: Strategy; name: string; description: string }[] = [
     id: "market_watch",
     name: "India market watch",
     description: "Today’s market and sectors",
+  },
+  {
+    id: "correlation_galaxy",
+    name: "Correlation Galaxy",
+    description: "Historical correlations between selected stocks",
   },
   {
     id: "intraday_seasonality",
@@ -241,7 +251,12 @@ const strategyGroups: { title: string; ids: Strategy[] }[] = [
   { title: "Overview", ids: ["dashboard"] },
   {
     title: "Market & regimes",
-    ids: ["market_watch", "markov", "intraday_seasonality"],
+    ids: [
+      "market_watch",
+      "correlation_galaxy",
+      "markov",
+      "intraday_seasonality",
+    ],
   },
   {
     title: "Portfolio & quant",
@@ -265,6 +280,7 @@ const strategyGroups: { title: string; ids: Strategy[] }[] = [
 const strategyIcons: Record<Strategy, LucideIcon> = {
   dashboard: LayoutDashboard,
   market_watch: Globe,
+  correlation_galaxy: Share2,
   intraday_seasonality: CalendarClock,
   markov: Activity,
   sma: CandlestickChart,
@@ -1029,6 +1045,10 @@ function App() {
               />
             ) : strategy === "market_watch" ? (
               <MarketWatch />
+            ) : strategy === "correlation_galaxy" ? (
+              <div className="market-stack">
+                <CorrelationGalaxy key={market} market={market} />
+              </div>
             ) : strategy === "intraday_seasonality" ? (
               <IntradayMap onReportChange={setIntradayReport} />
             ) : strategy === "dcf" ? (

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import datetime as dt
 import json
 import math
+import statistics
 from queue import Empty, Queue
 import re
 import threading
@@ -120,6 +121,22 @@ def complete_through(end, market, now=None):
     return sessions[-1]
 
 
+def traded_value(rows):
+    """A dated 20-session median of raw-close times volume, when five valid bars exist."""
+    sample = []
+    for day, close, volume in rows[-20:]:
+        try:
+            value = float(close) * float(volume)
+            if type(close) is not bool and type(volume) is not bool and math.isfinite(value) and float(close) > 0 and float(volume) > 0:
+                sample.append((day, value))
+        except (TypeError, ValueError, OverflowError):
+            continue
+    if len(sample) < 5:
+        return {}
+    return {'liquidity': statistics.median(value for _, value in sample),
+            'liquidity_date': sample[-1][0].isoformat()}
+
+
 def read_yfinance(symbol, start, end):
     try:
         import yfinance as yf
@@ -152,9 +169,11 @@ def read_yfinance(symbol, start, end):
         except (TypeError, ValueError):
             price = close
         rows.append((stamp.tz_convert(zone).date(), price))
+    liquidity = traded_value([(stamp.tz_convert(zone).date(), close, volume)
+                              for stamp, close, volume in zip(frame.index, frame['Close'], frame['Volume'])]) if 'Volume' in frame else {}
     return DailySeries(rows, {"symbol": meta.get("symbol"), "currency": meta.get("currency"),
                        "exchange_timezone": zone, "exchange": meta.get("exchangeName"),
-                       "instrument_type": kind, "price_basis": basis, "interval": "1day"})
+                       "instrument_type": kind, "price_basis": basis, "interval": "1day", **liquidity})
 
 
 def read_twelve_data(symbol, start, end, api_key):
@@ -304,31 +323,44 @@ def load(symbols, start, end, *, market=None, currency=None, api_key="", minimum
             def fetch_batch(provider=provider, deadline=time.monotonic() + BATCH_TIMEOUT):
                 reference = MARKETS[market][2]
                 names = list(dict.fromkeys((*symbols, reference)))
-                result = {}
-                key_value = (api_key() if callable(api_key) else api_key) if provider == "twelve_data" else ""
-                for symbol in names:
-                    if time.monotonic() >= deadline:
-                        raise ValueError(f"{provider} daily batch timed out")
-                    wire = mapped_symbol(symbol, market, provider)
-                    rows = yahoo_fetch(wire, start, end) if provider == "yfinance" else twelve_fetch(wire, start, end, key_value)
-                    if market == "IN" and isinstance(rows, DailySeries):
-                        # Explicit calendar-only policy: never infer sessions from Yahoo placeholders.
-                        prior = None
-                        for day, _ in rows:
-                            if type(day) is not dt.date or not start <= day <= end or prior is not None and day <= prior:
-                                raise ValueError(f"{provider} returned invalid session date for {wire}")
-                            prior = day
-                        excluded = [str(day) for day, _ in rows if day not in expected_sessions]
-                        rows = DailySeries(((day, price) for day, price in rows if day in expected_sessions),
-                                           {**rows.metadata, "excluded_non_calendar_dates": excluded})
-                    validate_series(rows, wire, market, start, end, minimum_rows, provider)
-                    result[symbol] = rows
-                sessions = [day for day, _ in result[reference]]
-                if sessions != expected_sessions:
-                    raise ValueError("Daily provider is missing exchange-calendar sessions or returned unexpected session dates")
-                if any([day for day, _ in rows] != sessions for rows in result.values()):
-                    raise ValueError("Daily batch is missing reference-market sessions; no series was dropped")
-                return {s: result[s] for s in symbols}, {s: rows.metadata.get("excluded_non_calendar_dates", []) for s, rows in result.items()}
+                fetch_end, sessions_for_batch = end, expected_sessions
+                # Some sources append an unfinished close for the current session. Try the
+                # requested window, then the latest fully published verified session.
+                for attempt in range(2):
+                    try:
+                        result = {}
+                        key_value = (api_key() if callable(api_key) else api_key) if provider == "twelve_data" else ""
+                        for symbol in names:
+                            if time.monotonic() >= deadline:
+                                raise ValueError(f"{provider} daily batch timed out")
+                            wire = mapped_symbol(symbol, market, provider)
+                            rows = yahoo_fetch(wire, start, fetch_end) if provider == "yfinance" else twelve_fetch(wire, start, fetch_end, key_value)
+                            if market == "IN" and isinstance(rows, DailySeries):
+                                # Explicit calendar-only policy: never infer sessions from Yahoo placeholders.
+                                prior = None
+                                for day, _ in rows:
+                                    if type(day) is not dt.date or not start <= day <= fetch_end or prior is not None and day <= prior:
+                                        raise ValueError(f"{provider} returned invalid session date for {wire}")
+                                    prior = day
+                                excluded = [str(day) for day, _ in rows if day not in sessions_for_batch]
+                                rows = DailySeries(((day, price) for day, price in rows if day in sessions_for_batch),
+                                                   {**rows.metadata, "excluded_non_calendar_dates": excluded})
+                            validate_series(rows, wire, market, start, fetch_end, minimum_rows, provider)
+                            result[symbol] = rows
+                        sessions = [day for day, _ in result[reference]]
+                        if sessions != sessions_for_batch:
+                            raise ValueError("Daily provider is missing exchange-calendar sessions or returned unexpected session dates")
+                        if any([day for day, _ in rows] != sessions for rows in result.values()):
+                            raise ValueError("Daily batch is missing reference-market sessions; no series was dropped")
+                        return {s: result[s] for s in symbols}, {s: rows.metadata.get("excluded_non_calendar_dates", []) for s, rows in result.items()}
+                    except ValueError as error:
+                        latest = sessions_for_batch[-1]
+                        if attempt or len(sessions_for_batch) <= minimum_rows or "invalid close" not in str(error) or f" on {latest}:" not in str(error):
+                            raise
+                        # Some sources append an unfinished close for the current session. Retry
+                        # only when the final verified session itself is invalid; historical gaps fail.
+                        sessions_for_batch = sessions_for_batch[:-1]
+                        fetch_end = sessions_for_batch[-1]
 
             series, excluded_dates = _bounded(provider, fetch_batch)
             fetched = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
