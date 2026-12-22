@@ -28,7 +28,10 @@ BENCHMARKS = (
     ("NIFTY100", "Nifty 100"),
     ("NIFTY500", "Nifty 500"),
 )
-PALETTE = ("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263")
+PALETTE = (
+    "#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23",
+    "#9887ef", "#eb6263", "#5bc8e8", "#b5cf4c", "#c58fe8", "#c2a17f",
+)
 DEFAULT_MOMENTUM = 20
 MOMENTUM_MIN, MOMENTUM_MAX = 5, 60
 LOOKBACK_DAYS = 400
@@ -222,6 +225,8 @@ def build_payload(series_by_symbol, metadata=None, *, momentum_window=DEFAULT_MO
     }
     if metadata.get("stale_since"):
         payload["stale_since"] = metadata["stale_since"]
+    if "excluded_placeholder_rows" in metadata:
+        payload["excluded_placeholder_rows"] = metadata["excluded_placeholder_rows"]
     return payload
 
 

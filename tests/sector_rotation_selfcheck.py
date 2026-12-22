@@ -126,6 +126,7 @@ class SectorRotationChecks(unittest.TestCase):
         self.assertEqual(payload["kind"], "sector_rotation")
         self.assertFalse(payload["demo"])
         self.assertEqual(len(payload["sectors"]), 12)
+        self.assertEqual(len({sector["color"] for sector in payload["sectors"]}), 12)
         self.assertEqual([b["key"] for b in payload["benchmarks"]], ["NIFTY50", "NIFTY100", "NIFTY500"])
         daily_tf = payload["timeframes"]["daily"]
         weekly_tf = payload["timeframes"]["weekly"]
