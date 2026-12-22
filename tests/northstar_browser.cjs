@@ -139,6 +139,7 @@ async function correlation_galaxy({ page }) {
   );
   const panel = page.getByRole("region", { name: "Correlation Galaxy" });
   await panel.getByRole("heading", { name: "Correlation Galaxy" }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/correlation-galaxy", "Galaxy has its own page URL");
   assert.equal(await panel.getByRole("combobox", { name: "Market" }).count(), 0, "Galaxy uses the global market selector");
   const globalMarket = page.getByRole("banner").getByRole("combobox", { name: "Market" });
   await globalMarket.selectOption("IN");

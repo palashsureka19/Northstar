@@ -11,6 +11,7 @@
     }
   },
   "rewrites": [
+    { "source": "/correlation-galaxy", "destination": "/index.html" },
     { "source": "/api/run", "destination": "/api/workbench?action=run" },
     {
       "source": "/api/analyze",

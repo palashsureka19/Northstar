@@ -644,6 +644,8 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path == "/api/market-watch":
             self.respond(200, json.dumps(market_watch.snapshot()).encode(), "application/json")
         elif (ROOT / "frontend" / "dist" / "index.html").is_file():
+            if self.path.split("?", 1)[0].rstrip("/") == "/correlation-galaxy":
+                self.path = "/index.html"
             super().do_GET()
         else:
             self.respond(404, b"Not found", "text/plain")

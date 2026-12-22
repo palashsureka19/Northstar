@@ -344,8 +344,15 @@ const initialGraham = {
   yield: "4.4",
   marketPrice: "90",
 };
-const workspacePath = (id: Strategy) => `/?workspace=${id}`;
+const workspacePath = (id: Strategy) =>
+  id === "correlation_galaxy" ? "/correlation-galaxy" : `/?workspace=${id}`;
+const workspaceLocation = (id: Strategy, query: string) => {
+  const path = workspacePath(id);
+  return `${path}${path.includes("?") ? "&" : "?"}${query}`;
+};
 function readWorkspace(): Strategy {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  if (path === "/correlation-galaxy") return "correlation_galaxy";
   const id = new URLSearchParams(window.location.search).get("workspace");
   return strategies.find((item) => item.id === id)?.id ?? "dashboard";
 }
@@ -529,7 +536,7 @@ function App() {
       window.history.pushState(
         null,
         "",
-        `${workspacePath(id)}&market=${market}&currency=${draftCurrency}`,
+        workspaceLocation(id, `market=${market}&currency=${draftCurrency}`),
       );
     invalidateWorkspaceRequests();
     setIntradayReport(undefined);
@@ -957,7 +964,10 @@ function App() {
             title={selected.name}
             href={
               new URL(
-                `${workspacePath(strategy)}&market=${sharedMetadata ? (sharedMetadata.market ?? (resultCurrency(sharedMetadata) === "INR" ? "IN" : "US")) : market}&currency=${sharedMetadata ? resultCurrency(sharedMetadata) : draftCurrency}`,
+                workspaceLocation(
+                  strategy,
+                  `market=${sharedMetadata ? (sharedMetadata.market ?? (resultCurrency(sharedMetadata) === "INR" ? "IN" : "US")) : market}&currency=${sharedMetadata ? resultCurrency(sharedMetadata) : draftCurrency}`,
+                ),
                 window.location.origin,
               ).href
             }
