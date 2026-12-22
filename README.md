@@ -42,7 +42,7 @@ This is a synthetic example, not a market series.
 | Strategies     | SMA, momentum, trend following, mean reversion, breakouts, Graham paper strategy |
 | Portfolios     | Efficient Frontier, Pairs Trading, Monte Carlo, Market Regimes                   |
 | Models         | Graham valuation, European options and long-call P&L, seeded Market Making       |
-| Market context | India Market Watch links and intraday CSV seasonality                            |
+| Market context | India Market Watch links, historical Correlation Galaxy and intraday CSV seasonality |
 
 SMA history restores results without rerunning them. Local history uses SQLite; Vercel keeps the latest 12 snapshots in the current browser. Workspace links contain no private inputs or results; use the downloaded summary to share analysis.
 

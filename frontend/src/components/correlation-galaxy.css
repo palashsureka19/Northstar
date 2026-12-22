@@ -1,0 +1,43 @@
+.galaxy { border-top: 1px solid var(--ns-line-bright); padding: 22px 0; color: var(--ns-ink); min-width: 0; }
+.galaxy-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.galaxy-heading h2 { font-size: 1.25rem; margin: 0; }
+.galaxy-heading p, .galaxy-heading span, .galaxy-disclosure, .galaxy-inspect p { color: var(--ns-muted); font-size: .8rem; margin: 4px 0; line-height: 1.5; }
+.galaxy-heading span { font-variant-numeric: tabular-nums; }
+.galaxy-inputs, .galaxy-controls, .galaxy-playback { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 16px 0; }
+.galaxy-inputs label, .galaxy-controls label, .galaxy-playback label { display: grid; gap: 5px; color: var(--ns-muted); font-size: .78rem; }
+.galaxy-inputs label:has(input) { flex: 1 1 230px; }
+.galaxy :is(input:not([type=range]), select, button) { background: #142026; color: #f1f5f6; border: 1px solid #354850; border-radius: 6px; min-height: 36px; padding: 5px 9px; font: inherit; }
+.galaxy button { cursor: pointer; }
+.galaxy button:disabled { opacity: .45; cursor: not-allowed; }
+.galaxy :is(button,input,select):focus-visible { outline: 2px solid #5ce1a6; outline-offset: 2px; }
+.galaxy-inputs > button { background: #5ce1a6; color: #06130d; font-weight: 650; }
+.galaxy input[type=range] { accent-color: #5ce1a6; min-width: 90px; }
+.galaxy-playback input { flex: 1 1 150px; }
+.galaxy-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin: 20px 0 0; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.galaxy-meta span { color: var(--ns-muted); }
+.galaxy-legend { display: flex; flex-wrap: wrap; gap: 7px 17px; margin: 0 0 12px; color: var(--ns-muted); font-size: .74rem; }
+.galaxy-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.galaxy-legend i { width: 9px; height: 9px; border-radius: 50%; }
+.galaxy-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(190px, .7fr); gap: 15px; align-items: stretch; }
+.galaxy-map { position: relative; min-width: 0; background: #0b171c; border: 1px solid #34434a; border-radius: 10px; overflow: hidden; }
+.galaxy-map svg { display: block; width: 100%; height: auto; }
+.galaxy-node text { font: 12px Inter, sans-serif; fill: #ecf2f3; paint-order: stroke; stroke: #0b171c; stroke-width: 3px; }
+.galaxy-hits { position: absolute; inset: 0; }
+.galaxy .galaxy-hits button { position: absolute; transform: translate(-50%, -50%); width: 48px; height: 48px; opacity: 0; padding: 0; }
+.galaxy .galaxy-hits button:focus-visible { opacity: .8; outline: 2px solid #fff; }
+.galaxy-inspect { padding: 15px; border: 1px solid var(--ns-line-bright); border-radius: 8px; overflow-wrap: anywhere; }
+.galaxy-inspect [role=status]:first-child { color: #e9f1f2; font-size: .85rem; line-height: 1.6; }
+.galaxy-changes { margin-top: 20px; color: #f5d498; font-size: .81rem; line-height: 1.7; }
+.galaxy-matrix-wrap { overflow-x: auto; margin: 18px 0; scrollbar-color: #566a72 #142026; }
+.galaxy table { width: 100%; min-width: 440px; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; text-align: right; }
+.galaxy caption { text-align: left; color: var(--ns-muted); margin-bottom: 8px; }
+.galaxy th, .galaxy td { padding: 7px 10px; border-bottom: 1px solid #314048; }
+.galaxy th:first-child { text-align: left; }
+.galaxy td[data-polarity=negative] { color: #f0aaa4; }
+.galaxy td[data-polarity=positive] { color: #9adbc3; }
+.galaxy tr[data-selected=true] { background: #213536; }
+.galaxy .galaxy-matrix-wrap button { background: transparent; border: 0; color: inherit; padding: 2px; min-height: 28px; }
+.galaxy-error { color: #f0aaa4; }
+.galaxy-empty { padding: 55px 10px; text-align: center; color: var(--ns-muted); background: #0b171c; border-radius: 8px; }
+@media(max-width: 740px) { .galaxy-grid { grid-template-columns: 1fr; } .galaxy-inputs label:has(input) { flex-basis: 100%; } .galaxy-inspect { min-height: 90px; } }
+@media(prefers-reduced-motion: no-preference) { .galaxy-node { transition: transform .65s ease-out; } .galaxy-map line { transition: x1 .65s ease-out, x2 .65s ease-out, y1 .65s ease-out, y2 .65s ease-out; } }

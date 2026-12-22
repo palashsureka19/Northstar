@@ -7,6 +7,7 @@ from tempfile import mkdtemp
 FILES = (
     'vercel.json', 'requirements.txt', 'api/workbench.py', 'trading_sim.py',
     'backend/__init__.py', 'backend/trading_sim.py', 'backend/daily_prices.py',
+    'backend/correlation_galaxy.py',
     'backend/market_watch.py', 'backend/yahoo_fundamentals.py', 'backend/start_dates.py',
     'strategies/__init__.py', 'strategies/intraday_map.py',
     'strategies/options_model.py', 'strategies/risk_metrics.py',

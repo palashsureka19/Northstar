@@ -114,6 +114,42 @@ async function layout(page, name, shot = false) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
+async function correlation_galaxy({ page }) {
+  await page.route("**/api/analyze", async (route) => {
+    if (route.request().postDataJSON()?.kind !== "correlation_galaxy") return route.continue();
+    if (route.request().postDataJSON()?.tickers?.[0] === "FAIL") return route.fulfill({ status: 400, json: { error: "Synthetic request failed" } });
+    const symbols = ["AAPL", "MSFT", "JPM", "XOM"];
+    const matrix = [[1, .8, -.4, .2], [.8, 1, -.2, .3], [-.4, -.2, 1, .7], [.2, .3, .7, 1]];
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ kind: "correlation_galaxy", result: {
+      symbols, market: "US", source: "Synthetic browser fixture", provider: "fixture", as_of: "2024-01-11", fetched_at: "2024-01-11T00:00:00Z", stale: false,
+      size_basis: "Provider-reported liquidity", liquidity: { AAPL: 1000000000, MSFT: 800000000, JPM: 100000000, XOM: 50000000 }, sector_source: "Fixture classifications", sectors: { AAPL: "Technology", MSFT: "Technology", JPM: "Financials", XOM: "Energy" },
+      frames: [0, 1, 2].map((i) => ({ start: "2024-01-02", date: `2024-01-${String(9 + i).padStart(2, "0")}`, observations: 5,
+        matrix, positions: [{ x: -.4+i*.01, y: -.2 }, { x: -.2, y: -.1 }, { x: .2, y: .3 }, { x: .4, y: .2 }], pairs: matrix.map(row => row.map(() => 5)) }))
+    } }) });
+  });
+  await select(page, "India market watch");
+  const panel = page.getByRole("region", { name: "Correlation Galaxy" });
+  await panel.getByRole("heading", { name: "Correlation Galaxy" }).waitFor();
+  await panel.getByRole("button", { name: "Run galaxy" }).click();
+  await panel.getByRole("table", { name: "Correlation matrix" }).waitFor();
+  await panel.getByText(/Similarity groups:/).waitFor();
+  const radii = await panel.locator(".galaxy-node circle:nth-child(2)").evaluateAll(nodes => nodes.map(node => Number(node.getAttribute("r"))));
+  assert(radii[0] > radii[3], "provider-reported liquidity changes node area");
+  await panel.getByRole("table", { name: "Correlation matrix" }).getByRole("button", { name: "AAPL" }).click();
+  assert.match(await panel.locator(".galaxy-inspect [role=status]").first().textContent(), /AAPL/);
+  await panel.getByLabel("Relationship threshold").fill("0.9");
+  await panel.getByRole("button", { name: "Previous window" }).click();
+  await panel.getByRole("button", { name: "Next window" }).click();
+  await panel.getByRole("button", { name: "Play history" }).click();
+  await panel.getByRole("button", { name: "Pause history" }).waitFor();
+  await panel.getByRole("button", { name: "Pause history" }).click();
+  await layout(page, "correlation-galaxy", true);
+  await panel.getByRole("textbox", { name: "Stocks" }).fill("FAIL, MSFT, JPM");
+  await panel.getByRole("button", { name: "Run galaxy" }).click();
+  await panel.getByRole("alert").getByText("Synthetic request failed").waitFor();
+  assert.equal(await panel.getByRole("table", { name: "Correlation matrix" }).count(), 0, "failed study must not show the previous basket's map");
+}
+
 async function shell_and_controls({ page, requests }) {
   await heading(page, "SMA crossover").waitFor();
   assert.equal(
@@ -3582,6 +3618,7 @@ async function main() {
     ? { hosted_history, history_comparison, five_case, strategy_lab, options_surface }
     : {
         configuration_layouts,
+        correlation_galaxy,
         dashboard_home,
         india_market_defaults,
         workspace_guides_and_sharing,

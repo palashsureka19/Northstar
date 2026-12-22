@@ -21,6 +21,8 @@ Existing fields remain; provider results add:
 
 `parameters.benchmark_source` accepts `yfinance`, `twelve_data`, `csv`, `primary`, or null. A remote benchmark for imported primary CSV has separate `benchmark_data`. CSV is labeled `as_imported`; its explicit currency is user-declared. Legacy snapshots are not backfilled.
 
+The `correlation_galaxy` analysis requests one same-provider, calendar-validated batch for 3–8 selected stocks. It requires aligned completed closes and never substitutes synthetic history for a failed request. Yahoo volume, when present, supplies the optional median of up to 20 recent daily traded values (raw close × volume, at least five valid sessions); Twelve Data currently supplies no equivalent size metadata. This is provider-reported liquidity, not independently verified market capitalization. The response reports provenance, freshness and the last completed close; cached correlation frames are keyed by the batch fetch timestamp and requested settings. See [Correlation Galaxy methodology](methodology.md#correlation-galaxy).
+
 The optional `sma_start_dates` analysis reuses a completed run's recorded closes through the existing `/api/analyze` route. It never calls this provider chain, changes its calendar policy, or silently refetches newer data. Its example is synthetic, not redistributed exchange history. See [window rules](methodology.md#start-date-surface).
 
 Equities/ETFs use split/dividend-adjusted closes once; no dividend cash flow is added again. Indices use price-index closes. A failed batch restarts entirely on one provider, including its remote benchmark. Missing tickers/dates are rejected.

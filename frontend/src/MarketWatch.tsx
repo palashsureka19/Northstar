@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Clock3, RefreshCw } from "lucide-react";
 import "./market-watch.css";
+import CorrelationGalaxy from "./components/CorrelationGalaxy";
 
 type Snapshot = {
   as_of_ist: string;
@@ -114,6 +115,8 @@ export default function MarketWatch() {
           </p>
         )}
       </header>
+
+      <CorrelationGalaxy />
 
       <ul className="market-indices" aria-label="India index watchlist">
         {indiaIndices.map(({ name, symbol, detail }) => (

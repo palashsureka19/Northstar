@@ -38,6 +38,12 @@ Independent hand checks use a 20-bps combined purchase cost: a rising-price cell
 
 Black–Scholes–Merton prices European calls and puts under entered assumptions. The P&L surface is one long call measured from its premium; expiry uses intrinsic value. The Greeks selector changes sensitivities, not the P&L chart. Contract examples use 100 shares. American exercise and option-chain quotes are not modeled.
 
+## Correlation Galaxy
+
+The Market Watch Correlation Galaxy aligns 3–8 completed daily-close histories on common dates before calculating simple close-to-close returns. Each rolling window uses 5–252 aligned returns (the UI offers 20, 40 or 60); Pearson correlations are exact in the linked matrix. Constant returns, missing common sessions and invalid prices fail rather than inventing a relationship. Frames advance by a fixed number of completed sessions; at most the latest 120 are kept. Adjacent windows overlap.
+
+The 2D map uses classical multidimensional scaling of squared distances `2 × (1 − correlation)`, followed by deterministic initial orientation and alignment of each frame to its predecessor to remove arbitrary rotation/reflection. Two dimensions cannot preserve every pairwise distance, especially for opposing stocks: read the matrix for exact correlations. Strong links use absolute correlation at the selected threshold; dashed links are negative. Similarity groups use *positive* above-threshold links only; they are not industry classifications. Changes and trails describe historical samples, not causal relationships, predictions or live movement. Playback reuses the computed frames and does not fetch per frame. Sector labels for the default US basket are declared by Northstar, not verified by the daily-price provider; other stocks are Unknown. Node sizing uses provider-reported recent median daily traded value where available, not verified market cap; otherwise nodes have neutral size. No 3D view is offered because it does not add reliable analytical information here.
+
 ## Radar and fixtures
 
 Radar remains a labeled synthetic Nifty-sector demo. It uses lagged momentum, the next supplied close and matched comparison costs. It is not a total-return fund or an exchange-verified calendar. Replay reads the shipped snapshot without fetching new prices.
