@@ -95,7 +95,7 @@ class HostedChecks(unittest.TestCase):
                 planted.write_bytes(b'fixture only')
             export(fixture, output)
             actual = {p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}
-            self.assertLessEqual(len(actual), 82)
+            self.assertLessEqual(len(actual), 87)
             radar = json.loads((output / 'frontend/public/radar.json').read_text(encoding='utf-8'))
             self.assertIs(radar['demo'], True)
             self.assertEqual(radar['as_of'], radar['curve'][-1]['date'])

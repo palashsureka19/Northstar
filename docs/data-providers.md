@@ -23,6 +23,10 @@ Existing fields remain; provider results add:
 
 The optional `sma_start_dates` analysis reuses a completed run's recorded closes through the existing `/api/analyze` route. It never calls this provider chain, changes its calendar policy, or silently refetches newer data. Its example is synthetic, not redistributed exchange history. See [window rules](methodology.md#start-date-surface).
 
+## Sector rotation
+
+`POST /api/analyze` with `kind: "sector_rotation"` (and optional `momentum_window`, 5–60) fetches a dedicated NSE universe through yfinance only: Nifty Bank, Financial Services, Auto, FMCG, IT, Pharma, Energy, Metal, Realty, Infrastructure, PSU Bank, Consumer Durables, plus Nifty 50, Nifty 100 and Nifty 500. Responses are accepted only with Yahoo index metadata (INR, NSE, index, daily, Asia/Kolkata). Yahoo rows with missing or zero placeholder closes are dropped, and only sessions present for every symbol are kept; no prices are filled. The route returns daily and weekly aligned frames, provenance (`provider: "yfinance"`, price-index close, excluded placeholder row count), and the baseline session. It does not use Twelve Data, the SMA cache, or a server-side demo fallback; if the fetch fails the API returns an error and the Market Watch client shows its labelled synthetic demo series. See [calculation rules](methodology.md#sector-rotation-map).
+
 Equities/ETFs use split/dividend-adjusted closes once; no dividend cash flow is added again. Indices use price-index closes. A failed batch restarts entirely on one provider, including its remote benchmark. Missing tickers/dates are rejected.
 
 ## Timing and limits

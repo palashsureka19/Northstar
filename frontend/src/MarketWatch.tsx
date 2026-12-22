@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Clock3, RefreshCw } from "lucide-react";
+import SectorRotationMap from "./components/SectorRotationMap";
 import "./market-watch.css";
 
 type Snapshot = {
@@ -114,6 +115,8 @@ export default function MarketWatch() {
           </p>
         )}
       </header>
+
+      <SectorRotationMap />
 
       <ul className="market-indices" aria-label="India index watchlist">
         {indiaIndices.map(({ name, symbol, detail }) => (

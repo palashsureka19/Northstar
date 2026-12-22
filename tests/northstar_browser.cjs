@@ -225,6 +225,17 @@ async function smaDates(page, start, end, fast, slow) {
   await field(page, "Fast SMA").fill(String(fast));
   await field(page, "Slow SMA").fill(String(slow));
 }
+async function setRange(locator, value) {
+  await locator.evaluate((el, next) => {
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    ).set;
+    setter.call(el, String(next));
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, value);
+}
 async function history(page, count) {
   await button(page, "History").click();
   const drawer = dialog(page, "Simulation Run History");
@@ -1163,7 +1174,7 @@ async function research_and_intraday({ page, requests, overrides }) {
   await select(page, "India market watch");
   await view(page).getByText("Within regular NSE hours").waitFor();
   assert.match(
-    await view(page).locator("time").getAttribute("datetime"),
+    await view(page).locator(".market-session-status time").getAttribute("datetime"),
     /T10:00:00\+05:30$/,
   );
   assert.match(
@@ -1733,6 +1744,94 @@ const marketStatus = {
   native_quote_note:
     "Native Indian quotes and sector rankings are unavailable with the current data plan.",
 };
+function mockSectorRotation(body) {
+  const window = Math.min(
+    60,
+    Math.max(5, Math.round(Number(body.momentum_window) || 20)),
+  );
+  const weeklyWindow = Math.max(2, Math.round(window / 5));
+  const end = new Date("2026-12-09T00:00:00Z");
+  const dailyDates = [];
+  for (let cursor = new Date(end); dailyDates.length < 30; ) {
+    const day = cursor.getUTCDay();
+    if (day !== 0 && day !== 6) dailyDates.push(cursor.toISOString().slice(0, 10));
+    cursor = new Date(cursor.getTime() - 86400000);
+  }
+  dailyDates.reverse();
+  const weeklyDates = dailyDates.filter((_, index) => index % 5 === 4);
+  const sectors = [
+    ["NIFTYBANK", "Bank", "#338ced"],
+    ["NIFTYFINANCIALSERVICES", "Financial Services", "#e76624"],
+    ["NIFTYAUTO", "Auto", "#00a888"],
+    ["NIFTYFMCG", "FMCG", "#d28e05"],
+    ["NIFTYIT", "IT", "#e24d8b"],
+    ["NIFTYPHARMA", "Pharma", "#0aac23"],
+    ["NIFTYENERGY", "Energy", "#9887ef"],
+    ["NIFTYMETAL", "Metal", "#eb6263"],
+    ["NIFTYREALTY", "Realty", "#5bc8e8"],
+    ["NIFTYINFRA", "Infrastructure", "#b5cf4c"],
+    ["NIFTYPSUBANK", "PSU Bank", "#c58fe8"],
+    ["NIFTYCONSUMERDURABLES", "Consumer Durables", "#c2a17f"],
+  ];
+  const benchmarks = [
+    ["NIFTY50", "Nifty 50"],
+    ["NIFTY100", "Nifty 100"],
+    ["NIFTY500", "Nifty 500"],
+  ];
+  const round = (value) => Math.round(value * 10000) / 10000;
+  const seriesFor = (dates, seed) =>
+    sectors.map(([key], index) => ({
+      key,
+      rs: dates.map((_, frame) =>
+        round(100 + (index - 5.5) * 1.8 + 5.5 * Math.sin(frame / 3 + index * 0.8 + seed)),
+      ),
+      momentum: dates.map((_, frame) =>
+        round((index - 5.5) * 0.5 + 8.5 * Math.cos(frame / 4 + index * 0.65 + seed)),
+      ),
+    }));
+  const frames = (dates, seed, label, momentum_window) => ({
+    label,
+    momentum_window,
+    dates,
+    benchmarks: Object.fromEntries(
+      benchmarks.map(([key, name], index) => [
+        key,
+        { key, name, series: seriesFor(dates, seed + index * 0.4) },
+      ]),
+    ),
+  });
+  return {
+    kind: "sector_rotation",
+    demo: false,
+    market: "IN",
+    currency: "INR",
+    provider: "yfinance",
+    provider_source: "Yahoo Finance price-index closes (test fixture)",
+    source: "Yahoo Finance price-index closes (test fixture)",
+    fallback: false,
+    stale: false,
+    fetched_at: "2026-12-09T12:00:00Z",
+    as_of: dailyDates.at(-1),
+    from: dailyDates[0],
+    to: dailyDates.at(-1),
+    baseline_date: dailyDates[0],
+    price_basis: "price_index_close",
+    provider_price_basis: "price_index_close",
+    session_basis: "NSE trading sessions aligned across all indices",
+    momentum_window: window,
+    weekly_momentum_window: weeklyWindow,
+    excluded_placeholder_rows: 2,
+    normalization: "100 = sector to benchmark close ratio at the first aligned session",
+    method:
+      "Custom aligned relative-strength and momentum calculation; not Relative Rotation Graph (RRG).",
+    benchmarks: benchmarks.map(([key, name]) => ({ key, name, symbol: key })),
+    sectors: sectors.map(([key, name, color]) => ({ key, name, color })),
+    timeframes: {
+      daily: frames(dailyDates, 0, "Daily", window),
+      weekly: frames(weeklyDates, 1.3, "Weekly", weeklyWindow),
+    },
+  };
+}
 function mockAnalysis(body) {
   const { kind } = body,
     symbols = body.tickers || (body.ticker ? [body.ticker] : []);
@@ -1958,6 +2057,8 @@ function mockAnalysis(body) {
         inventory: 0,
       })),
     };
+  } else if (kind === "sector_rotation") {
+    result = mockSectorRotation(body);
   } else if (
     [
       "momentum_trading",
@@ -2640,7 +2741,23 @@ async function dashboard_home({ page, requests, external }) {
   await button(page, "Northstar home").click();
   await button(view(page), "Open India Market Watch").click();
   await heading(view(page), "India market watch").waitFor();
-  assert.equal(requests.filter((call) => call.method === "POST").length, 0);
+  assert.equal(
+    requests.filter(
+      (call) =>
+        call.method === "POST" &&
+        !(
+          call.path === "/api/analyze" &&
+          call.body?.kind === "sector_rotation"
+        ),
+    ).length,
+    0,
+    "Opening Market Watch may load the sector rotation map, but no other analysis may run",
+  );
+  assert.equal(
+    requests.filter((call) => call.body?.kind === "sector_rotation").length,
+    1,
+    "The dashboard itself must not prefetch the rotation map",
+  );
 }
 
 async function five_case({ page, requests, overrides }) {
@@ -2799,7 +2916,7 @@ async function india_market_defaults({ page, external }) {
   await select(page, "India market watch");
   await view(page).getByText("Within regular NSE hours").waitFor();
   assert.match(
-    await view(page).locator("time").getAttribute("datetime"),
+    await view(page).locator(".market-session-status time").getAttribute("datetime"),
     /T10:00:00\+05:30$/,
   );
   await page.waitForLoadState("networkidle");
@@ -2831,6 +2948,254 @@ async function india_market_defaults({ page, external }) {
   assert.equal(heatmapUrl.searchParams.get("dataset"), "NIFTY50");
   assert.doesNotMatch(await view(page).innerText(), /NASDAQ|S&P 500|US stocks/);
   await layout(page, "india-default", true);
+}
+
+async function sector_rotation_map({ page, requests, overrides }) {
+  failOnce(overrides, "/api/analyze", "Sector feed unavailable", "POST");
+  await select(page, "India market watch");
+  const map = page.locator(".sector-rotation");
+  await heading(map, "Sector rotation map").waitFor();
+  await map.locator(".sector-map-svg").waitFor();
+  const badge = map.locator(".sector-data-badge");
+  await map.locator('.sector-data-badge[data-demo="true"]').waitFor();
+  assert.equal(await badge.textContent(), "Demo data · synthetic");
+  await map
+    .getByText(/Live sector history could not be loaded \(Sector feed unavailable\)/)
+    .waitFor();
+  assert.equal(await map.locator("[data-sector-hit]").count(), 12);
+  await button(map, "Retry live data").click();
+  await map
+    .locator(
+      `.sector-data-badge[data-demo="${mock ? "false" : "true"}"]`,
+    )
+    .waitFor();
+  assert.equal(
+    await badge.textContent(),
+    mock ? "Live NSE price-index data" : "Demo data · synthetic",
+  );
+  if (!mock)
+    await map
+      .getByText(/Synthetic demo series; not market data/)
+      .first()
+      .waitFor();
+  const rotationCalls = requests.filter(
+    (call) =>
+      call.path === "/api/analyze" && call.body?.kind === "sector_rotation",
+  );
+  assert.equal(rotationCalls.length, 2, "initial load and one retry");
+  assert.deepEqual(rotationCalls.at(-1).body, {
+    kind: "sector_rotation",
+    momentum_window: 20,
+  });
+  const provenance = map.locator(".sector-provenance");
+  await provenance.getByText(/not Relative Rotation Graph \(RRG\)/).waitFor();
+  await provenance
+    .getByText(
+      mock
+        ? /Yahoo Finance price-index closes \(test fixture\)/
+        : /Synthetic demo series; not market data/,
+    )
+    .waitFor();
+  await provenance.getByText(/100 = sector to benchmark close ratio/).waitFor();
+
+  const rankingValues = (
+    await map.locator(".sector-rank-numbers strong").allTextContents()
+  ).map(Number);
+  assert.equal(rankingValues.length, 12);
+  rankingValues.forEach((value, index) => {
+    if (index > 0)
+      assert(
+        rankingValues[index - 1] >= value,
+        "Sector ranking must be sorted by relative strength",
+      );
+  });
+
+  const readout = map.locator(".sector-date-readout");
+  const frameInfo = async () => {
+    const text = await readout.locator("small").textContent();
+    const match = /Frame (\d+) of (\d+)/.exec(text);
+    assert(match, `Frame readout missing: ${text}`);
+    return { frame: Number(match[1]), total: Number(match[2]) };
+  };
+  const initialFrame = await frameInfo();
+  assert.equal(initialFrame.frame, initialFrame.total);
+  assert.match(await readout.locator("time").textContent(), /Dec 2026/);
+  assert.match(await readout.locator("small").textContent(), /20 sessions momentum/);
+
+  await button(map, "Previous frame").click();
+  assert.equal((await frameInfo()).frame, initialFrame.total - 1);
+  await button(map, "Previous frame").click();
+  assert.equal((await frameInfo()).frame, initialFrame.total - 2);
+  await button(map, "Next frame").click();
+  assert.equal((await frameInfo()).frame, initialFrame.total - 1);
+
+  const scrubber = map.getByRole("slider", { name: "Playback date" });
+  await setRange(scrubber, 5);
+  assert.equal((await frameInfo()).frame, 6);
+  const scrubbedDate = await readout.locator("time").textContent();
+  assert.notEqual(scrubbedDate, "");
+
+  await button(map, "Play history").click();
+  await button(map, "Pause history").waitFor();
+  await page.waitForFunction(
+    () =>
+      /Frame ([7-9]|\d{2,}) of/.test(
+        document.querySelector(".sector-date-readout small")?.textContent || "",
+      ),
+    null,
+    { timeout: 5000 },
+  );
+  await button(map, "Pause history").click();
+  assert(
+    (await frameInfo()).frame >= 7,
+    "Playback should advance to the next frame",
+  );
+  const advancedDate = await readout.locator("time").textContent();
+  assert.notEqual(advancedDate, scrubbedDate);
+
+  await button(map, "2×").click();
+  assert.equal(await button(map, "2×").getAttribute("aria-pressed"), "true");
+  await button(map, "4×").click();
+  assert.equal(await button(map, "4×").getAttribute("aria-pressed"), "true");
+  await button(map, "1×").click();
+  assert.equal(await button(map, "1×").getAttribute("aria-pressed"), "true");
+
+  const trail = map.getByRole("slider", { name: "Trail length" });
+  await setRange(scrubber, 12);
+  await setRange(trail, 8);
+  assert.equal(
+    await map.locator(".sector-trail-control output").textContent(),
+    "8 frames",
+  );
+  assert.equal(
+    await map.locator(".sector-bubble-group line").count() > 0,
+    true,
+    "Historical trails should render",
+  );
+  assert(
+    (await map.locator(".sector-bubble-group polygon").count()) > 0,
+    "Directional markers should render",
+  );
+
+  await setRange(scrubber, initialFrame.total - 1);
+  await button(map, "Play history").click();
+  await button(map, "Pause history").waitFor();
+  assert.equal((await frameInfo()).frame, 1, "Play at the end restarts at frame 1");
+  await button(map, "Pause history").click();
+
+  await map
+    .locator('[data-sector-hit="NIFTYBANK"]')
+    .evaluate((el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+  const inspection = map.locator(".sector-inspect");
+  await inspection.getByRole("heading", { name: "Bank", exact: true }).waitFor();
+  assert.equal(
+    await map.locator('[data-sector-hit="NIFTYBANK"]').getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.equal(
+    await map.locator(".sector-bubble-group.is-selected").getAttribute("data-sector-key"),
+    "NIFTYBANK",
+  );
+  await inspection.getByText("Relative strength", { exact: true }).waitFor();
+  await inspection.getByText("Momentum", { exact: true }).waitFor();
+  await inspection.getByText("Historical change", { exact: true }).waitFor();
+
+  await field(map, "Timeframe").selectOption("weekly");
+  await readout.getByText(/weekly/).waitFor();
+  assert.match(await readout.locator("small").textContent(), /4 weeks momentum/);
+  await inspection.getByRole("heading", { name: "Bank", exact: true }).waitFor();
+  assert.equal(
+    await map.locator(".sector-bubble-group.is-selected").getAttribute("data-sector-key"),
+    "NIFTYBANK",
+  );
+
+  await field(map, "Benchmark").selectOption("NIFTY100");
+  await inspection.getByRole("heading", { name: "Bank", exact: true }).waitFor();
+  assert.match(
+    await map
+      .locator(".sector-map-svg")
+      .getAttribute("aria-label"),
+    /Nifty 100/,
+  );
+
+  await button(map, "Advanced").click();
+  let advancedPanel = map.getByRole("dialog", {
+    name: "Advanced sector rotation settings",
+  });
+  await advancedPanel.waitFor();
+  await page.keyboard.press("Escape");
+  await advancedPanel.waitFor({ state: "hidden" });
+  assert(
+    await button(map, "Advanced").evaluate(
+      (el) => document.activeElement === el,
+    ),
+    "Escape returns focus to the Advanced trigger",
+  );
+  await button(map, "Advanced").click();
+  advancedPanel = map.getByRole("dialog", {
+    name: "Advanced sector rotation settings",
+  });
+  await advancedPanel.waitFor();
+  const windowInput = field(advancedPanel, "Momentum window (sessions)");
+  await windowInput.fill("4");
+  await button(advancedPanel, "Apply window").click();
+  await advancedPanel
+    .getByRole("alert")
+    .getByText(/Enter a whole number from 5 to 60/)
+    .waitFor();
+  await windowInput.fill("10");
+  const [windowResponse] = await Promise.all([
+    responseFor(page, "/api/analyze"),
+    button(advancedPanel, "Apply window").click(),
+  ]);
+  assert.equal(windowResponse.status(), 200);
+  await advancedPanel.waitFor({ state: "hidden" });
+  assert.deepEqual(lastPost(requests), {
+    kind: "sector_rotation",
+    momentum_window: 10,
+  });
+  await readout.getByText(/2 weeks momentum/).waitFor();
+  await inspection.getByRole("heading", { name: "Bank", exact: true }).waitFor();
+
+  await button(map, "Zoom in").click();
+  assert.equal(
+    await map.locator(".sector-map-svg").getAttribute("data-pannable"),
+    "true",
+  );
+  assert.equal(await button(map, "Zoom out").isDisabled(), false);
+  await button(map, "Pan right").click();
+  await button(map, "Reset view").click();
+  assert.equal(await button(map, "Zoom out").isDisabled(), true);
+  await button(map, "Expand map").click();
+  await page.waitForFunction(() => Boolean(document.fullscreenElement));
+  await button(map, "Exit fullscreen").waitFor();
+  await button(map, "Exit fullscreen").click();
+  await page.waitForFunction(() => !document.fullscreenElement);
+  await button(map, "Expand map").waitFor();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await painted(page);
+  const desktopMap = await map.locator(".sector-map-card").boundingBox();
+  const desktopPanel = await map.locator(".sector-panel").boundingBox();
+  const workspaceBox = await map.boundingBox();
+  assert(
+    desktopMap.width / workspaceBox.width > 0.65,
+    "The map should occupy roughly three quarters of the workspace on desktop",
+  );
+  assert(
+    desktopPanel.x >= desktopMap.x + desktopMap.width,
+    "Ranking and inspection should sit beside the map on desktop",
+  );
+  await layout(page, "sector-rotation", true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await painted(page);
+  const mobileMap = await map.locator(".sector-map-card").boundingBox();
+  const mobilePanel = await map.locator(".sector-panel").boundingBox();
+  assert(
+    mobilePanel.y >= mobileMap.y + mobileMap.height,
+    "Inspection and ranking should stack below the map on mobile",
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
 }
 
 async function workspace_guides_and_sharing({ page, requests }) {
@@ -2870,7 +3235,11 @@ async function workspace_guides_and_sharing({ page, requests }) {
     requests.filter(
       (call) =>
         call.method === "POST" &&
-        call.path !== "/api/yahoo-fundamentals",
+        call.path !== "/api/yahoo-fundamentals" &&
+        !(
+          call.path === "/api/analyze" &&
+          call.body?.kind === "sector_rotation"
+        ),
     ).length,
     0,
     "Navigation and guides must not run research",
@@ -3584,6 +3953,7 @@ async function main() {
         configuration_layouts,
         dashboard_home,
         india_market_defaults,
+        sector_rotation_map,
         workspace_guides_and_sharing,
         shell_and_controls,
         draft_and_history,

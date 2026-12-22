@@ -42,11 +42,13 @@ export const workspaceLimits = {
   },
   market_watch: {
     method:
-      "Check the regular NSE session window and open TradingView charts, sectors, movers, and news for India.",
+      "Track a custom sector rotation map on aligned NSE sector and benchmark price-index closes, alongside the regular session clock and off-site TradingView links.",
     limits: [
       "The clock checks Monday–Friday, 09:15–15:30 IST. It does not verify exchange holidays or special sessions.",
       "Refresh status checks the server clock, not quotes. TradingView links open off-site, need internet, and may show delayed data.",
-      "The local watchlist names Nifty 50, Sensex, and Nifty Bank. No native quotes, sector rankings, or FII/DII cash-flow data are supplied.",
+      "Sector rotation fetches Yahoo Finance price-index closes for 12 NSE sector indices and Nifty 50, Nifty 100, and Nifty 500, keeps only sessions valid across the whole universe, and drops Yahoo holiday placeholder rows. No prices are filled forward.",
+      "Relative strength is 100 × the sector/benchmark close ratio divided by that ratio at the first aligned session; momentum is the percentage change in the ratio over the selected window (default 20 sessions for daily, 4 weeks for weekly). Frames use only closes on or before their date. This is a custom calculation, not Relative Rotation Graph (RRG).",
+      "When live history cannot be loaded, the map falls back to an explicitly labelled synthetic demo series that is not market data. The index watchlist remains a static list with no native quotes, and no FII/DII cash-flow data are supplied.",
     ],
   },
   intraday_seasonality: {

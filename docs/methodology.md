@@ -38,6 +38,14 @@ Independent hand checks use a 20-bps combined purchase cost: a rising-price cell
 
 Black–Scholes–Merton prices European calls and puts under entered assumptions. The P&L surface is one long call measured from its premium; expiry uses intrinsic value. The Greeks selector changes sensitivities, not the P&L chart. Contract examples use 100 shares. American exercise and option-chain quotes are not modeled.
 
+## Sector rotation map
+
+India Market Watch shows a custom sector rotation map using daily price-index closes for 12 NSE sector indices against Nifty 50, Nifty 100, or Nifty 500. History is built only from sessions valid across the whole universe; Yahoo holiday placeholder rows are removed rather than filled forward. The first aligned session is the baseline.
+
+For sector `s` and benchmark `b` at session `t`, relative strength is **100 × (close_s(t) / close_b(t)) ÷ (close_s(baseline) / close_b(baseline))**. Momentum is **100 × ((close_s(t) / close_b(t)) ÷ (close_s(t − w) / close_b(t − w)) − 1)**, a percent change over window `w`. Daily defaults to 20 sessions; weekly uses the last aligned session of each week and `round(daily / 5)` weeks (4 by default). The Advanced control accepts 5–60 daily sessions. Every frame uses only closes on or before its date, so adding later sessions cannot change earlier frames.
+
+The horizontal axis is relative strength and the vertical axis is momentum of relative strength. Quadrant boundaries are RS = 100 and momentum = 0: Leading (RS ≥ 100, momentum ≥ 0), Weakening (RS ≥ 100, momentum < 0), Lagging (RS < 100, momentum < 0), Improving (RS < 100, momentum ≥ 0). Playback animates observed frames; trails connect earlier frames of the same series. This is a custom calculation, **not** Relative Rotation Graph (RRG) or a proprietary screen. Price indices exclude dividends, sector classifications follow the provider, and overlapping windows are descriptive history rather than a forecast. When live history cannot be loaded, the UI displays a seeded synthetic series explicitly labelled as demo data, not market data.
+
 ## Radar and fixtures
 
 Radar remains a labeled synthetic Nifty-sector demo. It uses lagged momentum, the next supplied close and matched comparison costs. It is not a total-return fund or an exchange-verified calendar. Replay reads the shipped snapshot without fetching new prices.

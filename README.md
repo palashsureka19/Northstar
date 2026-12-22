@@ -42,9 +42,11 @@ This is a synthetic example, not a market series.
 | Strategies     | SMA, momentum, trend following, mean reversion, breakouts, Graham paper strategy |
 | Portfolios     | Efficient Frontier, Pairs Trading, Monte Carlo, Market Regimes                   |
 | Models         | Graham valuation, European options and long-call P&L, seeded Market Making       |
-| Market context | India Market Watch links and intraday CSV seasonality                            |
+| Market context | India Market Watch sector rotation map, NSE clock and links, intraday CSV seasonality |
 
 SMA history restores results without rerunning them. Local history uses SQLite; Vercel keeps the latest 12 snapshots in the current browser. Workspace links contain no private inputs or results; use the downloaded summary to share analysis.
+
+India Market Watch includes an animated sector rotation map on aligned NSE price-index closes: play or scrub daily and weekly history, adjust the trail and momentum window, switch benchmarks, inspect a sector's trail and history, and zoom or expand the map. It is a custom relative-strength and momentum calculation, not Relative Rotation Graph (RRG). If live history cannot be loaded, a synthetic demo series is shown and labelled as not market data. [Calculation rules](docs/methodology.md#sector-rotation-map).
 
 After an SMA run, choose **Test start dates** to compare fixed settings across start months and 3/6/12/24-month horizons. The sweep and exact cell replays reuse the recorded closes; neither fetches prices nor saves another run. **Run synthetic example** works inside SMA even before a run and is explicitly not market history. The Start-Date surface, Strategy Lab sweep and other 3D surfaces open in 3D on desktop and mobile; switch to the keyboard-accessible 2D heatmap when preferred. [Window and accounting rules](docs/methodology.md#start-date-surface).
 
@@ -60,6 +62,7 @@ python -B -m tests.daily_prices_selfcheck
 python -B -m tests.sma_selfcheck
 python -B -m tests.lab_selfcheck
 python -B -m tests.start_dates_selfcheck
+python -B -m tests.sector_rotation_selfcheck
 python -B -m tests.vercel_selfcheck
 npm --prefix frontend run lint
 npm --prefix frontend run build
